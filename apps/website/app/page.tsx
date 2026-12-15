@@ -28,7 +28,6 @@ async function InventoryCards(){
 
 export default function Page(){
  // Discover the real first-slide image before loading the interactive carousel.
- preload('/owner/2026/slider-01.webp',{as:'image',fetchPriority:'high',media:'(min-width: 701px)'});
- preload('/owner/2026/slider-01-mobile.jpg',{as:'image',fetchPriority:'high',media:'(max-width: 700px)'});
+ preload('/estates/green-island/residential-concept.webp',{as:'image',fetchPriority:'high'});
  return <Homepage featured={[]} featuredSlot={<Suspense fallback={<FeaturedPropertyCards featured={[]}/>}><InventoryCards/></Suspense>}/>;
 }
