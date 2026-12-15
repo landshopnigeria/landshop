@@ -210,11 +210,9 @@ def check(kind: str, route: str, expected: str | None):
             raise AssertionError("empty inventory state must explain the independently reviewed publication policy")
         if 'data-v23-design="cinematic-property-video-preview"' not in html:
             raise AssertionError("approved V23 cinematic property hero not present")
-        for field in ("query","state","city","area","type","min","max","bedrooms","bathrooms","minsize","availability","collection"):
-            if f'name="{field}"' not in html:
-                raise AssertionError("V23 advanced glass search missing "+field)
-        if 'class="ls-v23-filter-holder"' not in html:
-            raise AssertionError("V23 glass search placement is missing")
+        # December 2026 owner brief removed the homepage search banner; it must not return.
+        if 'class="ls-v23-filter-holder"' in html:
+            raise AssertionError("homepage search banner was removed by the owner and has returned")
         if 'class="lsap-location-track"' not in html or 'class="lsap-location"' not in html:
             raise AssertionError("Approved three-column property locations carousel is missing")
         if 'class="lsap-head"' not in html or 'class="lsap-kicker"' not in html:
@@ -342,14 +340,16 @@ def verify_source() -> None:
     # Careers belongs inside Company, not in the top-level navigation.
     if " {label:'Careers',eyebrow:" in nav:
         raise AssertionError("Careers must not appear as a top-level header group")
-    company_start = nav.find(" {label:'Company',eyebrow:")
-    company_end = nav.find(" {label:'Services',eyebrow:", company_start)
-    if company_start < 0 or company_end < 0:
-        raise AssertionError("Company dropdown is missing")
-    company_group = nav[company_start:company_end]
-    for career_url in ("/careers", "/careers/programs"):
-        if "href:'"+career_url+"'" not in company_group:
-            raise AssertionError("Company dropdown is missing " + career_url)
+    # December 2026 owner brief: six items. Products and Projects are dropdowns;
+    # Company (About), Services and Contact Us are direct links. THRIFT stays unpublished.
+    for label in ("Company", "Services", "Contact Us"):
+        if " {label:'"+label+"',eyebrow:" in nav:
+            raise AssertionError(label + " must be a direct link, not a dropdown")
+    for marker in ('href="/about"', 'href="/services"', 'href="/contact"', "{label:'Products'", "{label:'Projects'"):
+        if marker not in nav:
+            raise AssertionError("Owner-approved navigation item missing: " + marker)
+    if "'/thrift'" in nav:
+        raise AssertionError("THRIFT must remain unpublished in the public navigation")
     if 'className="lsap-product-grid"' not in approved_body or 'className="lsap-product-track"' not in approved_body:
         raise AssertionError("Continuous product carousel track is missing")
     if 'className="lsap-product-set"' not in approved_body or '[0,1].map(copy=>' not in approved_body:
@@ -370,20 +370,15 @@ def verify_source() -> None:
         raise AssertionError("Compact V chevron expand-state rotation is missing from responsive navbar")
 
     required = (
-        "subtitle:'AFFORDABLE OWNERSHIP'",
-        "title:'Your Dream Home Starts Here.'",
-        "copy:'Discover beautiful homes and affordable property options designed for your lifestyle, budget, and future.'",
-        "primary:'Explore Properties',href:'/properties',secondary:'Get Started',secondaryHref:'https://portal.landshopnigeria.com'",
-        "subtitle:'FAMOUS GARDENS'",
-        "title:'Your Next Chapter Starts Here.'",
-        "copy:'Discover Famous Gardens in Ibeju-Lekki. Find a home you love and take the next step toward owning it.'",
-        "primary:'Explore Famous Gardens',href:'/projects/famous-gardens',secondary:'Book Inspection',secondaryHref:'/visit?project=famous-gardens'",
+        # December 2026 owner-approved hero copy.
+        "title:'Plot Your Way to the Future'",
+        "copy:'A clearer path to property ownership. Explore property, financing and growth solutions designed to help you take practical steps towards your next chapter.'",
+        "primary:'Explore Our Products',href:'/products'",
+        "title:'Turn a Property Idea into a Considered Development Plan'",
+        "primary:'Speak With a Consultant',href:'/contact'",
         "image:'/owner/2026/famous-gardens-homepage-2026-11-desktop.jpg',mobileImage:'/owner/2026/famous-gardens-homepage-2026-11-mobile.jpg'",
-        "subtitle:'FLEXIBLE OWNERSHIP'",
-        "title:'Own More. Worry Less.'",
-        "copy:'From property investment to home financing, discover smarter ways to build wealth and own with confidence.'",
-        "primary:'Explore Our Products',href:'/products',secondary:'Speak With a Consultant',secondaryHref:'/visit?topic=consultation'",
-        "['Buy','Sell','Rent','Shortlet']",
+        "title:'Take Informed Steps Towards Property Ownership'",
+        "primary:'Start Now'",
     )
     for marker in required:
         if marker not in homepage:

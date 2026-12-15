@@ -4,7 +4,6 @@ import {useRef,useState,type ReactNode} from 'react';
 import ApprovedArrow from './ApprovedArrow';
 import FeaturedPropertyCards from './FeaturedPropertyCards';
 import SiteIcon from './SiteIcon';
-import LandshopVideo from './LandshopVideo';
 import {useCarouselPlayback} from './useCarouselPlayback';
 import {landshopProductCards,landshopAboutImages} from '../lib/landshop-brand-media';
 import {guides} from '../lib/guides';
@@ -48,6 +47,7 @@ const photos:Record<string,string>={
  develop:'/owner/2026/product-develop.webp',incubate:'/owner/2026/product-incubate.webp',grow:'/owner/2026/product-grow.webp',
  devpro:'/owner/2026/garden-construction.webp',estatepro:'/owner/2026/garden-building-workers.webp'
 };
+const homeProducts=landshopProductCards.filter(item=>['develop','incubate','grow'].includes(item.slug));
 const articleFeed=guides.slice(0,12);
 function SectionHead({kicker,title,accent,href,linkLabel}:{kicker:string;title:string;accent?:string;href?:string;linkLabel?:string}){
  return <div className="lsap-head"><div><p className="lsap-kicker">{kicker}</p><h2>{title}<span>{accent||'.'}</span></h2></div>{href&&<Link className="lsap-view" href={href}>{linkLabel||'Explore More'} <ApprovedArrow/></Link>}</div>;
@@ -80,8 +80,8 @@ export default function ApprovedHomepageContent({featured,featuredSlot}:{feature
    <div className="lsap-product-grid" role="region" aria-roledescription="carousel" aria-label="Landshop products. Continuously scrolling; hover or focus to pause." tabIndex={0}>
     <div className="lsap-product-track">
      {[0,1].map(copy=><div className="lsap-product-set" aria-hidden={copy===1} key={copy}>
-      {landshopProductCards.map((item,index)=><article className="lsap-product" key={item.slug}>
-       <div className="lsap-product-image"><img src={photos[item.slug]} alt={item.photoAlt||'Landshop owner-provided construction photography, editorial reference'} loading="lazy" decoding="async"/><small>{String(index+1).padStart(2,'0')} / 05</small></div>
+      {homeProducts.map((item,index)=><article className="lsap-product" key={item.slug}>
+       <div className="lsap-product-image"><img src={photos[item.slug]} alt={item.photoAlt||'Landshop owner-provided construction photography, editorial reference'} loading="lazy" decoding="async"/><small>{String(index+1).padStart(2,'0')} / {String(homeProducts.length).padStart(2,'0')}</small></div>
        <div className="lsap-product-text">
         <Link className="lsap-product-logo-link" href={item.href} aria-label={'Explore '+item.name} tabIndex={copy===1?-1:undefined}><img src={item.logo} className="lsap-product-logo" alt={item.name+' product identity'} loading="lazy" decoding="async"/></Link>
         <p className="lsap-product-tag">{item.category}</p><h3><Link href={item.href} tabIndex={copy===1?-1:undefined}>{item.name}</Link></h3><p>{item.description}</p>
@@ -107,7 +107,6 @@ export default function ApprovedHomepageContent({featured,featuredSlot}:{feature
    ].map(x=><Link href={x.url} className="lsap-collection" key={x.name}><img src={x.src} alt={'Owner-provided Nigerian estate photography for '+x.name} loading="lazy" decoding="async"/><span className="lsap-collection-overlay"/><small>{x.kind}</small><div><h3>{x.name}<em>.</em></h3><p>{x.desc}</p><strong>Explore Collection <ApprovedArrow/></strong></div></Link>)}</div>
   </div></section>
 
-  <section className="lsap-section lsap-prime" id="prime"><div className="lsap-container lsap-prime-grid"><div><p className="lsap-kicker">DISCOVER LANDSHOP PRIME</p><h2><span>Prime</span> Estates<em>.</em></h2><p>Explore the Prime collection through a closer look at the places, designs and property pathways suited to your goals. Every current listing is separately verified before publication.</p><Link className="lsap-button" href="/collections/prime">Explore Prime Estates <ApprovedArrow/></Link></div><LandshopVideo video="prime"/></div></section>
 
   <section className="lsap-section lsap-projects" id="projects"><div className="lsap-container">
    <SectionHead kicker="OUR WORK" title="Projects" href="/projects" linkLabel="View all projects"/>

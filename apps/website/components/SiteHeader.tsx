@@ -3,35 +3,17 @@ import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import SiteIcon,{IconChip,type SiteIconName} from './SiteIcon';
+import SocialLinks from './SocialLinks';
 
 type Entry={title:string,href:string,icon:SiteIconName,description:string};
 type Group={label:string,eyebrow:string,description:string,items:Entry[]};
 const groups:Group[]=[
- {label:'Products',eyebrow:'LANDSHOP PRODUCTS',description:'Explore three clear pathways to property acquisition, investment and home financing.',items:[
-  {title:'Develop',href:'/develop',icon:'building',description:'Land, houses, inspections and ownership'},
-  {title:'Incubate',href:'/incubate',icon:'chart',description:'Property-linked investment applications'},
-  {title:'Grow',href:'/grow',icon:'key',description:'Beta Mortgage and Mortgage Xtra'},
-  {title:'All Applications',href:'/applications',icon:'document',description:'Seven secure guided product forms'}]},
- {label:'Projects',eyebrow:'LANDSHOP PROJECTS',description:'Explore our current sales focus and previous estate projects.',items:[
-  {title:'All Projects',href:'/projects',icon:'grid',description:'Current opportunities and past projects'},
-  {title:'Famous Gardens',href:'/projects/famous-gardens',icon:'home',description:'Explore homes in Iberekodo, Ibeju-Lekki'},
-  {title:'Merit Park',href:'/projects/merit-park',icon:'building',description:'Project videos and subscriber support'},
-  {title:'Green Island',href:'/projects/green-island',icon:'building',description:'Project videos and subscriber support'},
-  {title:'Maiyegun Beach',href:'/projects/maiyegun-beach-estate',icon:'building',description:'Project videos and subscriber support'}]},
- {label:'Company',eyebrow:'DISCOVER LANDSHOP',description:'Learn about our purpose, our team responsibilities and the company behind the experience.',items:[
-  {title:'Who We Are',href:'/about#who-we-are',icon:'users',description:'Our company and operating philosophy'},
-  {title:'Vision & Mission',href:'/about#vision',icon:'compass',description:'Our long-term direction'},
-  {title:'Our Team',href:'/company/team',icon:'briefcase',description:'People, operations and responsibilities'},
-  {title:'Careers',href:'/careers',icon:'briefcase',description:'Working at Landshop and future openings'},
-  {title:'Career Programmes',href:'/careers/programs',icon:'users',description:'Learning and career development enquiries'},
-  {title:'Contact Us',href:'/contact',icon:'mail',description:'Speak with the right team'}]},
- {label:'Services',eyebrow:'PROPERTY SERVICES',description:'Choose a service or start a guided application. All prices and property terms require verification.',items:[
-  {title:'Acquisition',href:'/services/property-acquisition',icon:'home',description:'Explore ownership opportunities'},
-  {title:'Property Advisory',href:'/services/advisory',icon:'compass',description:'Review property decisions'},
-  {title:'Mortgage Guidance',href:'/services/mortgage',icon:'calculator',description:'Plan financial eligibility'},
-  {title:'Property Inspection',href:'/applications',icon:'calendar',description:'Book a documented inspection'},
-  {title:'Construction Credit',href:'/services/construction-credit',icon:'building',description:'Development funding enquiries'},
-  {title:'Cooperatives',href:'/thrift',icon:'wallet',description:'Collective property planning'}]}
+ {label:'Products',eyebrow:'LANDSHOP PRODUCTS',description:'Three pathways to property ownership, investment and home financing.',items:[
+  {title:'Develop',href:'/develop',icon:'building',description:'Buy land or homes outright or in instalments'},
+  {title:'Incubate',href:'/incubate',icon:'chart',description:'Property-linked investment'},
+  {title:'Grow',href:'/grow',icon:'key',description:'Beta Mortgage and Mortgage Xtra home financing'}]},
+ {label:'Projects',eyebrow:'LANDSHOP PROJECTS',description:'Explore our current projects.',items:[
+  {title:'Famous Gardens',href:'/projects/famous-gardens',icon:'home',description:'Homes in Iberekodo, Ibeju-Lekki'}]}
 ];
 const portal='https://portal.landshopnigeria.com';
 const groupsByLabel=Object.fromEntries(groups.map(group=>[group.label,group]));
@@ -99,7 +81,7 @@ export default function SiteHeader(){
  const topLinks=[{text:'Account',url:portal,icon:'users' as const},{text:'Realtor Portal',url:portal,icon:'key' as const}];
  return <div className={'ls-site-chrome '+(pathname==='/'?'ls31-over-hero':'ls31-standard-page')+' '+(navVisible||menuOpen||expanded?'ls31-nav-visible':'ls31-nav-hidden')+(menuOpen?' ls-mobile-menu-open':'')} ref={frame}>
   <div className="ls-utility-bar"><div className="ls-utility-inner">
-   <span className="ls-tagline">Everyone Deserves Affordable Property.</span>
+   <SocialLinks/>
    <form role="search" action="/search" method="get" className="ls-global-search">
     <SiteIcon name="search" size={19}/><input name="q" type="search" placeholder="Search properties, products, guides…" maxLength={90} aria-label="Search Landshop"/><button type="submit" aria-label="Submit search"><SiteIcon name="arrow" size={18.5}/></button>
    </form>
@@ -117,9 +99,9 @@ export default function SiteHeader(){
      </button>
      {menuOpen&&expanded===group.label&&<div className="ls-mobile-subnav">{group.items.map(item=><Link key={item.title} href={item.href}><IconChip name={item.icon}/><span>{item.title}</span><SiteIcon name="arrow" size={18.5}/></Link>)}</div>}
     </div>)}
-    <Link href="/properties" className={'ls-header-link '+(pathname.startsWith('/properties')?'ls-nav-active':'')}>Properties</Link>
-    <Link href="/insights" className={'ls-header-link '+(pathname.startsWith('/insights')?'ls-nav-active':'')}>Insights</Link>
-    <Link href="/contact" className={'ls-header-link '+(pathname==='/contact'?'ls-nav-active':'')}>Contact</Link>
+    <Link href="/about" className={'ls-header-link '+(pathname==='/about'?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Company</Link>
+    <Link href="/services" className={'ls-header-link '+(pathname.startsWith('/services')?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Services</Link>
+    <Link href="/contact" className={'ls-header-link '+(pathname==='/contact'?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Contact Us</Link>
     <div className="ls-mobile-bottom"><a href={portal}><SiteIcon name="users" size={23}/>Customer / Realtor Account</a><a href="/contact"><SiteIcon name="help" size={23}/>Support</a></div>
    </nav>
    <div className="ls-header-actions"><a className="ls-start" href={portal}><span>Get Started</span><SiteIcon name="external" size={17}/></a>

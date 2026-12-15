@@ -2,6 +2,9 @@
 /* V26 protection gate.
  * Preserve V24 header/footer and V23 filter structure. Explicitly permit
  * the owner-requested Projects menu and three updated hero messages.
+ * December 2026 owner brief: six-item navigation (Home, Products, Projects,
+ * Company, Services, Contact Us), social icons in the utility strip, new hero
+ * copy and removal of the homepage search banner are approved.
  */
 const {readFileSync}=require('node:fs');
 const {execFileSync}=require('node:child_process');
@@ -42,7 +45,19 @@ for(const p of [
   (current.includes('ls30-services-grid')||(current.includes('ls-mega-layout')&&compactStyle.includes('grid-template-columns:repeat(2,minmax(0,1fr))')))&&
   (current.includes('ls-utility-collapsed')||
    ['ls31-over-hero','ls31-nav-visible','ls31-nav-hidden','setNavVisible'].every(marker=>current.includes(marker)));
- const matches=expectedV30Header?(approvedHeader(prior)===approvedHeader(current)||approvedV30):prior===current;
+ // December 2026 owner brief: Products (Develop, Incubate, Grow) and Projects are the only
+ // dropdowns; Company, Services and Contact Us are direct links; THRIFT stays unpublished.
+ const ownerNav2026=expectedV30Header&&(()=>{
+  const g=groupsOnly(current)||'';
+  const labels=[...g.matchAll(/\{label:'([^']+)'/g)].map(m=>m[1]).join(',');
+  const products=[...(g.split("{label:'Projects'")[0]||'').matchAll(/href:'([^']+)'/g)].map(m=>m[1]).join(',');
+  return labels==='Products,Projects'&&products==='/develop,/incubate,/grow'&&!current.includes("'/thrift'")&&
+   ['href="/about"','href="/services"','href="/contact"','<SocialLinks/>'].every(marker=>current.includes(marker))&&
+   topLinksOnly(prior)?.replace(",{text:'Command Center',url:'https://app.landshopnigeria.com/admin',icon:'grid' as const}",'')===topLinksOnly(current)&&
+   headerStructure.every(marker=>current.includes(marker))&&
+   ['ls30-hamburger','openHover','onMouseEnter','ls30-mega-folding','ls31-over-hero','setNavVisible'].every(marker=>current.includes(marker));
+ })();
+ const matches=expectedV30Header?(approvedHeader(prior)===approvedHeader(current)||approvedV30||ownerNav2026):prior===current;
  if(!matches){console.error('PROTECTED HEADER CHANGE OUTSIDE APPROVED GROUPS / V30 MOTION: '+p);failures++;}
  else console.log('PRESERVED: '+p);
 }
@@ -59,16 +74,15 @@ const style=readFileSync('apps/website/app/v23-video-preview.css','utf8');
 const required=[
  'data-v23-design="cinematic-property-video-preview"',
  'data-landshop-hero="v16-separated-product-slides"',
- 'className="glass-search ls-v23-property-filter"',
  '<ApprovedHomepageContent featured={featured} featuredSlot={featuredSlot}/>',
- "['Buy','Sell','Rent','Shortlet']",
- 'Your Dream Home Starts Here.',
- 'Your Next Chapter Starts Here.',
- 'Own More. Worry Less.',
- 'Explore Famous Gardens',
- 'Book Inspection',
+ // December 2026 owner-approved hero copy (search banner removed by owner request).
+ "'Plot Your Way','to the Future'",
+ 'Turn a Property Idea into',
+ 'Take Informed Steps',
+ 'A clearer path to property ownership.',
+ 'Explore Our Products',
  'Speak With a Consultant',
- ...['query','state','city','area','type','min','max','bedrooms','bathrooms','minsize','availability','collection'].map(x=>'name="'+x+'"')
+ 'Start Now'
 ];
 for(const marker of required){if(!home.includes(marker)){console.error('V23 preview element missing: '+marker);failures++;}}
 const v30Style=readFileSync('apps/website/app/v30-header-motion-and-type.css','utf8');
@@ -85,7 +99,7 @@ for(const marker of ['ls31-over-hero','ls31-nav-hidden','ls31-nav-visible','setN
 for(const marker of ['position:absolute!important','top:100%!important','ls-utility-bar','ls31-nav-hidden','.ls-v23-hero .ls-v23-hero-inner','font-size:28px','prefers-reduced-motion']){
  if(!v31.includes(marker)){console.error('V31 hero/header overlay style missing: '+marker);failures++}
 }
-for(const marker of ['.ls-v23-hero','.ls-v23-filter-holder','.ls-v23-form-grid','prefers-reduced-motion']){
+for(const marker of ['.ls-v23-hero','prefers-reduced-motion']){
  if(!style.includes(marker)){console.error('V23 style missing: '+marker);failures++;}
 }
 
@@ -94,7 +108,7 @@ const foot=readFileSync('apps/website/components/SiteFooter.tsx','utf8');
 const footerCss=readFileSync('apps/website/app/v24-global-footer.css','utf8');
 // Approved copy changes are intentionally not byte-equal to the V23 hero.
 // Filter names, carousel hooks, hero layout and the V22 sections remain protected above.
-if((home.match(/subtitle:/g)||[]).length!==3){console.error('Homepage must retain exactly three approved slides.');failures++;}
+if((home.match(/subtitle:'/g)||[]).length!==3){console.error('Homepage must retain exactly three approved slides.');failures++;}
 if(!home.includes('<ApprovedHomepageContent featured={featured} featuredSlot={featuredSlot}/>')){console.error('Homepage content sections missing.');failures++;}
 const chromeLayout=/<SiteHeader\/>\{children\}(?:<GlobalArticleCarousel\/>)?<SiteFooter\/>/;
 if(!chromeLayout.test(layout)){console.error('Global SiteHeader/SiteFooter order missing or modified.');failures++}

@@ -4,18 +4,16 @@ import ApprovedArrow from './ApprovedArrow';
 import {useEffect,useState,useRef,type ReactNode,type CSSProperties} from 'react';
 import Link from 'next/link';
 import ApprovedHomepageContent from './ApprovedHomepageContent';
-import {useRouter} from 'next/navigation';
 import {editorialImages} from '../lib/editorial-imagery';
-import SiteIcon from './SiteIcon';
 import {useCarouselPlayback} from './useCarouselPlayback';
 import HeroTypingTitle from './HeroTypingTitle';
 export type FeaturedProperty={id:string,href:string,title:string,location:string,propertyType:string,price:string,collection?:'Prime'|'Luxury',image?:string};
-const slides=[
- {name:'LANDSHOP',subtitle:'AFFORDABLE OWNERSHIP',title:'Your Dream Home Starts Here.',copy:'Discover beautiful homes and affordable property options designed for your lifestyle, budget, and future.',image:'/estates/green-island/residential-concept.webp',mobileImage:'/estates/green-island/residential-concept.webp',primary:'Explore Properties',href:'/properties',secondary:'Get Started',secondaryHref:'https://portal.landshopnigeria.com'},
- {name:'FAMOUS GARDENS',subtitle:'FAMOUS GARDENS',title:'Your Next Chapter Starts Here.',copy:'Discover Famous Gardens in Ibeju-Lekki. Find a home you love and take the next step toward owning it.',image:'/owner/2026/famous-gardens-homepage-2026-11-desktop.jpg',mobileImage:'/owner/2026/famous-gardens-homepage-2026-11-mobile.jpg',primary:'Explore Famous Gardens',href:'/projects/famous-gardens',secondary:'Book Inspection',secondaryHref:'/visit?project=famous-gardens'},
- {name:'FUTURE LOCATIONS',subtitle:'FLEXIBLE OWNERSHIP',title:'Own More. Worry Less.',copy:'From property investment to home financing, discover smarter ways to build wealth and own with confidence.',image:'/estates/maiyegun-beach-estate/coastal-site.webp',mobileImage:'/estates/maiyegun-beach-estate/coastal-site.webp',primary:'Explore Our Products',href:'/products',secondary:'Speak With a Consultant',secondaryHref:'/visit?topic=consultation'}
-] as const;
-const titleParts=[['Your Dream Home','Starts Here.'],['Your Next Chapter','Starts Here.'],['Own More.','Worry Less.']] as const;
+const slides:{name:string;subtitle:string;title:string;copy:string;image:string;mobileImage:string;primary:string;href:string;secondary?:string;secondaryHref?:string}[]=[
+ {name:'LANDSHOP',subtitle:'LANDSHOP PRODUCTS',title:'Plot Your Way to the Future',copy:'A clearer path to property ownership. Explore property, financing and growth solutions designed to help you take practical steps towards your next chapter.',image:'/estates/green-island/residential-concept.webp',mobileImage:'/estates/green-island/residential-concept.webp',primary:'Explore Our Products',href:'/products'},
+ {name:'DEVELOP',subtitle:'PROPERTY DEVELOPMENT',title:'Turn a Property Idea into a Considered Development Plan',copy:'Landshop helps you understand the development journey, assess the information required and identify practical next steps. Start with your opportunity, objectives and available resources.',image:'/owner/2026/famous-gardens-homepage-2026-11-desktop.jpg',mobileImage:'/owner/2026/famous-gardens-homepage-2026-11-mobile.jpg',primary:'Speak With a Consultant',href:'/contact'},
+ {name:'GROW',subtitle:'HOME FINANCING',title:'Take Informed Steps Towards Property Ownership',copy:'We help you understand the process, prepare commonly required information and identify relevant institutions or products for further assessment.',image:'/estates/maiyegun-beach-estate/coastal-site.webp',mobileImage:'/estates/maiyegun-beach-estate/coastal-site.webp',primary:'Start Now',href:'https://portal.landshopnigeria.com/applications/beta-mortgage'}
+];
+const titleParts=[['Plot Your Way','to the Future'],['Turn a Property Idea into','a Considered Development Plan'],['Take Informed Steps','Towards Property Ownership']] as const;
 const products=[
  {title:'Develop',sub:'Own your future',description:'Discover land and housing opportunities, Prime and Luxury selections.',img:editorialImages.develop.src,href:'/develop'},
  {title:'Incubate',sub:'Explore property investment',description:'Review available property-led investment opportunities and their verified terms.',img:editorialImages.incubate.src,href:'/incubate'},
@@ -23,11 +21,10 @@ const products=[
 ];
 
 export default function Homepage({featured,featuredSlot}:{featured:FeaturedProperty[];featuredSlot?:ReactNode}){
- const [slide,setSlide]=useState(0),[purpose,setPurpose]=useState('Buy');
+ const [slide,setSlide]=useState(0);
  // Only the first visible 630 KB hero photograph is requested during initial HTML parsing.
  // Future slides are warmed after the initial paint and remain cached for smooth fades.
  const [readyBackgrounds,setReadyBackgrounds]=useState<number[]>([0]);
- const router=useRouter();
  const touchStartX=useRef<number|null>(null);
  const goToSlide=(next:number)=>{setSlide((next+slides.length)%slides.length);};
  const selectSlideFromControl=(event:React.MouseEvent<HTMLButtonElement>,next:number)=>{
@@ -67,16 +64,6 @@ export default function Homepage({featured,featuredSlot}:{featured:FeaturedPrope
  },[slide,readyBackgrounds]);
 
  const current=slides[slide];
- function search(e:React.FormEvent<HTMLFormElement>){
-  e.preventDefault();
-  if(purpose==='Sell'){locationAssign('https://portal.landshopnigeria.com');return;}
-  const data=new FormData(e.currentTarget);
-  const args=new URLSearchParams({purpose});
-  const fields=['query','state','city','lga','area','type','min','max','bedrooms','bathrooms','minsize','availability','collection'] as const;
-  for(const key of fields){const value=String(data.get(key)||'').trim();if(value)args.set(key,value)}
-  locationAssign('/properties?'+args.toString());
- }
- function locationAssign(path:string){if(path.startsWith('http'))window.location.assign(path);else router.push(path)}
  return <main>
 
   <section className="hero hero-v16 ls-v23-hero" data-landshop-hero="v16-separated-product-slides"
@@ -100,7 +87,7 @@ export default function Homepage({featured,featuredSlot}:{featured:FeaturedPrope
      <p className="hero-v16-copy ls-v23-hero-description">{current.copy}</p>
      <div className="hero-v16-actions ls-v23-hero-actions">
       <Link className="primary" href={current.href}>{current.primary} <span aria-hidden="true"><ApprovedArrow /></span></Link>
-      <Link className="hero-v16-secondary" href={current.secondaryHref}>{current.secondary} <span aria-hidden="true"><ApprovedArrow /></span></Link>
+      {current.secondary&&current.secondaryHref&&<Link className="hero-v16-secondary" href={current.secondaryHref}>{current.secondary} <span aria-hidden="true"><ApprovedArrow /></span></Link>}
      </div>
     </div>
     <div className="hero-v16-controls ls-v23-hero-controls" aria-label="Choose a Landshop product slide">
@@ -113,41 +100,6 @@ export default function Homepage({featured,featuredSlot}:{featured:FeaturedPrope
     </div>
    </div>
   </section>
-  <div className="ls-v23-filter-holder">
-   <form className="glass-search ls-v23-property-filter" onSubmit={search} aria-label="Find properties" role="search">
-    <div className="ls-v23-filter-head">
-     <div className="ls-v23-filter-intro"><span aria-hidden="true" className="ls-v23-filter-indicator"/>Ready to find your property? Start here.</div>
-     <div className="search-tabs ls-v23-search-tabs" role="group" aria-label="Property transaction">
-      {['Buy','Sell','Rent','Shortlet'].map(p=><button type="button" key={p}
-       className={p===purpose?'active':''} aria-pressed={p===purpose}
-       onClick={()=>setPurpose(p)}>{p}</button>)}
-     </div>
-    </div>
-    {purpose==='Sell'?<div className="landshop-sell-panel ls-v23-sell-panel">
-      <div><strong>Ready to sell or list a property?</strong><p>Sign in to the secure Landshop portal to submit a property for identity and title verification before publication.</p></div>
-      <a className="primary" href="https://portal.landshopnigeria.com">Start Selling <ApprovedArrow /></a>
-    </div>:<>
-    <div className="ls-v23-form-grid">
-     <label>Location or keyword<input name="query" placeholder="Estate, location or keyword" maxLength={80}/></label>
-     <label>State / FCT<select name="state" defaultValue=""><option value="">Select a listed location</option>{["Lagos","Federal Capital Territory","Ogun","Oyo","Delta","Edo","Akwa Ibom","Anambra"].map(x=><option value={x} key={x}>{x}</option>)}</select></label>
-     <label>City / Local Government<input name="city" placeholder="City or town" maxLength={60}/></label>
-     <label>Area / Estate<input name="area" placeholder="Area or estate" maxLength={70}/></label>
-     <label>Property type<select name="type" defaultValue=""><option value="">Any type</option><option value="land">Land</option><option value="apartment">Apartment</option><option value="house">House</option><option value="commercial">Commercial</option></select></label>
-     <label>Minimum price (₦)<input type="number" min="0" max="1000000000000" step="1" name="min" placeholder="Min" inputMode="numeric"/></label>
-     <label>Maximum price (₦)<input type="number" min="0" max="1000000000000" step="1" name="max" placeholder="Max" inputMode="numeric"/></label>
-     <label>Bedrooms<select name="bedrooms" defaultValue=""><option value="">Any</option>{[1,2,3,4,5].map(x=><option key={x} value={x}>{x}+</option>)}</select></label>
-     <label>Bathrooms<select name="bathrooms" defaultValue=""><option value="">Any</option>{[1,2,3,4].map(x=><option key={x} value={x}>{x}+</option>)}</select></label>
-     <label>Min. property size<input type="number" min="0" max="100000000" step="1" name="minsize" placeholder="m²" inputMode="numeric"/></label>
-     <label>Availability<select name="availability" defaultValue=""><option value="">Any status</option><option value="available">Available</option><option value="off_plan">Off-plan</option><option value="completed">Completed</option></select></label>
-     <label>More Filters<select name="collection" defaultValue=""><option value="">All collections</option><option value="Prime">Prime</option><option value="Luxury">Luxury</option></select></label>
-    </div>
-    <div className="ls-v23-search-bottom">
-     <span>Verified listings only · Search results use current Landshop property records.</span>
-     <button type="submit" className="primary"><SiteIcon name="search" size={20}/> Search Properties</button>
-    </div>
-    </>}
-   </form>
-  </div>
   <ApprovedHomepageContent featured={featured} featuredSlot={featuredSlot}/>
 
  </main>;
