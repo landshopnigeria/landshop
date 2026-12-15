@@ -47,8 +47,8 @@ function FooterLinks({label,items}:{label:string;items:typeof company}){
 function slidesFromSources():FooterSlide[]{
  const reviews=landshopTestimonials.filter(t=>t.status==='approved').slice(0,4).map(t=>({
   id:'testimonial-'+t.id,kind:'testimonial' as const,type:'CLIENT EXPERIENCE',image:t.image,
-  alt:'Landshop project photograph',
-  heading:t.quote,byline:t.name+' · '+t.location,href:'/testimonials',videoUrl:t.mediaType==='video'?t.mediaUrl:undefined
+  alt:'Editorial photo from Landshop materials; not a portrait of '+t.name,
+  heading:t.quote,byline:t.name+' · Historical deck testimonial',href:'/testimonials',videoUrl:t.mediaType==='video'?t.mediaUrl:undefined
  }));
  const articles=guides.slice().reverse().slice(0,6).map(g=>({
   id:'article-'+g.slug,kind:'article' as const,type:'LANDSHOP INSIGHTS',image:g.image,
