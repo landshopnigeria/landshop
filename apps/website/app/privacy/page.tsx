@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import ContentShell from '../../components/ContentShell';
-export const metadata={title:'Privacy Policy | Landshop Nigeria',description:'Read how Landshop handles website, contact and newsletter information.',alternates:{canonical:'/privacy'}};
+export const metadata={title:'Privacy Policy',description:'Read how Landshop handles website, contact and newsletter information.',alternates:{canonical:'/privacy'}};
 export default function Privacy(){return <ContentShell eyebrow="PRIVACY" title="Privacy Policy" intro="How Landshop uses information submitted through this website.">
  <article className="v22-root v22-section"><div className="v22-container" style={{maxWidth:850}}>
  <h2>Privacy and your information.</h2>

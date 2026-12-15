@@ -3,7 +3,7 @@ import {cleanFilters,type Params} from '../../lib/marketplace';
 import './location-discovery.css';
 
 export const metadata={
- title:'Find Property by Location | Landshop Nigeria',
+ title:'Find Property by Location',
  description:'Filter verified Landshop listings by Nigerian state, property type, price and more, then open the right financial planning calculator.',
  alternates:{canonical:'/locations'}
 };
