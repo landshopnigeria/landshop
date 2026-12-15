@@ -34,13 +34,13 @@ const secureApplications:Partial<Record<ProductId,{name:string;slug:string;descr
 const pages:Record<PageId,PageConfig>={
  products:{
   name:'Products',eyebrow:'LANDSHOP PRODUCTS',title:'A property solution for every stage of your journey.',
-  description:'From acquiring land and finding a home to exploring shared ownership or financing construction, discover a Landshop pathway designed around your next decision.',
+  description:'From buying land or a home to property-linked investment and home financing, discover the Landshop product designed around your next decision.',
   photo:'/owner/2026/estate-architecture.webp',photoAlt:'Original Nigerian townhouse photography from the Landshop property archive',photoLabel:'Original Landshop property photography',
-  highlights:[['Five pathways','One connected Landshop experience'],['Clear choices','Compare each product and its purpose'],['Guided next steps','Find the right enquiry or application']],
+  highlights:[['Three products','Develop, Incubate and Grow'],['Clear choices','Compare each product and its purpose'],['Guided next steps','Find the right enquiry or application']],
   heading:'Explore a solution that fits your goal.',intro:'Each Landshop product serves a different need. Compare your options, understand the terms and move forward confidently.',
-  features:[['Develop','Explore land and housing acquisition.'],['Incubate','Understand future shared-ownership opportunities.'],['Grow','Compare mortgage and home financing options.'],['DevPro','Explore estate infrastructure financing enquiries.'],['EstatePro','Discuss construction financing for eligible subscribers.']],
+  features:[['Develop','Buy land or homes outright or in instalments.'],['Incubate','Invest in property and earn annual payouts.'],['Grow','Finance a home with Beta Mortgage or Mortgage Xtra.']],
   steps:[['Explore','Choose the product that matches your goal'],['Understand','Review current availability and eligibility'],['Consult','Request records and discuss terms'],['Proceed','Use the appropriate secure application']],
-  faqs:[['How do I choose a product?','Start with the decision you need to make: acquire property, explore shared ownership, finance a home, support estate infrastructure or build a house.'],['Can I apply without choosing a property?','Some products accept preliminary enquiries. Formal applications may require a verified property, lender terms or supporting documents.']],
+  faqs:[['How do I choose a product?','Start with your goal: choose Develop to buy land or a home, Incubate to invest in property, or Grow to finance a home.'],['Can I apply without choosing a property?','Some products accept preliminary enquiries. Formal applications may require a verified property, lender terms or supporting documents.']],
   links:[],primary:{label:'Compare products',href:'#lsp-options'},secondary:{label:'Speak with a consultant',intent:'Product selection consultation'},
   status:'Products and availability depend on the current written terms.',note:'Always request current product terms, eligibility and verified documents before committing funds.'
  },
@@ -52,7 +52,7 @@ const pages:Record<PageId,PageConfig>={
   heading:'Property ownership made clearer.',intro:'Develop connects your property goals to documented acquisition information, practical guidance and a transparent decision process.',
   features:[['Discover land','Review estate locations, plot options, planning considerations and approved documents.'],['Explore homes','Compare property types, specifications and the features that suit your needs.'],['Understand payment plans','Check the total costs, deposits, instalments, additional fees and cancellation terms in writing.']],
   steps:[['Find','Choose a currently published property or register future interest'],['Review','Confirm title, specifications and total costs'],['Inspect','Arrange a confirmed visit where available'],['Apply','Complete an eligible acquisition application']],
-  faqs:[['Can I buy outright or through instalments?','The options depend on the property and the applicable written offer. Current Develop land releases are sold out; future releases require confirmation.'],['How do I verify ownership records?','Request the official property pack and seek independent legal verification before payment.']],
+  faqs:[['Can I buy outright or through instalments?','Yes. Payments completed within 0 to 3 months count as outright and attract no additional interest. Instalment plans run for up to 10 years. Availability depends on the estate, so ask us about current releases.'],['How do I verify ownership records?','Request the official property pack and seek independent legal verification before payment.']],
   links:[{title:'Prime collection',description:'Explore the existing Prime property collection and its published details.',href:'/collections/prime'},{title:'Luxury collection',description:'Review the Luxury collection and available property information.',href:'/collections/luxury'},{title:'Future Develop opportunities',description:'Ask to be informed when approved new land releases are announced.',intent:'Develop future release interest'}],
   primary:{label:'Explore properties',href:'/properties'},secondary:{label:'Enquire about Develop',intent:'Develop acquisition enquiry'},
 

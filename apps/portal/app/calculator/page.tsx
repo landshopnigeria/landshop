@@ -36,7 +36,7 @@ export default function MortgageCalculator(){
     {field('Annual insurance (₦)',annualInsurance,setAnnualInsurance)}
     {field('Monthly household income (₦)',income,setIncome)}
    </div>
-   <p style={{background:'#fff7e9',borderRadius:12,padding:15,color:'#886029',fontSize:12,lineHeight:1.6}}>Enter the current lender's rate. Source forms historically mention equity and NHF, but availability, fees, rates and qualifications must be confirmed with the financing partner.</p>
+   <p style={{background:'#fff7e9',borderRadius:12,padding:15,color:'#886029',fontSize:12,lineHeight:1.6}}>Enter the rate your lender has quoted. Beta Mortgage and Mortgage Xtra are based on a 30% equity contribution. Fees, rates and eligibility are confirmed by the financing partner.</p>
   </section>
   <section style={{background:'#063f35',color:'white',borderRadius:22,padding:'clamp(23px,4vw,38px)'}}>
    <span style={{textTransform:'uppercase',letterSpacing:2,fontSize:11}}>Illustrative monthly payment</span>
