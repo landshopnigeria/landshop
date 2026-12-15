@@ -213,7 +213,7 @@ def check(kind: str, route: str, expected: str | None):
         # December 2026 owner brief removed the homepage search banner; it must not return.
         if 'class="ls-v23-filter-holder"' in html:
             raise AssertionError("homepage search banner was removed by the owner and has returned")
-        if 'class="lsap-location-track"' not in html or 'class="lsap-location"' not in html:
+        if 'class="lsap-location-track"' not in html or 'lsap-location lsap-location-photo' not in html:
             raise AssertionError("Approved three-column property locations carousel is missing")
         if 'class="lsap-head"' not in html or 'class="lsap-kicker"' not in html:
             raise AssertionError("Approved homepage section subtitles are missing")
@@ -333,19 +333,20 @@ def verify_source() -> None:
         raise AssertionError("Calculator navigation must still use the selected purpose")
     if "if(chosenState){query.set('state',chosenState)" not in location_finder:
         raise AssertionError("State cards must still preserve the selected state")
-    if 'className="lsap-location-track"' not in approved_body or 'className="lsap-location"' not in approved_body:
+    if 'className="lsap-location-track"' not in approved_body or "'lsap-location lsap-location-photo'" not in approved_body:
         raise AssertionError("Approved homepage location carousel JSX is missing")
     if 'flex:0 0 calc((100% - 40px)/3)' not in approved_css:
         raise AssertionError("Homepage desktop carousel must display three property locations per row")
     # Careers belongs inside Company, not in the top-level navigation.
     if " {label:'Careers',eyebrow:" in nav:
         raise AssertionError("Careers must not appear as a top-level header group")
-    # December 2026 owner brief: six items. Products and Projects are dropdowns;
-    # Company (About), Services and Contact Us are direct links. THRIFT stays unpublished.
-    for label in ("Company", "Services", "Contact Us"):
+    # December 2026 owner review: Products, Projects and Services are dropdowns;
+    # Company (About), Insights and Contact Us are direct links. THRIFT stays unpublished.
+    for label in ("Company", "Insights", "Contact Us"):
         if " {label:'"+label+"',eyebrow:" in nav:
             raise AssertionError(label + " must be a direct link, not a dropdown")
-    for marker in ('href="/about"', 'href="/services"', 'href="/contact"', "{label:'Products'", "{label:'Projects'"):
+    for marker in ('href="/about"', 'href="/insights"', 'href="/contact"', ">Contact Us<",
+                   "{label:'Products'", "{label:'Projects'", "{label:'Services'"):
         if marker not in nav:
             raise AssertionError("Owner-approved navigation item missing: " + marker)
     if "'/thrift'" in nav:

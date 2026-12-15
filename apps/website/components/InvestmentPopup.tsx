@@ -73,7 +73,8 @@ export default function InvestmentPopup(){
     <span className="ls-investment-eyebrow">LANDSHOP NIGERIA</span>
     <h2 id="ls-investment-heading">Your Next Property Investment Starts Here.</h2>
     <p id="ls-investment-description">Discover property ownership and investment opportunities designed around your goals.</p>
-    <Link href="/incubate" onClick={onInvest} className="ls-investment-action">Invest Now <ApprovedArrow/></Link>
+    {/* Owner review: Invest Now opens the portal list of every product subscription form. */}
+    <a href="https://portal.landshopnigeria.com/applications" onClick={onInvest} className="ls-investment-action">Invest Now <ApprovedArrow/></a>
     <p className="ls-investment-note">Explore opportunities at your own pace.</p>
    </div>
   </section>

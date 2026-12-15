@@ -13,14 +13,18 @@ import {guides} from '../lib/guides';
  * layout instance is suppressed only there. All twenty+ guides remain linked.
  */
 const articles=guides.map(({slug,title,category,summary,image,imageAlt})=>({slug,title,category,summary,image,imageAlt,href:'/insights/'+slug}));
+// Owner review (December 2026): no article row on the Contact page or the product pages.
+// Readers reach articles through Insights in the main navigation.
+const hiddenOn=(path:string)=>path==='/'||path==='/contact'||path==='/products'||
+ ['/develop','/incubate','/grow','/plans/'].some(prefix=>path===prefix||path.startsWith(prefix.endsWith('/')?prefix:prefix+'/'));
 export default function GlobalArticleCarousel(){
- const pathname=usePathname();
+ const pathname=usePathname()||'/';
  const [index,setIndex]=useState(0);
  const playback=useCarouselPlayback({
-  count:articles.length,delay:6200,disabled:pathname==='/',
+  count:articles.length,delay:6200,disabled:hiddenOn(pathname),
   onAdvance:()=>setIndex(i=>(i+1)%articles.length)
  });
- if(pathname==='/'||articles.length===0)return null;
+ if(hiddenOn(pathname)||articles.length===0)return null;
  const step=(delta:number)=>setIndex(v=>(v+delta+articles.length)%articles.length);
  return <section className="v22-root v22-section ls27-journal ls29-global-articles" aria-labelledby="ls29-global-articles-title"><div className="v22-container">
   <div className="v22-heading"><div><span className="v22-eyebrow">LANDSHOP INSIGHTS</span><h2 id="ls29-global-articles-title"><span className="ls26-heading-green">Insights</span> &amp; Updates<span className="v22-accent">.</span></h2></div><Link href="/insights" className="v22-text-link">Explore all articles <ApprovedArrow /></Link></div>

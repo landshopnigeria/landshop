@@ -12,8 +12,17 @@ const groups:Group[]=[
   {title:'Develop',href:'/develop',icon:'building',description:'Buy land or homes outright or in instalments'},
   {title:'Incubate',href:'/incubate',icon:'chart',description:'Property-linked investment'},
   {title:'Grow',href:'/grow',icon:'key',description:'Beta Mortgage and Mortgage Xtra home financing'}]},
- {label:'Projects',eyebrow:'LANDSHOP PROJECTS',description:'Explore our current projects.',items:[
-  {title:'Famous Gardens',href:'/projects/famous-gardens',icon:'home',description:'Homes in Iberekodo, Ibeju-Lekki'}]}
+ {label:'Projects',eyebrow:'LANDSHOP PROJECTS',description:'Explore our current and previous estate projects.',items:[
+  {title:'Famous Gardens',href:'/projects/famous-gardens',icon:'home',description:'Homes in Iberekodo, Ibeju-Lekki'},
+  {title:'Merit Park',href:'/projects/merit-park',icon:'building',description:'Estate project in Ibeju-Lekki'},
+  {title:'Green Island',href:'/projects/green-island',icon:'building',description:'Estate project in Iba-Oloja, Ibeju-Lekki'},
+  {title:'Maiyegun Beach',href:'/projects/maiyegun-beach-estate',icon:'building',description:'Coastal estate project in Lekki'}]},
+ {label:'Services',eyebrow:'PROPERTY SERVICES',description:'Choose the Landshop service you need.',items:[
+  {title:'Acquisition',href:'/services/property-acquisition',icon:'home',description:'Explore ownership opportunities'},
+  {title:'Property Advisory',href:'/services/advisory',icon:'compass',description:'Review property decisions'},
+  {title:'Mortgage Guidance',href:'/services/mortgage',icon:'calculator',description:'Plan financial eligibility'},
+  {title:'Property Inspection',href:'/applications',icon:'calendar',description:'Book a documented inspection'},
+  {title:'Construction Credit',href:'/services/construction-credit',icon:'building',description:'Development funding enquiries'}]}
 ];
 const portal='https://portal.landshopnigeria.com';
 const groupsByLabel=Object.fromEntries(groups.map(group=>[group.label,group]));
@@ -78,7 +87,13 @@ export default function SiteHeader(){
  },[]);
  const toggle=(label:string)=>{setExpanded(previous=>previous===label?null:label);setFocused(null)};
  const openHover=(label:string)=>{if(!menuOpen&&window.matchMedia('(hover: hover) and (pointer: fine)').matches){setExpanded(label);setFocused(null)}};
- const topLinks=[{text:'Account',url:portal,icon:'users' as const},{text:'Realtor Portal',url:portal,icon:'key' as const}];
+ const topLinks=[{text:'Realtor Portal',url:portal,icon:'key' as const}];
+ const renderGroup=(group:Group)=><div className={'ls-header-group '+(expanded===group.label?'ls-group-open':'')} key={group.label} onMouseEnter={()=>openHover(group.label)}>
+    <button type="button" className={'ls-header-link ls-nav-toggle '+(group.items.some(item=>pathname===item.href)?'ls-nav-active':'')} onClick={()=>toggle(group.label)} onKeyDown={event=>{if(event.key==='ArrowDown'){event.preventDefault();setExpanded(group.label);window.requestAnimationFrame(()=>document.querySelector<HTMLAnchorElement>(menuOpen?'.ls-mobile-subnav a':'#ls-site-mega .ls-mega-list a')?.focus())}}} aria-haspopup="true" aria-expanded={expanded===group.label} aria-controls="ls-site-mega">
+     <span>{group.label}</span><SiteIcon name="chevron" size={18.5}/>
+    </button>
+    {menuOpen&&expanded===group.label&&<div className="ls-mobile-subnav">{group.items.map(item=><Link key={item.title} href={item.href}><IconChip name={item.icon}/><span>{item.title}</span><SiteIcon name="arrow" size={18.5}/></Link>)}</div>}
+   </div>;
  return <div className={'ls-site-chrome '+(pathname==='/'?'ls31-over-hero':'ls31-standard-page')+' '+(navVisible||menuOpen||expanded?'ls31-nav-visible':'ls31-nav-hidden')+(menuOpen?' ls-mobile-menu-open':'')} ref={frame}>
   <div className="ls-utility-bar"><div className="ls-utility-inner">
    <SocialLinks/>
@@ -93,14 +108,10 @@ export default function SiteHeader(){
    </Link>
    <nav className={'ls-primary-nav '+(menuOpen?'ls-nav-mobile-open':'')} aria-label="Site navigation">
     <Link className={'ls-header-link '+(pathname==='/'?'ls-nav-active':'')} href="/" onClick={()=>setMenuOpen(false)}><span>Home</span></Link>
-    {groups.map(group=><div className={'ls-header-group '+(expanded===group.label?'ls-group-open':'')} key={group.label} onMouseEnter={()=>openHover(group.label)}>
-     <button type="button" className={'ls-header-link ls-nav-toggle '+(group.items.some(item=>pathname===item.href)?'ls-nav-active':'')} onClick={()=>toggle(group.label)} onKeyDown={event=>{if(event.key==='ArrowDown'){event.preventDefault();setExpanded(group.label);window.requestAnimationFrame(()=>document.querySelector<HTMLAnchorElement>(menuOpen?'.ls-mobile-subnav a':'#ls-site-mega .ls-mega-list a')?.focus())}}} aria-haspopup="true" aria-expanded={expanded===group.label} aria-controls="ls-site-mega">
-      <span>{group.label}</span><SiteIcon name="chevron" size={18.5}/>
-     </button>
-     {menuOpen&&expanded===group.label&&<div className="ls-mobile-subnav">{group.items.map(item=><Link key={item.title} href={item.href}><IconChip name={item.icon}/><span>{item.title}</span><SiteIcon name="arrow" size={18.5}/></Link>)}</div>}
-    </div>)}
+    {groups.slice(0,2).map(renderGroup)}
     <Link href="/about" className={'ls-header-link '+(pathname==='/about'?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Company</Link>
-    <Link href="/services" className={'ls-header-link '+(pathname.startsWith('/services')?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Services</Link>
+    {groups.slice(2).map(renderGroup)}
+    <Link href="/insights" className={'ls-header-link '+(pathname.startsWith('/insights')?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Insights</Link>
     <Link href="/contact" className={'ls-header-link '+(pathname==='/contact'?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Contact Us</Link>
     <div className="ls-mobile-bottom"><a href={portal}><SiteIcon name="users" size={23}/>Customer / Realtor Account</a><a href="/contact"><SiteIcon name="help" size={23}/>Support</a></div>
    </nav>
@@ -112,8 +123,8 @@ export default function SiteHeader(){
   </header>
   {activeGroup&&!menuOpen&&<section className={'ls-mega '+(expanded?'ls30-mega-opening':'ls30-mega-folding')+(activeGroup.label==='Services'?' ls30-services-menu':'')} id="ls-site-mega" inert={!expanded} aria-label={activeGroup.label+' menu'}>
    <div className="ls-mega-top"><span>{activeGroup.eyebrow}</span><button type="button" onClick={()=>setExpanded(null)} aria-label="Close menu"><SiteIcon name="close" size={19}/></button></div>
-   <div className="ls-mega-layout"><div className="ls-mega-list">{activeGroup.items.map(item=><Link key={item.href} className={selected?.href===item.href?'ls-selected':''} href={item.href} onMouseEnter={()=>setFocused(item.title)} onFocus={()=>setFocused(item.title)}><SiteIcon name={item.icon} size={19}/><span>{item.title}</span><SiteIcon name="arrow" size={18.5}/></Link>)}</div>
-    <div className="ls-mega-detail"><span className="ls-mega-eyebrow">{activeGroup.label.toUpperCase()} / EXPLORE</span><h2>{selected?.title}</h2><p>{selected?.description}</p><Link className="ls-mega-featured" href={selected?.href||'/applications'}>Explore this page<SiteIcon name="arrow" size={18.5}/></Link></div>
+   <div className="ls-mega-layout" style={activeGroup.label==='Services'?{gridTemplateColumns:'1fr'}:undefined}><div className="ls-mega-list">{activeGroup.items.map(item=><Link key={item.href} className={selected?.href===item.href?'ls-selected':''} href={item.href} onMouseEnter={()=>setFocused(item.title)} onFocus={()=>setFocused(item.title)}><SiteIcon name={item.icon} size={19}/><span>{item.title}</span><SiteIcon name="arrow" size={18.5}/></Link>)}</div>
+    {activeGroup.label!=='Services'&&<div className="ls-mega-detail"><span className="ls-mega-eyebrow">{activeGroup.label.toUpperCase()} / EXPLORE</span><h2>{selected?.title}</h2><p>{selected?.description}</p><Link className="ls-mega-featured" href={selected?.href||'/applications'}>Explore this page<SiteIcon name="arrow" size={18.5}/></Link></div>}
    </div>
 
   </section>}

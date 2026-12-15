@@ -18,17 +18,13 @@ const projects=[
  {name:'Maiyegun Beach Estate',status:'PARTNER PROJECT',sub:'Jakande, Lekki',image:'/estates/maiyegun-beach-estate/coastal-site.webp',slug:'maiyegun-beach-estate',verified:true},
  {name:'Blue Diamonds Estate',status:'PROJECT CONCEPT',sub:'Ibeju-Lekki, Lagos',image:'/estates/blue-diamonds/entrance-concept.webp',slug:'blue-diamonds',verified:true}
 ];
-const locations=[
- {name:'Lagos',slug:'lagos',summary:'Explore estate opportunities and property guidance across Lagos.'},
- {name:'Ogun',slug:'ogun',summary:'Find a thoughtful place for your next home or property plan.'},
- {name:'Edo',slug:'edo',summary:'Explore locations, estates and responsible purchase steps.'},
- {name:'Abuja (FCT)',slug:'abuja',summary:'Understand estate choices and property requirements in the capital.'}
-];
-const steps=[
- ['01','Explore','Discover the property or product that suits your goal.'],
- ['02','Verify','Review current information, documents, eligibility and risks.'],
- ['03','Inspect','Arrange a confirmed property visit where appropriate.'],
- ['04','Proceed','Begin your secure application with clarity about the next steps.']
+// Location photos: only real, licensed photographs of each place. Ogun, Edo and Abuja
+// show the brand gradient until Landshop supplies or approves a photo for each.
+const locations:{name:string;slug:string;image:string|null}[]=[
+ {name:'Lagos',slug:'lagos',image:'/owner/2026/famous-exterior.webp'},
+ {name:'Ogun',slug:'ogun',image:null},
+ {name:'Edo',slug:'edo',image:null},
+ {name:'Abuja',slug:'abuja',image:null}
 ];
 const reasons=[
  ['Trusted Brand','Property decisions supported by years of company experience.','shield'],
@@ -117,19 +113,13 @@ export default function ApprovedHomepageContent({featured,featuredSlot}:{feature
   </div></section>
 
   <section className="lsap-section lsap-locations" id="locations" {...locationPlayback.handlers}><div className="lsap-container">
-   <SectionHead kicker="PROPERTY LOCATIONS" title="Explore Locations" href="/locations" linkLabel="View all locations"/>
-   <div className="lsap-location-track" ref={locTrack}>{locations.map((loc,i)=><Link href={'/locations?state='+encodeURIComponent(loc.name==='Abuja (FCT)'?'Federal Capital Territory':loc.name)} className="lsap-location" key={loc.slug}><div><small>{String(i+1).padStart(2,'0')} / NIGERIA</small><ApprovedArrow/></div><div><h3>{loc.name}</h3><p>{loc.summary}</p><strong>Explore Location <ApprovedArrow/></strong></div></Link>)}</div>
-   <div className="lsap-carousel-foot"><span>{String(locationIndex+1).padStart(2,'0')} / {String(locations.length).padStart(2,'0')}</span><div><button type="button" onClick={()=>changeLocation(locationIndex-1)} aria-label="Previous location"><ApprovedArrow direction="left"/></button><button type="button" onClick={()=>changeLocation(locationIndex+1)} aria-label="Next location"><ApprovedArrow/></button></div></div>
-  </div></section>
-
-  <section className="lsap-section lsap-method" id="method"><div className="lsap-container">
-   <SectionHead kicker="THE LANDSHOP METHOD" title="Property decisions deserve a better process"/>
-   <div className="lsap-method-grid">{steps.map(([n,title,detail])=><article key={n}><small>{n}</small><SiteIcon name={n==='01'?'search':n==='02'?'shield':n==='03'?'calendar':'check'} size={27}/><h3>{title}</h3><p>{detail}</p></article>)}</div>
+   <SectionHead kicker="PROPERTY LOCATIONS" title="Explore Locations"/>
+   <div className="lsap-location-track" ref={locTrack}>{locations.map(loc=><Link href={'/locations?state='+encodeURIComponent(loc.name==='Abuja'?'Federal Capital Territory':loc.name)} className={'lsap-location lsap-location-photo'+(loc.image?'':' lsap-location-brand')} key={loc.slug} style={loc.image?{backgroundImage:'url("'+loc.image+'")'}:undefined}><h3>{loc.name}</h3></Link>)}</div>
   </div></section>
 
   <section className="lsap-section lsap-why" id="why"><div className="lsap-container">
    <SectionHead kicker="WHY LANDSHOP" title="Choose Us"/>
-   <div className="lsap-why-grid">{reasons.map(([title,desc,icon],i)=><article key={title}><small>{String(i+1).padStart(2,'0')}</small><SiteIcon name={icon} size={27}/><h3>{title}</h3><p>{desc}</p></article>)}</div>
+   <div className="lsap-why-grid">{reasons.map(([title,desc,icon])=><article key={title}><SiteIcon name={icon} size={27}/><h3>{title}</h3><p>{desc}</p></article>)}</div>
   </div></section>
 
   <section className="lsap-testimonials" id="stories" {...reviewPlayback.handlers}><div className="lsap-container lsap-story-grid"><div><p className="lsap-kicker">CLIENT STORIES</p><h2>What our clients <span>say about us.</span></h2><p>Hear from people who have taken steps toward ownership with Landshop.</p><Link className="lsap-button lsap-light-button" href="/contact">Start a conversation <ApprovedArrow/></Link></div><div className="lsap-quote" aria-label="Client testimonials" aria-roledescription="carousel"><span aria-hidden="true">“</span><blockquote>{reviews[reviewIndex].quote}</blockquote><div><div><strong>{reviews[reviewIndex].name}</strong><small>{reviews[reviewIndex].region}</small></div><nav><button type="button" onClick={()=>setReviewIndex(i=>(i+reviews.length-1)%reviews.length)} aria-label="Previous testimonial"><ApprovedArrow direction="left"/></button><span>{reviewIndex+1} / {reviews.length}</span><button type="button" onClick={()=>setReviewIndex(i=>(i+1)%reviews.length)} aria-label="Next testimonial"><ApprovedArrow/></button></nav></div></div></div></section>

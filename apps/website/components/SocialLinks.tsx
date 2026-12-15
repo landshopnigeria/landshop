@@ -12,15 +12,16 @@ const paths:Record<SocialPlatform,string>={
 
 /** Replaces the former top-strip slogan; keeps the strip's existing slot and height. */
 export default function SocialLinks(){
- const live=socialLinks.filter(s=>s.url);
- if(!live.length)return null;
+ const circle={display:'inline-grid',placeItems:'center',width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,.14)',color:'#fff'} as const;
  return <ul className="ls-tagline ls-social-links" aria-label="Landshop on social media"
   style={{display:'flex',alignItems:'center',gap:8,margin:0,padding:0,listStyle:'none'}}>
-  {live.map(s=><li key={s.platform} style={{display:'flex'}}>
-   <a href={s.url!} target="_blank" rel="noopener noreferrer me" aria-label={'Landshop on '+s.label} title={s.label}
-    style={{display:'inline-grid',placeItems:'center',width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,.14)',color:'#fff'}}>
-    <svg aria-hidden="true" viewBox="0 0 24 24" width={14} height={14} fill="currentColor"><path d={paths[s.platform]}/></svg>
-   </a>
-  </li>)}
+  {socialLinks.map(s=>{
+   const icon=<svg aria-hidden="true" viewBox="0 0 24 24" width={14} height={14} fill="currentColor"><path d={paths[s.platform]}/></svg>;
+   return <li key={s.platform} style={{display:'flex'}}>
+    {s.url
+     ?<a href={s.url} target="_blank" rel="noopener noreferrer me" aria-label={'Landshop on '+s.label} title={s.label} style={circle}>{icon}</a>
+     // Shown as an icon until Landshop confirms the profile URL in lib/social-links.ts.
+     :<span role="img" aria-label={s.label} title={s.label} style={circle}>{icon}</span>}
+   </li>})}
  </ul>;
 }

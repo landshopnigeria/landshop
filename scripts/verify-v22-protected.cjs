@@ -2,9 +2,9 @@
 /* V26 protection gate.
  * Preserve V24 header/footer and V23 filter structure. Explicitly permit
  * the owner-requested Projects menu and three updated hero messages.
- * December 2026 owner brief: six-item navigation (Home, Products, Projects,
- * Company, Services, Contact Us), social icons in the utility strip, new hero
- * copy and removal of the homepage search banner are approved.
+ * December 2026 owner brief and review: navigation is Home, Products, Projects,
+ * Company, Services, Insights and Contact Us; social icons replace the utility
+ * strip slogan; the Account link is removed; new hero copy; no homepage search banner.
  */
 const {readFileSync}=require('node:fs');
 const {execFileSync}=require('node:child_process');
@@ -45,15 +45,15 @@ for(const p of [
   (current.includes('ls30-services-grid')||(current.includes('ls-mega-layout')&&compactStyle.includes('grid-template-columns:repeat(2,minmax(0,1fr))')))&&
   (current.includes('ls-utility-collapsed')||
    ['ls31-over-hero','ls31-nav-visible','ls31-nav-hidden','setNavVisible'].every(marker=>current.includes(marker)));
- // December 2026 owner brief: Products (Develop, Incubate, Grow) and Projects are the only
- // dropdowns; Company, Services and Contact Us are direct links; THRIFT stays unpublished.
+ // December 2026 owner review: Products (Develop, Incubate, Grow), Projects and Services are
+ // dropdowns; Company, Insights and Contact Us are direct links; THRIFT stays unpublished.
  const ownerNav2026=expectedV30Header&&(()=>{
   const g=groupsOnly(current)||'';
   const labels=[...g.matchAll(/\{label:'([^']+)'/g)].map(m=>m[1]).join(',');
   const products=[...(g.split("{label:'Projects'")[0]||'').matchAll(/href:'([^']+)'/g)].map(m=>m[1]).join(',');
-  return labels==='Products,Projects'&&products==='/develop,/incubate,/grow'&&!current.includes("'/thrift'")&&
-   ['href="/about"','href="/services"','href="/contact"','<SocialLinks/>'].every(marker=>current.includes(marker))&&
-   topLinksOnly(prior)?.replace(",{text:'Command Center',url:'https://app.landshopnigeria.com/admin',icon:'grid' as const}",'')===topLinksOnly(current)&&
+  return labels==='Products,Projects,Services'&&products==='/develop,/incubate,/grow'&&!current.includes("'/thrift'")&&
+   ['href="/about"','href="/insights"','href="/contact"','>Contact Us<','<SocialLinks/>'].every(marker=>current.includes(marker))&&
+   topLinksOnly(current)==="{text:'Realtor Portal',url:portal,icon:'key' as const}]"&&
    headerStructure.every(marker=>current.includes(marker))&&
    ['ls30-hamburger','openHover','onMouseEnter','ls30-mega-folding','ls31-over-hero','setNavVisible'].every(marker=>current.includes(marker));
  })();

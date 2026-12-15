@@ -1,5 +1,5 @@
 /** Official Landshop social profiles shown in the top strip.
- * Only add a URL that Landshop has confirmed. Platforms without a URL are not shown. */
+ * Only add a URL that Landshop has confirmed. Platforms without a URL show their icon without a link. */
 export type SocialPlatform='facebook'|'instagram'|'x'|'pinterest'|'tiktok'|'linkedin';
 export const socialLinks:{platform:SocialPlatform;label:string;url:string|null}[]=[
  {platform:'facebook',label:'Facebook',url:null},

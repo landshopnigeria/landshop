@@ -82,7 +82,6 @@ export default function Homepage({featured,featuredSlot}:{featured:FeaturedPrope
    <div className="hero-v16-wash ls-v23-hero-wash" aria-hidden="true"/>
    <div className="hero-v16-inner ls-v23-hero-inner">
     <div className="hero-v16-content ls-v23-hero-content" key={current.name}>
-     <span className="eyebrow hero-v16-eyebrow">{current.subtitle}</span>
      <HeroTypingTitle key={current.name} title={current.title} first={titleParts[slide][0]} second={titleParts[slide][1]} paused={playback.paused}/>
      <p className="hero-v16-copy ls-v23-hero-description">{current.copy}</p>
      <div className="hero-v16-actions ls-v23-hero-actions">
