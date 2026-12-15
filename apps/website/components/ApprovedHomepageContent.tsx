@@ -18,13 +18,17 @@ const projects=[
  {name:'Maiyegun Beach Estate',status:'PARTNER PROJECT',sub:'Jakande, Lekki',image:'/estates/maiyegun-beach-estate/coastal-site.webp',slug:'maiyegun-beach-estate',verified:true},
  {name:'Blue Diamonds Estate',status:'PROJECT CONCEPT',sub:'Ibeju-Lekki, Lagos',image:'/estates/blue-diamonds/entrance-concept.webp',slug:'blue-diamonds',verified:true}
 ];
-// Location photos: only real, licensed photographs of each place. Ogun, Edo and Abuja
-// show the brand gradient until Landshop supplies or approves a photo for each.
-const locations:{name:string;slug:string;image:string|null}[]=[
- {name:'Lagos',slug:'lagos',image:'/owner/2026/famous-exterior.webp'},
- {name:'Ogun',slug:'ogun',image:null},
- {name:'Edo',slug:'edo',image:null},
- {name:'Abuja',slug:'abuja',image:null}
+// Location photos: freely licensed photographs of well-known places, credited on each card.
+// States without a photo yet show the brand gradient.
+const locations:{name:string;slug:string;state:string;image:string|null;credit?:string}[]=[
+ {name:'Lagos',slug:'lagos',state:'Lagos',image:'/locations/lagos-lekki-ikoyi-link-bridge.webp',credit:'Lekki-Ikoyi Link Bridge. Photo: S.aderogba, CC BY-SA 4.0, via Wikimedia Commons'},
+ {name:'Ogun',slug:'ogun',state:'Ogun',image:null},
+ {name:'Oyo',slug:'oyo',state:'Oyo',image:null},
+ {name:'Abuja',slug:'abuja',state:'Federal Capital Territory',image:null},
+ {name:'Edo',slug:'edo',state:'Edo',image:null},
+ {name:'Akwa Ibom',slug:'akwa-ibom',state:'Akwa Ibom',image:null},
+ {name:'Delta',slug:'delta',state:'Delta',image:null},
+ {name:'Rivers',slug:'rivers',state:'Rivers',image:null}
 ];
 const reasons=[
  ['Trusted Brand','Property decisions supported by years of company experience.','shield'],
@@ -113,8 +117,8 @@ export default function ApprovedHomepageContent({featured,featuredSlot}:{feature
   </div></section>
 
   <section className="lsap-section lsap-locations" id="locations" {...locationPlayback.handlers}><div className="lsap-container">
-   <SectionHead kicker="PROPERTY LOCATIONS" title="Explore Locations"/>
-   <div className="lsap-location-track" ref={locTrack}>{locations.map(loc=><Link href={'/locations?state='+encodeURIComponent(loc.name==='Abuja'?'Federal Capital Territory':loc.name)} className={'lsap-location lsap-location-photo'+(loc.image?'':' lsap-location-brand')} key={loc.slug} style={loc.image?{backgroundImage:'url("'+loc.image+'")'}:undefined}><h3>{loc.name}</h3></Link>)}</div>
+   <SectionHead kicker="PROPERTY LOCATIONS" title="Explore Locations" href="/locations" linkLabel="View all locations"/>
+   <div className="lsap-location-track" ref={locTrack}>{locations.map(loc=><Link href={'/locations?state='+encodeURIComponent(loc.state)} className={'lsap-location lsap-location-photo'+(loc.image?'':' lsap-location-brand')} key={loc.slug} style={loc.image?{backgroundImage:'url("'+loc.image+'")'}:undefined} title={loc.credit}><h3>{loc.name}</h3>{loc.credit&&<small className="lsap-location-credit">{loc.credit}</small>}</Link>)}</div>
   </div></section>
 
   <section className="lsap-section lsap-why" id="why"><div className="lsap-container">
