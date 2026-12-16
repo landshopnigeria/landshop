@@ -3,7 +3,7 @@
 :root{--r4-orange:#f26b10;--r4-green:#007a60;--r4-deep:#073f34;--r4-mint:#e8f4ee}
 
 /* ---------- Scroll reveal (added by components/MotionReveal.tsx) ---------- */
-.r4-reveal{opacity:0;transform:translateY(28px) scale(.985);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:var(--r4-delay,0ms)}
+.r4-reveal{opacity:0;transform:translateY(14px);transition:opacity .35s ease,transform .35s cubic-bezier(.2,.8,.2,1);transition-delay:min(var(--r4-delay,0ms),120ms)}
 .r4-reveal.r4-in{opacity:1;transform:none}
 
 /* ---------- Hover: cards lift, photos zoom, buttons rise ---------- */
@@ -165,3 +165,14 @@
 @media(max-width:360px){.r4-glass{padding:20px 14px}.r4-timeline li{grid-template-columns:56px minmax(0,1fr);column-gap:12px}.r4-node{width:56px;height:56px}.r4-node b{font-size:20px}.r4-timeline:before{left:27px}.r4-team-track{grid-auto-columns:100%}}
 .r4-team-arrows button{display:grid;place-items:center}
 @media(max-width:640px){.r3-grid-4,.r3-grid-3{grid-template-columns:minmax(0,1fr)!important}}.r3-grid-4>article,.r3-grid-3>article{min-width:0;overflow-wrap:anywhere}
+
+/* Owner round 6 (16 Dec 2026): single scroll button, approved long arrow (a little larger), turns with scroll direction */
+.ls-scroll-dir{position:fixed;right:clamp(14px,2.2vw,28px);bottom:clamp(16px,3vw,30px);z-index:900;display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:#f26b10;color:#fff;box-shadow:0 12px 28px #f26b1047,0 2px 6px #0002;cursor:pointer;opacity:0;transform:translateY(14px) scale(.9);pointer-events:none;transition:opacity .25s ease,transform .25s ease,background .2s ease;-webkit-tap-highlight-color:transparent}
+.ls-scroll-dir.is-shown{opacity:1;transform:none;pointer-events:auto}
+.ls-scroll-dir:hover,.ls-scroll-dir:focus-visible{background:#007a60;box-shadow:0 12px 28px #007a6047}
+.ls-scroll-dir:focus-visible{outline:3px solid #fff;outline-offset:2px}
+html body button.ls-scroll-dir svg.ls-icon.ls-icon-directional{width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;min-height:24px!important;max-height:24px!important;font-size:24px!important;flex:0 0 24px!important;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.ls-scroll-dir.is-up svg{transform:rotate(-90deg)}
+.ls-scroll-dir.is-down svg{transform:rotate(90deg)}
+@media(max-width:640px){.ls-scroll-dir{width:46px;height:46px;right:12px;bottom:14px}}
+@media(prefers-reduced-motion:reduce){.ls-scroll-dir,.ls-scroll-dir svg{transition:none}}

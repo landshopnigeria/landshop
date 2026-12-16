@@ -24,9 +24,9 @@ HOSTS=("landshopnigeria.com","www.landshopnigeria.com")
 APPLICATIONS=(("portal.landshopnigeria.com","/",'class="authGlass"'),("portal.landshopnigeria.com","/mobile-app",'class="lm-stage"'),("app.landshopnigeria.com","/staff/sign-in",'class="lsa-card signin"'),("app.landshopnigeria.com","/staff/sign-up",'class="lsa-card signup"'))
 PAGES=(
     ("/","cinematic-property-video-preview",".ls-v23-hero"),
-    ("/develop",'class="ls-sh-page"',".ls-sh-decide"),
-    ("/incubate",'class="ls-sh-page"',".ls-sh-decide"),
-    ("/grow",'class="ls-sh-page"',".ls-sh-decide"),
+    ("/develop",'class="ls-sh-page"',".ls-sh-steps"),
+    ("/incubate",'class="ls-sh-page"',".ls-sh-steps"),
+    ("/grow",'class="ls-sh-page"',".ls-sh-steps"),
     ("/projects/famous-gardens","lde-gallery",".lde-thumbs"),
     ("/projects/merit-park","lde-gallery",".lde-thumbs"),
     ("/projects/maiyegun-beach-estate","lde-gallery",".lde-thumbs"),
@@ -141,12 +141,13 @@ def check(host,path,marker,css_class):
     if not found:
         raise AssertionError(f"New CSS selector {css_class} absent from live stylesheets on {host}{path}")
     if path in ("/develop","/incubate","/grow"):
-        # Owner social-housing content (2026-12-16): solution page with its decisions
-        # linking to the portal's own multi-step application forms.
-        if 'class="ls-sh-page"' not in html or 'class="ls-sh-decide"' not in html:
+        # Owner social-housing content (2026-12-16): solution page whose call to action
+        # links to the portal's own multi-step application forms (the "Take a decision"
+        # block was removed by the owner on 16 Dec, round 6).
+        if 'class="ls-sh-page"' not in html or 'class="ls-sh-steps"' not in html:
             raise AssertionError(f"{host}{path} is not serving the approved social-housing solution page")
-        if "portal.landshopnigeria.com/applications/" not in html:
-            raise AssertionError(f"{host}{path} decisions do not link to the portal application forms")
+        if "TAKE A DECISION" in html:
+            raise AssertionError(f"{host}{path} still shows the removed Take a decision block")
     if path=="/" and not correct_icon_css_found:
         raise AssertionError("Current 19px public icon stylesheet absent from fresh HTML asset links")
     if path=="/" and not correct_arrow_css_found:

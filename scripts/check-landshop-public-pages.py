@@ -212,7 +212,9 @@ def check(kind: str, route: str, expected: str | None):
     # 16 Dec 2026 owner document: /develop, /incubate and /grow are social housing solution
     # pages whose decisions open the product's own multi-step portal form.
     if kind in ("website","www") and route in ("/develop","/incubate","/grow"):
-        for marker in ('class="ls-sh-page"', 'class="ls-sh-decide"', 'portal.landshopnigeria.com/applications/'):
+        if 'TAKE A DECISION' in html:
+            raise AssertionError("the owner removed the Take a decision block")
+        for marker in ('class="ls-sh-page"', 'class="ls-sh-steps"'):
             if marker not in html:
                 raise AssertionError("owner-approved solution page layout is missing: "+marker)
     if kind in ("website","www") and route in ("/products","/plans/develop","/plans/incubate","/plans/grow","/plans/devpro","/plans/estatepro"):

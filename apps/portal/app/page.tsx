@@ -101,9 +101,7 @@ export default function Portal(){
   catch(error){setMessage(error instanceof Error?error.message:'Unable to send another confirmation email. Please try again.')}
   finally{setBusy(false)}
  }
- const topLinks=[['Home','https://www.landshopnigeria.com'],['Properties','https://www.landshopnigeria.com/properties'],['About','https://www.landshopnigeria.com/about'],['Resources','https://www.landshopnigeria.com/insights']];
  return <main className={'authEnt authEntV25 '+(mode==='signup'?'authSignUp':'authSignIn')}>
-  <header className="authTop"><Brand/><nav aria-label="Landshop navigation">{topLinks.map(([name,href])=><a href={href} key={name}>{name}</a>)}<a href="https://www.landshopnigeria.com">Back to Website</a><a href="/support" className="support">Support</a></nav></header>
   <div className="authSceneEnterprise">
    <div className="authVisual" aria-label="Landshop property and staff activity">
     <div className="authMedia" aria-hidden="true"/>
@@ -169,6 +167,5 @@ export default function Portal(){
     </>}
    </section>
   </div>
-  <footer className="authFoot"><span>Develop · Incubate · Grow</span><a href="https://www.landshopnigeria.com/contact">Contact Landshop</a><a href="/support">Support</a></footer>
  </main>;
 }

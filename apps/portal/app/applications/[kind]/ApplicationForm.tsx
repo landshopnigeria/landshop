@@ -240,7 +240,7 @@ export default function ApplicationForm({slug}:{slug:string}){
  }
  const heading=formHeadings[slug]||definition.title;
  const headingLead=heading.endsWith(' for '+definition.brand)?heading.slice(0,-(' for '+definition.brand).length):heading;
- return <main className="application-scene"><header className="application-global-nav"><a href="https://www.landshopnigeria.com" aria-label="Landshop home"><img src="/media/logo-transparent.png" alt="Landshop official logo" width={140} height={58}/></a><nav aria-label="Application page navigation"><a href="https://www.landshopnigeria.com">Home</a><Link href="/applications">Application Center</Link><a href="https://www.landshopnigeria.com/contact">Contact Us</a><a href="https://app.landshopnigeria.com/dashboard">Dashboard</a></nav><Link href="/" className="application-help">My account</Link></header>
+ return <main className="application-scene">
   <nav className="app-crumb" aria-label="Breadcrumb"><ol><li className="app-crumb-first"><a href="https://www.landshopnigeria.com"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>Home</span></a></li><li className="app-crumb-mid"><Link href="/applications">Landshop Application Center</Link></li><li className="app-crumb-current" aria-current="page"><span>{heading}</span></li></ol></nav>
   <div className="application-wrap"><div className="application-sheet">
    <div className="application-head">
@@ -263,7 +263,7 @@ export default function ApplicationForm({slug}:{slug:string}){
        </div>
        <div className="application-actions"><Link href="/applications" className="action app-prev">← Previous</Link><button type="submit" className="action app-next" disabled={busy}>{busy?'Saving…':'Save & Next →'}</button></div>
       </form>
-      <p className="app-message">Already have an account? <a href="https://portal.landshopnigeria.com" style={{fontWeight:800,color:'#006d58'}}>Sign in</a>, then open this form again.</p></>}
+      <p className="app-message">Already have an account? <a href="https://portal.landshopnigeria.com" style={{fontWeight:800,color:'#006d58'}}>Sign in</a></p></>}
      <p role="status" aria-live="polite" className="app-message">{message}</p>
     </section>:null}
     {authenticated!==false&&<>

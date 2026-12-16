@@ -150,17 +150,14 @@ function SolutionBody({slug}:{slug:SolutionSlug}){
    {savings&&<SavingsDialog onClose={()=>setSavings(false)}/>}
   </div></section>}
 
-  <section className="ls-sh-section r3-green"><div className="ls-sh-wrap">
+  <section className="ls-sh-section r3-green" id="how-it-works"><div className="ls-sh-wrap">
    <div className="ls-sh-head"><div><p className="ls-sh-kicker">HOW IT WORKS</p><h2>{d.stepsTitle}</h2></div></div>
    <div className="ls-sh-steps">{d.steps.map(([t,x],i)=><article className="ls-sh-step" key={t}><span>{i+1}</span><h3>{t}</h3><p>{x}</p></article>)}</div>
   </div></section>
 
   <section className="ls-sh-section"><div className="ls-sh-wrap">
-   <div className="ls-sh-decide" id="decide"><div><p className="ls-sh-kicker">TAKE A DECISION</p><h2>{decisions[slug].title}</h2><p>{decisions[slug].text}</p></div>
-    <div className="ls-sh-decide-list">{decisions[slug].forms.map(([label,form,sub])=><a key={form} href={PORTAL_FORMS+form}><span><strong>{label}</strong><small>{sub}</small></span><ApprovedArrow/></a>)}</div></div>
-   <div className="ls-sh-cta" style={{marginTop:28}}><div><h2>{d.cta.title}</h2><p>{d.cta.text}</p></div>{d.cta.action==='reserve'
-    ?<a className="ls-sh-btn ls-sh-btn-orange" href={formFor(slug)}>{d.cta.label} <ApprovedArrow/></a>
-    :<Link className="ls-sh-btn ls-sh-btn-orange" href={d.cta.href||'#'}>{d.cta.label} <ApprovedArrow/></Link>}</div>
+   {/* Owner round 6 (16 Dec): the "Take a decision / Reserve a slot" blocks are removed everywhere. */}
+   {d.cta.action!=='reserve'&&<div className="ls-sh-cta" id="decide"><div><h2>{d.cta.title}</h2><p>{d.cta.text}</p></div><Link className="ls-sh-btn ls-sh-btn-orange" href={d.cta.href||'#'}>{d.cta.label} <ApprovedArrow/></Link></div>}
    <p className="ls-sh-note">{d.note}</p>
   </div></section>
  </main>;
