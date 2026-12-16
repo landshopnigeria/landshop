@@ -1,3 +1,3 @@
-import ProductPage from '../../components/ProductPage';
-export const metadata={title:'Develop',description:'Understand Landshop property acquisition and future land opportunities with clear documented terms.',alternates:{canonical:'/plans/develop'}};
-export default function Page(){return <ProductPage product="develop"/>}
+import {SolutionPage} from '../../components/SocialHousing';
+export const metadata={title:'Develop | Landshop Social Housing',description:'Own land or a home with 1% down. Pay the rest over up to 10 years in verified estates with full documents.',alternates:{canonical:'/develop'}};
+export default function Page(){return <SolutionPage slug="develop"/>}

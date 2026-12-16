@@ -1,33 +1,16 @@
-import {Suspense} from 'react';
 import {preload} from 'react-dom';
-import FeaturedPropertyCards from '../components/FeaturedPropertyCards';
-import Homepage,{type FeaturedProperty} from '../components/LandshopHome';
+import Homepage from '../components/LandshopHome';
 import './home-approved-reference.css';
-import {cleanFilters,listPublished,propertyPrice,propertyHref} from '../lib/marketplace';
-import {loadPropertyMedia} from '../lib/property-showcase';
 export const dynamic='force-dynamic';
 export const metadata={
- title:'Landshop Nigeria | Everyone Deserves Affordable Property',
- description:'Explore Landshop Nigeria estates, Famous Gardens homes, Prime and Luxury selections and clear acquisition or home-financing pathways.',
+ title:'Landshop Nigeria | Social Housing for Every Nigerian',
+ description:'Three ways to own a home on the income you have today: Develop from 1% down, Incubate shared ownership and Grow mortgages from 20% down.',
  alternates:{canonical:'/'},
- openGraph:{title:'Landshop Nigeria | Everyone Deserves Affordable Property',url:'https://www.landshopnigeria.com/',
- description:'Explore Nigeria property estates, projects and homeownership solutions with Landshop.'}
+ openGraph:{title:'Landshop Nigeria | Social Housing for Every Nigerian',url:'https://www.landshopnigeria.com/',
+ description:'Affordable ways to own land and a home, from one slot to a 20% mortgage.'}
 };
-async function InventoryCards(){
- const {rows}=await listPublished(cleanFilters({purpose:'Buy'}),{pageSize:3,withCount:false});
- const selected=rows.slice(0,3);
- const gallery=await loadPropertyMedia(selected.map(p=>p.id));
- const featured:FeaturedProperty[]=selected.map(p=>({
-  id:p.id,href:propertyHref(p),title:p.title,propertyType:p.property_type,
-  location:[p.estates?.city,p.estates?.state].filter(Boolean).join(', ')||'Location on enquiry',
-  price:propertyPrice(p),collection:p.collection_verified_at?p.collection_type||undefined:undefined,
-  image:gallery[p.id]?.find(m=>m.kind==='photo')?.src
- }));
- return <FeaturedPropertyCards featured={featured}/>;
-}
-
 export default function Page(){
  // Discover the real first-slide image before loading the interactive carousel.
- preload('/estates/green-island/residential-concept.webp',{as:'image',fetchPriority:'high'});
- return <Homepage featured={[]} featuredSlot={<Suspense fallback={<FeaturedPropertyCards featured={[]}/>}><InventoryCards/></Suspense>}/>;
+ preload('/owner/2026/famous-gardens-homepage-2026-11-desktop.jpg',{as:'image',fetchPriority:'high'});
+ return <Homepage featured={[]}/>;
 }

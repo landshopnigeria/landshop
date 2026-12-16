@@ -56,7 +56,12 @@ export async function GET(request:NextRequest) {
    request.cookies.get('landshop_mobile_flow')?.value==='1';
   // This cookie carries a UI return preference only, never authorization.
   response.cookies.set('landshop_mobile_flow','',{path:'/auth/callback',maxAge:0,sameSite:'lax',secure:true});
-  response.headers.set('Location',mobileRequested&&landing==='/dashboard'
+  // A customer who verified their email from a product form returns to that form,
+  // where their answers wait on the device. Only known portal form paths are allowed.
+  const resume=request.nextUrl.searchParams.get('next')||'';
+  const resumeForm=landing==='/dashboard'&&/^\/applications\/[a-z-]{3,40}$/.test(resume);
+  response.headers.set('Location',resumeForm?origin+resume+'?verified=1'
+   :mobileRequested&&landing==='/dashboard'
    ?origin+'/mobile-app?screen=home'
    :'https://app.landshopnigeria.com'+landing);
  }

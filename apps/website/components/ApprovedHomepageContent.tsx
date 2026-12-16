@@ -1,137 +1,49 @@
 'use client';
 import Link from 'next/link';
-import {useRef,useState,type ReactNode} from 'react';
+import {useState,type ReactNode} from 'react';
 import ApprovedArrow from './ApprovedArrow';
-import FeaturedPropertyCards from './FeaturedPropertyCards';
-import SiteIcon from './SiteIcon';
 import {useCarouselPlayback} from './useCarouselPlayback';
-import {landshopProductCards,landshopAboutImages} from '../lib/landshop-brand-media';
-import {guides} from '../lib/guides';
+import {solutionCards,productLogos,promise,partners} from '../lib/social-housing';
 import type {FeaturedProperty} from './LandshopHome';
 
-/** Approved reference homepage body. The existing global header, hero slider,
- * property filter, newsletter and global footer are rendered elsewhere untouched. */
-const projects=[
- {name:'Famous Gardens',status:'CURRENT PROJECT',sub:'Iberekodo, Ibeju-Lekki',image:'/owner/2026/famous-exterior.webp',slug:'famous-gardens',verified:true},
- {name:'Merit Park',status:'ARCHIVED PROJECT',sub:'Past Landshop project',image:'/owner/2026/merit-park-archival-signage.jpg',slug:'merit-park',verified:true},
- {name:'Green Island',status:'ESTATE ARCHIVE',sub:'Iba-Oloja, Ibeju-Lekki',image:'/estates/green-island/site-progress-1.webp',slug:'green-island',verified:true},
- {name:'Maiyegun Beach Estate',status:'PARTNER PROJECT',sub:'Jakande, Lekki',image:'/estates/maiyegun-beach-estate/coastal-site.webp',slug:'maiyegun-beach-estate',verified:true},
- {name:'Blue Diamonds Estate',status:'PROJECT CONCEPT',sub:'Ibeju-Lekki, Lagos',image:'/estates/blue-diamonds/entrance-concept.webp',slug:'blue-diamonds',verified:true}
-];
-// Location photos: freely licensed photographs of well-known places, credited on each card.
-// States without a photo yet show the brand gradient.
-const locations:{name:string;slug:string;state:string;image:string|null;credit?:string}[]=[
- {name:'Lagos',slug:'lagos',state:'Lagos',image:'/locations/lagos-lekki-ikoyi-link-bridge.webp',credit:'Lekki-Ikoyi Link Bridge. Photo: S.aderogba, CC BY-SA 4.0, via Wikimedia Commons'},
- {name:'Ogun',slug:'ogun',state:'Ogun',image:null},
- {name:'Oyo',slug:'oyo',state:'Oyo',image:null},
- {name:'Abuja',slug:'abuja',state:'Federal Capital Territory',image:null},
- {name:'Edo',slug:'edo',state:'Edo',image:null},
- {name:'Akwa Ibom',slug:'akwa-ibom',state:'Akwa Ibom',image:null},
- {name:'Delta',slug:'delta',state:'Delta',image:null},
- {name:'Rivers',slug:'rivers',state:'Rivers',image:null}
-];
-const reasons=[
- ['Trusted Brand','Property decisions supported by years of company experience.','shield'],
- ['Accessible Options','Different pathways for different ownership goals.','home'],
- ['Experienced Support','A team ready to explain the steps that matter.','users'],
- ['Quality of Choice','Prime and Luxury options with clearly identified terms.','building'],
- ['Flexible Planning','Understand the costs and conditions before you commit.','calendar'],
- ['Growing Communities','Explore estates and opportunities suited to your plans.','compass']
-] as const;
+/** Homepage body after the hero, per the owner document (16 Dec 2026):
+ * social housing solutions, our promise, partner logos, client testimonials.
+ * The global header, hero slider and global footer are rendered elsewhere. */
 const reviews=[
  {quote:'Landshop is authentic and experienced. And your customer service is 100%. From social media to follow-up calls. I was just informed by my account officer that my property has appreciated in price. Great.',name:'Emmanuel Sanusi',region:'Ikotun, Lagos'},
  {quote:'I have confidence in Landshop because I’m always contacted while I’m far away. Of course, I will recommend Landshop to friends and family. I am also excited about the value appreciation. That was indeed fast.',name:'Precious Oluwapelumi Adeleye',region:'Maryland, Lagos'},
  {quote:'You guys are any property investor’s top option. You’ve made land purchase very easy and affordable for everyone, including me. Hearing about the growth of my property is awesome, and knowing I can still continue my payment is wonderful.',name:'Ojo Victor Oluwatimilehin',region:'Surulere, Lagos'}
 ];
-const photos:Record<string,string>={
- develop:'/owner/2026/product-develop.webp',incubate:'/owner/2026/product-incubate.webp',grow:'/owner/2026/product-grow.webp',
- devpro:'/owner/2026/garden-construction.webp',estatepro:'/owner/2026/garden-building-workers.webp'
-};
-const homeProducts=landshopProductCards.filter(item=>['develop','incubate','grow'].includes(item.slug));
-const articleFeed=guides.slice(0,12);
-function SectionHead({kicker,title,accent,href,linkLabel}:{kicker:string;title:string;accent?:string;href?:string;linkLabel?:string}){
- return <div className="lsap-head"><div><p className="lsap-kicker">{kicker}</p><h2>{title}<span>{accent||'.'}</span></h2></div>{href&&<Link className="lsap-view" href={href}>{linkLabel||'Explore More'} <ApprovedArrow/></Link>}</div>;
-}
-export default function ApprovedHomepageContent({featured,featuredSlot}:{featured:FeaturedProperty[];featuredSlot?:ReactNode}){
- const [guideStart,setGuideStart]=useState(0),[reviewIndex,setReviewIndex]=useState(0),[locationIndex,setLocationIndex]=useState(0);
- const locTrack=useRef<HTMLDivElement>(null);
- const changeLocation=(index:number)=>{
-  const track=locTrack.current;
-  const cards=track?.querySelectorAll<HTMLElement>('.lsap-location');
-  const next=(index+locations.length)%locations.length;
-  setLocationIndex(next);
-  if(track&&cards?.length){track.scrollTo({left:cards[next].offsetLeft-cards[0].offsetLeft,behavior:'smooth'})}
- };
- const articlePlayback=useCarouselPlayback({count:articleFeed.length,delay:6600,onAdvance:()=>setGuideStart(v=>(v+1)%articleFeed.length)});
+export default function ApprovedHomepageContent(_props:{featured:FeaturedProperty[];featuredSlot?:ReactNode}){
+ const [reviewIndex,setReviewIndex]=useState(0),[scene,setScene]=useState(0);
  const reviewPlayback=useCarouselPlayback({count:reviews.length,delay:7200,onAdvance:()=>setReviewIndex(v=>(v+1)%reviews.length)});
- const locationPlayback=useCarouselPlayback({count:locations.length,delay:7000,onAdvance:()=>changeLocation(locationIndex+1)});
- return <div className="lsap-home" data-approved-homepage="reference-2026">
-  <section className="lsap-section lsap-about" id="about"><div className="lsap-container lsap-about-grid">
-   <div className="lsap-about-copy"><p className="lsap-kicker">WHO WE ARE</p><h2>About <span>Us</span><em>.</em></h2>
-    <p className="lsap-lead">Landshop is a co-investment real estate brand focused on simplifying property acquisition and making ownership more accessible to Nigerians.</p>
-    <p>Through property acquisition, shared ownership interest, mortgage guidance and estate development support, we help people take clearer steps toward ownership.</p>
-    <Link className="lsap-button" href="/about">Discover Landshop <ApprovedArrow/></Link>
-   </div><div className="lsap-about-images" aria-label="Authentic Landshop construction and estate photographs">
-    {landshopAboutImages.map((img,i)=><figure className={'lsap-about-image '+(i===0?'lsap-tall':'')} key={img.src}><img src={img.src} alt={img.alt} loading="lazy" decoding="async"/></figure>)}
-   </div></div></section>
-
-  <section className="lsap-section lsap-products" id="products"><div className="lsap-container">
-   <SectionHead kicker="OUR PRODUCTS" title="Products"/>
-   <div className="lsap-product-grid" role="region" aria-roledescription="carousel" aria-label="Landshop products. Continuously scrolling; hover or focus to pause." tabIndex={0}>
-    <div className="lsap-product-track">
-     {[0,1].map(copy=><div className="lsap-product-set" aria-hidden={copy===1} key={copy}>
-      {homeProducts.map((item,index)=><article className="lsap-product" key={item.slug}>
-       <div className="lsap-product-image"><img src={photos[item.slug]} alt={item.photoAlt||'Landshop owner-provided construction photography, editorial reference'} loading="lazy" decoding="async"/><small>{String(index+1).padStart(2,'0')} / {String(homeProducts.length).padStart(2,'0')}</small></div>
-       <div className="lsap-product-text">
-        <Link className="lsap-product-logo-link" href={item.href} aria-label={'Explore '+item.name} tabIndex={copy===1?-1:undefined}><img src={item.logo} className="lsap-product-logo" alt={item.name+' product identity'} loading="lazy" decoding="async"/></Link>
-        <p className="lsap-product-tag">{item.category}</p><h3><Link href={item.href} tabIndex={copy===1?-1:undefined}>{item.name}</Link></h3><p>{item.description}</p>
-       </div>
-      </article>)}
-     </div>)}
+ const scenePlayback=useCarouselPlayback({count:promise.scenes.length,delay:4200,onAdvance:()=>setScene(v=>(v+1)%promise.scenes.length)});
+ return <div className="lsap-home" data-approved-homepage="social-housing-2026-12">
+  <section className="lsap-section ls-sh-solutions" id="solutions"><div className="lsap-container">
+   <div className="lsap-head"><div><p className="lsap-kicker">SOCIAL HOUSING SOLUTIONS</p><h2>Three ways to own a home, <span>on the income you have today.</span></h2></div></div>
+   <div className="ls-sh-solution-grid">{solutionCards.map(card=><Link href={card.href} className="ls-sh-solution" key={card.slug} aria-label={card.name+': '+card.usp}>
+    <div className="ls-sh-solution-image"><img src={card.image} alt="" loading="lazy" decoding="async"/></div>
+    <div className="ls-sh-solution-body">
+     <img className="ls-sh-solution-logo" src={productLogos[card.slug]} alt={card.name} loading="lazy" decoding="async"/>
+     <h3>{card.usp}</h3><p>{card.line}</p>
+     <span className="ls-sh-card-link">{card.button} <ApprovedArrow/></span>
     </div>
-   </div>
-  </div></section>
-
-  <section className="lsap-promise"><div className="lsap-container lsap-promise-grid"><div><p className="lsap-kicker">THE LANDSHOP PROMISE</p><h2>Everyone deserves <span>affordable property.</span></h2><p>Every property journey should begin with information you understand, choices you can compare and people who can guide the next step.</p><Link className="lsap-button lsap-light-button" href="/properties">Explore Properties <ApprovedArrow/></Link></div><div className="lsap-promise-photo"><img src="/owner/2026/estate-residential.webp" alt="Real Nigerian residential estate in Landshop's archival collection" loading="lazy" decoding="async"/></div></div></section>
-
-  <section className="lsap-section lsap-estates" id="featured-properties"><div className="lsap-container">
-   <SectionHead kicker="OUR SELECTED" title="Estates / Properties" href="/properties" linkLabel="View published listings"/>
-   {featuredSlot??<FeaturedPropertyCards featured={featured}/>}
-  </div></section>
-
-  <section className="lsap-section lsap-collections" id="collections"><div className="lsap-container">
-   <SectionHead kicker="CURATED COLLECTIONS" title="Prime & Luxury"/>
-   <div className="lsap-collection-grid">{[
-    {name:'Prime Estates',kind:'PRIME COLLECTION',url:'/collections/prime',src:'/owner/2026/famous-completed-homes.webp',desc:'Places for practical ownership and long-term plans.'},
-    {name:'Luxury Estates',kind:'LUXURY COLLECTION',url:'/collections/luxury',src:'/owner/2026/estate-architecture.webp',desc:'Distinctive properties and premium residential design.'}
-   ].map(x=><Link href={x.url} className="lsap-collection" key={x.name}><img src={x.src} alt={'Owner-provided Nigerian estate photography for '+x.name} loading="lazy" decoding="async"/><span className="lsap-collection-overlay"/><small>{x.kind}</small><div><h3>{x.name}<em>.</em></h3><p>{x.desc}</p><strong>Explore Collection <ApprovedArrow/></strong></div></Link>)}</div>
-  </div></section>
-
-
-  <section className="lsap-section lsap-projects" id="projects"><div className="lsap-container">
-   <SectionHead kicker="OUR WORK" title="Projects" href="/projects" linkLabel="View all projects"/>
-   <div className="lsap-project-grid">{projects.map((p,i)=><Link href={'/projects/'+p.slug} className="lsap-project" key={p.slug}>
-    <img src={p.image} alt={p.verified?'Authentic owner-provided archive image for '+p.name:'Illustrative Landshop construction archive, not verified media for '+p.name} loading="lazy" decoding="async"/>
-    <div className="lsap-project-overlay"/><small>{p.status} / {String(i+1).padStart(2,'0')}</small><div><p>{p.sub}</p><h3>{p.name}</h3>{!p.verified&&<p>Reference imagery, original project photo under review</p>}<strong>Explore Project <ApprovedArrow/></strong></div>
    </Link>)}</div>
   </div></section>
 
-  <section className="lsap-section lsap-locations" id="locations" {...locationPlayback.handlers}><div className="lsap-container">
-   <SectionHead kicker="PROPERTY LOCATIONS" title="Explore Locations" href="/locations" linkLabel="View all locations"/>
-   <div className="lsap-location-track" ref={locTrack}>{locations.map(loc=><Link href={'/locations?state='+encodeURIComponent(loc.state)} className={'lsap-location lsap-location-photo'+(loc.image?'':' lsap-location-brand')} key={loc.slug} style={loc.image?{backgroundImage:'url("'+loc.image+'")'}:undefined} title={loc.credit}><h3>{loc.name}</h3>{loc.credit&&<small className="lsap-location-credit">{loc.credit}</small>}</Link>)}</div>
+  <section className="lsap-promise ls-sh-promise" id="promise"><div className="lsap-container lsap-promise-grid">
+   <div><p className="lsap-kicker">OUR PROMISE</p><h2>{promise.headline.replace(' not a luxury.','')} <span>not a luxury.</span></h2><p>{promise.text}</p></div>
+   <figure className="ls-sh-story" {...scenePlayback.handlers} aria-label="A home over a lifetime">
+    <img src="/owner/2026/estate-residential.webp" alt="Homes in a Nigerian residential estate" loading="lazy" decoding="async"/>
+    <figcaption aria-live="polite"><small>{promise.scenes[scene][0]}</small><strong>{promise.scenes[scene][1]}</strong></figcaption>
+    <div className="ls-sh-story-dots" aria-hidden="true">{promise.scenes.map((x,i)=><i key={x[0]} className={i===scene?'on':''}/>)}</div>
+   </figure>
   </div></section>
 
-  <section className="lsap-section lsap-why" id="why"><div className="lsap-container">
-   <SectionHead kicker="WHY LANDSHOP" title="Choose Us"/>
-   <div className="lsap-why-grid">{reasons.map(([title,desc,icon])=><article key={title}><SiteIcon name={icon} size={27}/><h3>{title}</h3><p>{desc}</p></article>)}</div>
+  <section className="ls-sh-partners" aria-label="Our partners"><div className="ls-sh-partner-track">
+   {[0,1,2,3].map(copy=><div className="ls-sh-partner-set" aria-hidden={copy>0} key={copy}>{partners.slice(0,1).map(name=><span className="ls-sh-partner" key={name+copy}>{name}</span>)}</div>)}
   </div></section>
 
-  <section className="lsap-testimonials" id="stories" {...reviewPlayback.handlers}><div className="lsap-container lsap-story-grid"><div><p className="lsap-kicker">CLIENT STORIES</p><h2>What our clients <span>say about us.</span></h2><p>Hear from people who have taken steps toward ownership with Landshop.</p><Link className="lsap-button lsap-light-button" href="/contact">Start a conversation <ApprovedArrow/></Link></div><div className="lsap-quote" aria-label="Client testimonials" aria-roledescription="carousel"><span aria-hidden="true">“</span><blockquote>{reviews[reviewIndex].quote}</blockquote><div><div><strong>{reviews[reviewIndex].name}</strong><small>{reviews[reviewIndex].region}</small></div><nav><button type="button" onClick={()=>setReviewIndex(i=>(i+reviews.length-1)%reviews.length)} aria-label="Previous testimonial"><ApprovedArrow direction="left"/></button><span>{reviewIndex+1} / {reviews.length}</span><button type="button" onClick={()=>setReviewIndex(i=>(i+1)%reviews.length)} aria-label="Next testimonial"><ApprovedArrow/></button></nav></div></div></div></section>
-
-  <section className="lsap-section lsap-insights" id="insights" {...articlePlayback.handlers}><div className="lsap-container">
-   <SectionHead kicker="EDITORIAL & GUIDES" title="Insights & Updates" href="/insights" linkLabel="View all articles"/>
-   <div className="lsap-insight-grid">{[0,1,2].map(offset=>{const a=articleFeed[(guideStart+offset)%articleFeed.length];return <article className="lsap-insight" key={a.slug+'-'+offset}><Link href={'/insights/'+a.slug} className="lsap-insight-image"><img src={a.image} alt={a.imageAlt||'Owner-provided documentary image for '+a.title} loading="lazy" decoding="async"/><small>{a.category}</small></Link><div><h3>{a.title}</h3><p>{a.summary}</p><Link href={'/insights/'+a.slug}>Read Article <ApprovedArrow/></Link></div></article>})}</div>
-   <div className="lsap-carousel-foot"><span>{guideStart+1} / {articleFeed.length}</span><div><button type="button" onClick={()=>setGuideStart(i=>(i+articleFeed.length-1)%articleFeed.length)} aria-label="Previous articles"><ApprovedArrow direction="left"/></button><button type="button" onClick={()=>setGuideStart(i=>(i+1)%articleFeed.length)} aria-label="Next articles"><ApprovedArrow/></button></div></div>
-  </div></section>
+  <section className="lsap-testimonials" id="stories" {...reviewPlayback.handlers}><div className="lsap-container lsap-story-grid"><div><p className="lsap-kicker">CLIENT TESTIMONIALS</p><h2>Homeowners in <span>their own words.</span></h2><p>Real Landshop clients on owning their land and homes.</p></div><div className="lsap-quote" aria-label="Client testimonials" aria-roledescription="carousel"><span aria-hidden="true">“</span><blockquote>{reviews[reviewIndex].quote}</blockquote><div><div><strong>{reviews[reviewIndex].name.split(' ')[0]}</strong><small>{reviews[reviewIndex].region}</small></div><nav><button type="button" onClick={()=>setReviewIndex(i=>(i+reviews.length-1)%reviews.length)} aria-label="Previous testimonial"><ApprovedArrow direction="left"/></button><span>{reviewIndex+1} / {reviews.length}</span><button type="button" onClick={()=>setReviewIndex(i=>(i+1)%reviews.length)} aria-label="Next testimonial"><ApprovedArrow/></button></nav></div></div></div></section>
  </div>;
 }

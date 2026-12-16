@@ -5,6 +5,10 @@
  * December 2026 owner brief and review: navigation is Home, Products, Projects,
  * Company, Services, Insights and Contact Us; social icons replace the utility
  * strip slogan; the Account link is removed; new hero copy; no homepage search banner.
+ * 16 December 2026 owner content document: header, slider and footer DESIGN stay as they
+ * were; only their words change. Navigation is Home, Company (dropdown), Insights and the
+ * orange Partnerships button. Homepage keeps the reviews carousel; the article and
+ * location rows were removed by the owner (articles stay under Insights).
  */
 const {readFileSync}=require('node:fs');
 const {execFileSync}=require('node:child_process');
@@ -57,7 +61,17 @@ for(const p of [
    headerStructure.every(marker=>current.includes(marker))&&
    ['ls30-hamburger','openHover','onMouseEnter','ls30-mega-folding','ls31-over-hero','setNavVisible'].every(marker=>current.includes(marker));
  })();
- const matches=expectedV30Header?(approvedHeader(prior)===approvedHeader(current)||approvedV30||ownerNav2026):prior===current;
+ // 16 Dec 2026 owner document: same header markup and motion, words only.
+ const ownerDoc16Dec=expectedV30Header&&(()=>{
+  const g=groupsOnly(current)||'';
+  const labels=[...g.matchAll(/\{label:'([^']+)'/g)].map(m=>m[1]).join(',');
+  return labels==='Company'&&g.includes('companyLinks.map(')&&!current.includes("'/thrift'")&&
+   ['href="/insights"','href="/partnerships"','>Partnerships<','<SocialLinks/>'].every(marker=>current.includes(marker))&&
+   topLinksOnly(current)==="{text:'Realtor Portal',url:portal,icon:'key' as const}]"&&
+   headerStructure.every(marker=>current.includes(marker))&&
+   ['ls30-hamburger','openHover','onMouseEnter','ls30-mega-folding','ls31-over-hero','setNavVisible'].every(marker=>current.includes(marker));
+ })();
+ const matches=expectedV30Header?(approvedHeader(prior)===approvedHeader(current)||approvedV30||ownerNav2026||ownerDoc16Dec):prior===current;
  if(!matches){console.error('PROTECTED HEADER CHANGE OUTSIDE APPROVED GROUPS / V30 MOTION: '+p);failures++;}
  else console.log('PRESERVED: '+p);
 }
@@ -75,16 +89,17 @@ const required=[
  'data-v23-design="cinematic-property-video-preview"',
  'data-landshop-hero="v16-separated-product-slides"',
  '<ApprovedHomepageContent featured={featured} featuredSlot={featuredSlot}/>',
- // December 2026 owner-approved hero copy (search banner removed by owner request).
- "'Plot Your Way','to the Future'",
- 'Turn a Property Idea into',
- 'Take Informed Steps',
- 'A clearer path to property ownership.',
- 'Explore Our Products',
- 'Speak With a Consultant',
- 'Start Now'
+ // 16 Dec 2026 owner document: slide words come from lib/social-housing.ts.
+ "import {heroSlides} from '../lib/social-housing';",
+ 'HeroTypingTitle','hero-v16-actions'
 ];
 for(const marker of required){if(!home.includes(marker)){console.error('V23 preview element missing: '+marker);failures++;}}
+const slideCopy=readFileSync('apps/website/lib/social-housing.ts','utf8');
+for(const marker of ["first:'Own Land or a Home,'","first:'Own Property'","first:'Own Your Home'",
+ // Slide photographs stay exactly as on the approved slider.
+ "image:'/estates/green-island/residential-concept.webp'","image:'/owner/2026/famous-gardens-homepage-2026-11-desktop.jpg'","image:'/estates/maiyegun-beach-estate/coastal-site.webp'"]){
+ if(!slideCopy.includes(marker)){console.error('Owner slide copy or photo missing: '+marker);failures++;}
+}
 const v30Style=readFileSync('apps/website/app/v30-header-motion-and-type.css','utf8');
 for(const marker of ['.ls-utility-collapsed','.ls30-services-grid','.ls30-hamburger','ls30-unfold','ls30-fold','font-size:23px','prefers-reduced-motion']){
  if(!v30Style.includes(marker)){console.error('V30 protected site presentation marker missing: '+marker);failures++}
@@ -108,7 +123,7 @@ const foot=readFileSync('apps/website/components/SiteFooter.tsx','utf8');
 const footerCss=readFileSync('apps/website/app/v24-global-footer.css','utf8');
 // Approved copy changes are intentionally not byte-equal to the V23 hero.
 // Filter names, carousel hooks, hero layout and the V22 sections remain protected above.
-if((home.match(/subtitle:'/g)||[]).length!==3){console.error('Homepage must retain exactly three approved slides.');failures++;}
+if((slideCopy.split('export const heroSlides=[')[1]?.split('];')[0].match(/\{slug:'/g)||[]).length!==3){console.error('Homepage must retain exactly three approved slides.');failures++;}
 if(!home.includes('<ApprovedHomepageContent featured={featured} featuredSlot={featuredSlot}/>')){console.error('Homepage content sections missing.');failures++;}
 const chromeLayout=/<SiteHeader\/>\{children\}(?:<GlobalArticleCarousel\/>)?<SiteFooter\/>/;
 if(!chromeLayout.test(layout)){console.error('Global SiteHeader/SiteFooter order missing or modified.');failures++}
@@ -119,7 +134,16 @@ const priorFooter=execFileSync('git',['show','origin/'+base+':apps/website/compo
 const footerPunctuationOnly=(text)=>text
  .replace('Landshop — Develop, Incubate, Grow','Landshop: Develop, Incubate, Grow')
  .replace(' — link pending verification',' (link pending verification)');
-if(foot!==priorFooter&&foot!==footerPunctuationOnly(priorFooter)){
+// 16 Dec 2026 owner document: footer link words only. The markup outside the three link
+// lists, the brand copy line and the legal row must stay identical.
+const footerWordsOnly=(text)=>text
+ .replace(/const company=\[[\s\S]*?\nconst socials=\[/,'const socials=[').replace(/^\/\/ Owner document[^\n]*\n/m,'')
+ .replace(/<p className="ls24-footer-brand-copy">[^<]*<\/p>/,'')
+ .replace(/<nav className="ls24-legal-links"[\s\S]*?<\/nav>/,'')
+ .replace(/<FooterLinks label="[^"]+" items=\{(company|explore|resources)\}\/>/g,'<FooterLinks $1/>')
+ .replace(/\{items\.map\([\s\S]*?\)\}\n <\/nav>/,'ITEMS\n </nav>')
+ .replace(/ for\(let i=0;[^\n]*\n/,'').replace(/ \/\/ Articles are shown only under Insights[^\n]*\n void articles;slides\.push\(\.\.\.reviews\);\n/,'');
+if(foot!==priorFooter&&foot!==footerPunctuationOnly(priorFooter)&&footerWordsOnly(foot)!==footerWordsOnly(priorFooter)){
  console.error('Global footer changed outside the two approved copy replacements.');failures++;
 }
 for(const p of ['apps/website/app/properties/[id]/page.tsx','apps/website/app/properties/[id]/property-details.css','apps/website/app/insights/[slug]/page.tsx']){
@@ -142,7 +166,7 @@ for(const p of ['apps/website/app/properties/[id]/page.tsx','apps/website/app/pr
   console.error('PROTECTED PROPERTY/ARTICLE DETAIL CHANGED: '+p);failures++;
  }
 }
-for(const marker of ['<NewsletterSignup/>','<FooterCarousel slides={slidesFromSources()}/>','ls24-global-footer','/testimonials','Privacy Policy','Terms &amp; Conditions']){
+for(const marker of ['<NewsletterSignup/>','<FooterCarousel slides={slidesFromSources()}/>','ls24-global-footer','/testimonials','href="/privacy"','label="Solutions"','label="Company"','label="Contact"']){
  if(!foot.includes(marker)){console.error('V24 footer content missing: '+marker);failures++}
 }
 for(const marker of ['.ls24-glass-area','.ls24-newsletter-glass','.ls24-footer-bottom','.ls24-carousel-shell',"landshop-footer-cris6882.svg"]){
@@ -168,7 +192,7 @@ for(const path of ['LandshopHome.tsx','ApprovedHomepageContent.tsx','V22HomeSect
  }
 }
 const homeSections=readFileSync('apps/website/components/ApprovedHomepageContent.tsx','utf8');
-for(const name of ['articlePlayback','reviewPlayback','locationPlayback']){
+for(const name of ['reviewPlayback']){
  if(!homeSections.includes(name)){console.error('Missing homepage carousel auto rotation '+name);failures++}
 }
 const propertyMedia=readFileSync('apps/website/components/PropertyMediaCarousel.tsx','utf8');

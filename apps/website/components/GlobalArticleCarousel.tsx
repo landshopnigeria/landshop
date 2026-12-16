@@ -15,8 +15,8 @@ import {guides} from '../lib/guides';
 const articles=guides.map(({slug,title,category,summary,image,imageAlt})=>({slug,title,category,summary,image,imageAlt,href:'/insights/'+slug}));
 // Owner review (December 2026): no article row on the Contact page or the product pages.
 // Readers reach articles through Insights in the main navigation.
-const hiddenOn=(path:string)=>path==='/'||path==='/contact'||path==='/products'||
- ['/develop','/incubate','/grow','/plans/'].some(prefix=>path===prefix||path.startsWith(prefix.endsWith('/')?prefix:prefix+'/'));
+// Owner document (16 Dec 2026): articles appear only inside Insights, reached from the Insights menu item.
+const hiddenOn=(path:string)=>!(path==='/insights'||path.startsWith('/insights/'));
 export default function GlobalArticleCarousel(){
  const pathname=usePathname()||'/';
  const [index,setIndex]=useState(0);

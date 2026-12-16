@@ -60,8 +60,8 @@ export default function About(){
     <div className="ls-about-hero-content">
      <span className="ls-about-kicker ls-about-faded-kicker">WHO WE ARE</span>
      <h1 id="about-landshop-heading">About <span>Landshop</span><em>.</em></h1>
-     <p>Landshop is a Nigerian real estate brand focused on simplifying property ownership and unlocking real estate value across the country. We bring clarity, trust and innovation to land and property investment, making ownership more accessible and helping Nigerians build long-term wealth.</p>
-     <Link className="v22-btn ls-about-primary-cta" href="/plans/develop">Build with Landshop <ApprovedArrow /></Link>
+     <p>Landshop is a social housing company. We believe every hardworking Nigerian should be able to own a home. We offer three ways to get there: Develop, from 1% down; Incubate, shared ownership by the slot; and Grow, a mortgage from 20% down.</p>
+     <Link className="v22-btn ls-about-primary-cta" href="/develop">Explore our solutions <ApprovedArrow /></Link>
     </div>
     <div className="ls-about-photo-collage" aria-label="Three owner-selected images for the Landshop About page">
      <img className="ls-about-collage-main" src="/about/landshop-landmark-building.webp" alt="Landshop-branded landmark building image selected for the About page" loading="eager" fetchPriority="high" decoding="async"/>

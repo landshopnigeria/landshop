@@ -4,25 +4,15 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import SiteIcon,{IconChip,type SiteIconName} from './SiteIcon';
 import SocialLinks from './SocialLinks';
+import {companyLinks} from '../lib/social-housing';
 
 type Entry={title:string,href:string,icon:SiteIconName,description:string};
 type Group={label:string,eyebrow:string,description:string,items:Entry[]};
+// Owner document (16 Dec 2026): Home, Company (dropdown), Insights, Partnerships.
 const groups:Group[]=[
- {label:'Products',eyebrow:'LANDSHOP PRODUCTS',description:'Three pathways to property ownership, investment and home financing.',items:[
-  {title:'Develop',href:'/develop',icon:'building',description:'Buy land or homes outright or in instalments'},
-  {title:'Incubate',href:'/incubate',icon:'chart',description:'Property-linked investment'},
-  {title:'Grow',href:'/grow',icon:'key',description:'Beta Mortgage and Mortgage Xtra home financing'}]},
- {label:'Projects',eyebrow:'LANDSHOP PROJECTS',description:'Explore our current and previous estate projects.',items:[
-  {title:'Famous Gardens',href:'/projects/famous-gardens',icon:'home',description:'Homes in Iberekodo, Ibeju-Lekki'},
-  {title:'Merit Park',href:'/projects/merit-park',icon:'building',description:'Estate project in Ibeju-Lekki'},
-  {title:'Green Island',href:'/projects/green-island',icon:'building',description:'Estate project in Iba-Oloja, Ibeju-Lekki'},
-  {title:'Maiyegun Beach',href:'/projects/maiyegun-beach-estate',icon:'building',description:'Coastal estate project in Lekki'}]},
- {label:'Services',eyebrow:'PROPERTY SERVICES',description:'Choose the Landshop service you need.',items:[
-  {title:'Acquisition',href:'/services/property-acquisition',icon:'home',description:'Explore ownership opportunities'},
-  {title:'Property Advisory',href:'/services/advisory',icon:'compass',description:'Review property decisions'},
-  {title:'Mortgage Guidance',href:'/services/mortgage',icon:'calculator',description:'Plan financial eligibility'},
-  {title:'Property Inspection',href:'/applications',icon:'calendar',description:'Book a documented inspection'},
-  {title:'Construction Credit',href:'/services/construction-credit',icon:'building',description:'Development funding enquiries'}]}
+ {label:'Company',eyebrow:'LANDSHOP COMPANY',description:'Landshop is a social housing company.',items:companyLinks.map((item,i)=>({
+  title:item.title,href:item.href,description:item.description,
+  icon:(['home','compass','users','briefcase','book','help'] as SiteIconName[])[i]||'home'}))}
 ];
 const portal='https://portal.landshopnigeria.com';
 const groupsByLabel=Object.fromEntries(groups.map(group=>[group.label,group]));
@@ -108,23 +98,20 @@ export default function SiteHeader(){
    </Link>
    <nav className={'ls-primary-nav '+(menuOpen?'ls-nav-mobile-open':'')} aria-label="Site navigation">
     <Link className={'ls-header-link '+(pathname==='/'?'ls-nav-active':'')} href="/" onClick={()=>setMenuOpen(false)}><span>Home</span></Link>
-    {groups.slice(0,2).map(renderGroup)}
-    <Link href="/about" className={'ls-header-link '+(pathname==='/about'?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Company</Link>
-    {groups.slice(2).map(renderGroup)}
+    {groups.map(renderGroup)}
     <Link href="/insights" className={'ls-header-link '+(pathname.startsWith('/insights')?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Insights</Link>
-    <Link href="/contact" className={'ls-header-link '+(pathname==='/contact'?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Contact Us</Link>
     <div className="ls-mobile-bottom"><a href={portal}><SiteIcon name="users" size={23}/>Customer / Realtor Account</a><a href="/contact"><SiteIcon name="help" size={23}/>Support</a></div>
    </nav>
-   <div className="ls-header-actions"><a className="ls-start" href={portal}><span>Get Started</span><SiteIcon name="external" size={17}/></a>
+   <div className="ls-header-actions"><a className="ls-start" href="/partnerships"><span>Partnerships</span><SiteIcon name="arrow" size={17}/></a>
     <button className="ls-menu-button" type="button" aria-expanded={menuOpen} aria-label={menuOpen?'Close navigation':'Open navigation'} onClick={()=>{setMenuOpen(x=>!x);setExpanded(null)}}>
      <span className={'ls30-hamburger '+(menuOpen?'ls30-hamburger-open':'')} aria-hidden="true"><i/><i/><i/></span>
     </button>
    </div>
   </header>
-  {activeGroup&&!menuOpen&&<section className={'ls-mega '+(expanded?'ls30-mega-opening':'ls30-mega-folding')+(activeGroup.label==='Services'?' ls30-services-menu':'')} id="ls-site-mega" inert={!expanded} aria-label={activeGroup.label+' menu'}>
+  {activeGroup&&!menuOpen&&<section className={'ls-mega '+(expanded?'ls30-mega-opening':'ls30-mega-folding')+(activeGroup.label==='Company'?' ls30-services-menu':'')} id="ls-site-mega" inert={!expanded} aria-label={activeGroup.label+' menu'}>
    <div className="ls-mega-top"><span>{activeGroup.eyebrow}</span><button type="button" onClick={()=>setExpanded(null)} aria-label="Close menu"><SiteIcon name="close" size={19}/></button></div>
-   <div className="ls-mega-layout" style={activeGroup.label==='Services'?{gridTemplateColumns:'1fr'}:undefined}><div className="ls-mega-list">{activeGroup.items.map(item=><Link key={item.href} className={selected?.href===item.href?'ls-selected':''} href={item.href} onMouseEnter={()=>setFocused(item.title)} onFocus={()=>setFocused(item.title)}><SiteIcon name={item.icon} size={19}/><span>{item.title}</span><SiteIcon name="arrow" size={18.5}/></Link>)}</div>
-    {activeGroup.label!=='Services'&&<div className="ls-mega-detail"><span className="ls-mega-eyebrow">{activeGroup.label.toUpperCase()} / EXPLORE</span><h2>{selected?.title}</h2><p>{selected?.description}</p><Link className="ls-mega-featured" href={selected?.href||'/applications'}>Explore this page<SiteIcon name="arrow" size={18.5}/></Link></div>}
+   <div className="ls-mega-layout" style={activeGroup.label==='Company'?{gridTemplateColumns:'1fr'}:undefined}><div className="ls-mega-list">{activeGroup.items.map(item=><Link key={item.href} className={selected?.href===item.href?'ls-selected':''} href={item.href} onMouseEnter={()=>setFocused(item.title)} onFocus={()=>setFocused(item.title)}><SiteIcon name={item.icon} size={19}/><span>{item.title}</span><SiteIcon name="arrow" size={18.5}/></Link>)}</div>
+    {activeGroup.label!=='Company'&&<div className="ls-mega-detail"><span className="ls-mega-eyebrow">{activeGroup.label.toUpperCase()} / EXPLORE</span><h2>{selected?.title}</h2><p>{selected?.description}</p><Link className="ls-mega-featured" href={selected?.href||'/applications'}>Explore this page<SiteIcon name="arrow" size={18.5}/></Link></div>}
    </div>
 
   </section>}

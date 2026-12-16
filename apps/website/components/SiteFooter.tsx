@@ -3,32 +3,24 @@ import {FooterCarousel,NewsletterSignup,type FooterSlide} from './FooterInteract
 import {landshopTestimonials} from '../lib/testimonials';
 import {guides} from '../lib/guides';
 
+// Owner document (16 Dec 2026): footer link text only; the footer design is unchanged.
 const company=[
- {label:'About Landshop',href:'/about'},
- {label:'Who We Are',href:'/about#who-we-are'},
- {label:'Vision & Mission',href:'/about'},
- {label:'Our Leadership',href:'/company/team'},
- {label:'Our Partners',href:'/partners'},
- {label:'Client Experiences',href:'/testimonials'},
- {label:'Contact Us',href:'/contact'}
-];
-const explore=[
- {label:'Property Marketplace',href:'/properties'},
  {label:'Develop',href:'/develop'},
  {label:'Incubate',href:'/incubate'},
  {label:'Grow',href:'/grow'},
- {label:'Our Services',href:'/services'},
- {label:'Our Locations',href:'/locations'},
- {label:'Application Centre',href:'/applications'}
+ {label:'Loan calculator',href:'/loan-calculator'}
+];
+const explore=[
+ {label:'About',href:'/about'},
+ {label:'Team',href:'/company/team'},
+ {label:'Careers',href:'/company/careers'},
+ {label:'Insights',href:'/insights'}
 ];
 const resources=[
- {label:'Insights & Articles',href:'/insights'},
- {label:'Property Acquisition',href:'/services/property-acquisition'},
- {label:'Property Advisory',href:'/services/advisory'},
- {label:'Mortgage Guidance',href:'/services/mortgage'},
- {label:'Construction Credit',href:'/services/construction-credit'},
- {label:'Property Inspections',href:'/services/inspection'},
- {label:'Customer Portal',href:'https://portal.landshopnigeria.com'}
+ {label:'care@landshopnigeria.com',href:'mailto:care@landshopnigeria.com'},
+ {label:'+234 916 997 3359',href:'tel:+2349169973359'},
+ {label:'WhatsApp',href:'https://wa.me/2348188866772'},
+ {label:'Suite 1, 3rd Floor, King’s Deck, Chevron Drive, Lekki, Lagos',href:'/contact'}
 ];
 const socials=[
  {name:'Facebook',href:process.env.NEXT_PUBLIC_LANDSHOP_FACEBOOK_URL,paths:['M17.525 9H14V7.05c0-.91.603-1.12 1.027-1.12H17.5V2.02L14.094 2C10.35 2 9.5 4.79 9.5 6.577V9H7v4h2.5v9H14v-9h3.05z']},
@@ -41,7 +33,7 @@ const socials=[
 function trustedSocialUrl(url?:string){if(!url)return null;try{const u=new URL(url);return u.protocol==='https:'?url:null}catch{return null;}}
 function FooterLinks({label,items}:{label:string;items:typeof company}){
  return <nav className="ls24-footer-col" aria-label={label+' links'}>
-  <h2>{label}</h2>{items.map(item=><Link key={item.label} href={item.href}>{item.label}</Link>)}
+  <h2>{label}</h2>{items.map(item=>item.href.startsWith('/')?<Link key={item.label} href={item.href}>{item.label}</Link>:<a key={item.label} href={item.href} {...(item.href.startsWith('https:')?{target:'_blank',rel:'noopener noreferrer'}:{})}>{item.label}</a>)}
  </nav>;
 }
 function slidesFromSources():FooterSlide[]{
@@ -55,7 +47,8 @@ function slidesFromSources():FooterSlide[]{
   alt:'Editorial image for '+g.title,heading:g.title,byline:g.category+' · LANDSHOP INSIGHTS',href:'/insights/'+g.slug
  }));
  const slides:FooterSlide[]=[];
- for(let i=0;i<Math.max(reviews.length,articles.length);i++){if(reviews[i])slides.push(reviews[i]);if(articles[i])slides.push(articles[i]);}
+ // Articles are shown only under Insights, so the footer carousel keeps client experiences.
+ void articles;slides.push(...reviews);
  return slides.slice(0,8);
 }
 export default function SiteFooter(){
@@ -63,19 +56,19 @@ export default function SiteFooter(){
   <div className="ls24-glass-area"><div className="ls24-footer-main">
    <div className="ls24-brand-col">
     <Link href="/" aria-label="Landshop home"><img className="ls24-footer-logo" src="/media/logo-transparent.png" width={184} height={94} alt="Landshop: Develop, Incubate, Grow" loading="lazy" decoding="async"/></Link>
-    <p className="ls24-footer-brand-copy">Building wealth through real estate. Clearer pathways to ownership, investment enquiries and home financing.</p>
+    <p className="ls24-footer-brand-copy">Social housing for every Nigerian. Affordable ways to own land and a home, from one slot to a 20% mortgage.</p>
     <p className="ls24-contact-line"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></svg><a href="mailto:care@landshopnigeria.com">care@landshopnigeria.com</a></p>
     <p className="ls24-contact-line"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4h4l2 5-2.5 2c1.5 3 3.5 5 6.5 6.5L17 15l4 2v4c-9 1-18-8-17-17z" strokeLinejoin="round"/></svg><a href="tel:+2349169973359">+234 916 997 3359</a></p>
     <p className="ls24-contact-line"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Lagos, Nigeria</span></p>
    </div>
-   <FooterLinks label="Company" items={company}/>
-   <FooterLinks label="Explore" items={explore}/>
-   <FooterLinks label="Resources" items={resources}/>
+   <FooterLinks label="Solutions" items={company}/>
+   <FooterLinks label="Company" items={explore}/>
+   <FooterLinks label="Contact" items={resources}/>
    <div className="ls24-footer-media"><FooterCarousel slides={slidesFromSources()}/></div>
   </div></div>
   <div className="ls24-footer-bottom"><div className="ls24-footer-bottom-inner">
    <span className="ls24-copyright">© {new Date().getUTCFullYear()} Landshop. All rights reserved.</span>
-   <nav className="ls24-legal-links" aria-label="Legal information"><Link href="/terms">Terms &amp; Conditions</Link><Link href="/privacy">Privacy Policy</Link><Link href="/contact">Contact</Link></nav>
+   <nav className="ls24-legal-links" aria-label="Legal information"><Link href="/privacy">Privacy policy</Link></nav>
    <div className="ls24-social-links" aria-label="Landshop social media">
     {socials.map(item=>{const url=trustedSocialUrl(item.href);const svg=<svg viewBox="0 0 24 24" aria-hidden="true">{item.paths.map((p,i)=><path key={i} d={p}/>)}</svg>;
       return url?<a key={item.name} href={url} target="_blank" rel="noopener noreferrer" aria-label={'Landshop on '+item.name} title={item.name}>{svg}</a>

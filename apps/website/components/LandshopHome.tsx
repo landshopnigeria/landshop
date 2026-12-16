@@ -4,21 +4,12 @@ import ApprovedArrow from './ApprovedArrow';
 import {useEffect,useState,useRef,type ReactNode,type CSSProperties} from 'react';
 import Link from 'next/link';
 import ApprovedHomepageContent from './ApprovedHomepageContent';
-import {editorialImages} from '../lib/editorial-imagery';
 import {useCarouselPlayback} from './useCarouselPlayback';
 import HeroTypingTitle from './HeroTypingTitle';
+import {heroSlides} from '../lib/social-housing';
 export type FeaturedProperty={id:string,href:string,title:string,location:string,propertyType:string,price:string,collection?:'Prime'|'Luxury',image?:string};
-const slides:{name:string;subtitle:string;title:string;copy:string;image:string;mobileImage:string;primary:string;href:string;secondary?:string;secondaryHref?:string}[]=[
- {name:'LANDSHOP',subtitle:'LANDSHOP PRODUCTS',title:'Plot Your Way to the Future',copy:'A clearer path to property ownership. Explore property, financing and growth solutions designed to help you take practical steps towards your next chapter.',image:'/estates/green-island/residential-concept.webp',mobileImage:'/estates/green-island/residential-concept.webp',primary:'Explore Our Products',href:'/products'},
- {name:'DEVELOP',subtitle:'PROPERTY DEVELOPMENT',title:'Turn a Property Idea into a Considered Development Plan',copy:'Landshop helps you understand the development journey, assess the information required and identify practical next steps. Start with your opportunity, objectives and available resources.',image:'/owner/2026/famous-gardens-homepage-2026-11-desktop.jpg',mobileImage:'/owner/2026/famous-gardens-homepage-2026-11-mobile.jpg',primary:'Speak With a Consultant',href:'/contact'},
- {name:'GROW',subtitle:'HOME FINANCING',title:'Take Informed Steps Towards Property Ownership',copy:'We help you understand the process, prepare commonly required information and identify relevant institutions or products for further assessment.',image:'/estates/maiyegun-beach-estate/coastal-site.webp',mobileImage:'/estates/maiyegun-beach-estate/coastal-site.webp',primary:'Start Now',href:'https://portal.landshopnigeria.com/applications/beta-mortgage'}
-];
-const titleParts=[['Plot Your Way','to the Future'],['Turn a Property Idea into','a Considered Development Plan'],['Take Informed Steps','Towards Property Ownership']] as const;
-const products=[
- {title:'Develop',sub:'Own your future',description:'Discover land and housing opportunities, Prime and Luxury selections.',img:editorialImages.develop.src,href:'/develop'},
- {title:'Incubate',sub:'Explore property investment',description:'Review available property-led investment opportunities and their verified terms.',img:editorialImages.incubate.src,href:'/incubate'},
- {title:'Grow',sub:'Make home ownership possible',description:'Understand Beta Mortgage and Mortgage Xtra financing pathways.',img:editorialImages.grow.src,href:'/grow'}
-];
+// Owner document (16 Dec 2026): one slide each for Develop, Incubate and Grow.
+const slides=heroSlides.map(x=>({...x,name:x.slug.toUpperCase(),title:x.first+' '+x.second}));
 
 export default function Homepage({featured,featuredSlot}:{featured:FeaturedProperty[];featuredSlot?:ReactNode}){
  const [slide,setSlide]=useState(0);
@@ -68,7 +59,7 @@ export default function Homepage({featured,featuredSlot}:{featured:FeaturedPrope
 
   <section className="hero hero-v16 ls-v23-hero" data-landshop-hero="v16-separated-product-slides"
    data-v23-design="cinematic-property-video-preview" data-active-product={current.name}
-   aria-roledescription="carousel" aria-label="Landshop product opportunities"
+   aria-roledescription="carousel" aria-label="Landshop social housing solutions"
    onMouseEnter={playback.handlers.onMouseEnter} onMouseLeave={playback.handlers.onMouseLeave}
    onFocusCapture={playback.handlers.onFocusCapture} onBlurCapture={playback.handlers.onBlurCapture}
    onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onTouchCancel={playback.handlers.onTouchCancel}
@@ -82,10 +73,10 @@ export default function Homepage({featured,featuredSlot}:{featured:FeaturedPrope
    <div className="hero-v16-wash ls-v23-hero-wash" aria-hidden="true"/>
    <div className="hero-v16-inner ls-v23-hero-inner">
     <div className="hero-v16-content ls-v23-hero-content" key={current.name}>
-     <HeroTypingTitle key={current.name} title={current.title} first={titleParts[slide][0]} second={titleParts[slide][1]} paused={playback.paused}/>
-     <p className="hero-v16-copy ls-v23-hero-description">{current.copy}</p>
+     <HeroTypingTitle key={current.name} title={current.title} first={current.first} second={current.second} paused={playback.paused}/>
+     <p className="hero-v16-copy ls-v23-hero-description">{current.line}</p>
      <div className="hero-v16-actions ls-v23-hero-actions">
-      <Link className="primary" href={current.href}>{current.primary} <span aria-hidden="true"><ApprovedArrow /></span></Link>
+      <Link className="primary" href={current.href}>{current.button} <span aria-hidden="true"><ApprovedArrow /></span></Link>
       {current.secondary&&current.secondaryHref&&<Link className="hero-v16-secondary" href={current.secondaryHref}>{current.secondary} <span aria-hidden="true"><ApprovedArrow /></span></Link>}
      </div>
     </div>

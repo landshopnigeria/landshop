@@ -7,6 +7,8 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const failures=[];let checks=0;
 try{
  const context=await browser.newContext({reducedMotion:'reduce'});
+ // Layout checks pause the marketing pop-up (owner rule: at most two per visit) so it cannot cover controls.
+ await context.addInitScript(()=>{try{localStorage.setItem('landshop:popup-paused-until:v2',String(Date.now()+864e5))}catch{}});
  // Public reads only. Never submit forms or access customer records.
  const page=await context.newPage();
  for(const path of routes){
