@@ -8,13 +8,15 @@ import {companyLinks} from '../lib/social-housing';
 
 type Entry={title:string,href:string,icon:SiteIconName,description:string};
 type Group={label:string,eyebrow:string,description:string,items:Entry[]};
-// Owner document (16 Dec 2026): Home, Company (dropdown), Insights, Partnerships.
+// Owner (16 Dec 2026, round 3): Home, Company (small black dropdown list), Insights, Contact Us.
+// The orange button is Partner with us and opens the subscription forms.
 const groups:Group[]=[
  {label:'Company',eyebrow:'LANDSHOP COMPANY',description:'Landshop is a social housing company.',items:companyLinks.map((item,i)=>({
   title:item.title,href:item.href,description:item.description,
   icon:(['home','compass','users','briefcase','book','help'] as SiteIconName[])[i]||'home'}))}
 ];
 const portal='https://portal.landshopnigeria.com';
+const subscriptionForms=portal+'/applications';
 const groupsByLabel=Object.fromEntries(groups.map(group=>[group.label,group]));
 export default function SiteHeader(){
  const pathname=usePathname()||'/';
@@ -25,8 +27,6 @@ export default function SiteHeader(){
  const navVisibleRef=useRef(true);
  const [focused,setFocused]=useState<string|null>(null);
  const frame=useRef<HTMLDivElement>(null);
- const activeGroup=(expanded||closingGroup)?groupsByLabel[expanded||closingGroup||'']:null;
- const selected=activeGroup?.items.find(i=>i.title===focused)||activeGroup?.items[0];
  useEffect(()=>{setMenuOpen(false);setExpanded(null);setClosingGroup(null);setFocused(null)},[pathname]);
  useEffect(()=>{
   // The slim top strip remains in place. The main glass navigation slides
@@ -77,11 +77,11 @@ export default function SiteHeader(){
  },[]);
  const toggle=(label:string)=>{setExpanded(previous=>previous===label?null:label);setFocused(null)};
  const openHover=(label:string)=>{if(!menuOpen&&window.matchMedia('(hover: hover) and (pointer: fine)').matches){setExpanded(label);setFocused(null)}};
- const topLinks=[{text:'Realtor Portal',url:portal,icon:'key' as const}];
  const renderGroup=(group:Group)=><div className={'ls-header-group '+(expanded===group.label?'ls-group-open':'')} key={group.label} onMouseEnter={()=>openHover(group.label)}>
-    <button type="button" className={'ls-header-link ls-nav-toggle '+(group.items.some(item=>pathname===item.href)?'ls-nav-active':'')} onClick={()=>toggle(group.label)} onKeyDown={event=>{if(event.key==='ArrowDown'){event.preventDefault();setExpanded(group.label);window.requestAnimationFrame(()=>document.querySelector<HTMLAnchorElement>(menuOpen?'.ls-mobile-subnav a':'#ls-site-mega .ls-mega-list a')?.focus())}}} aria-haspopup="true" aria-expanded={expanded===group.label} aria-controls="ls-site-mega">
+    <button type="button" className={'ls-header-link ls-nav-toggle '+(group.items.some(item=>pathname===item.href)?'ls-nav-active':'')} onClick={()=>toggle(group.label)} onKeyDown={event=>{if(event.key==='ArrowDown'){event.preventDefault();setExpanded(group.label);window.requestAnimationFrame(()=>document.querySelector<HTMLAnchorElement>(menuOpen?'.ls-mobile-subnav a':'.ls-group-open .ls-company-drop a')?.focus())}}} aria-haspopup="true" aria-expanded={expanded===group.label}>
      <span>{group.label}</span><SiteIcon name="chevron" size={18.5}/>
     </button>
+    {!menuOpen&&<ul className="ls-company-drop" aria-label={group.label}>{group.items.map(item=><li key={item.href}><Link href={item.href} aria-current={pathname===item.href?'page':undefined} onClick={()=>setExpanded(null)}>{item.title}</Link></li>)}</ul>}
     {menuOpen&&expanded===group.label&&<div className="ls-mobile-subnav">{group.items.map(item=><Link key={item.title} href={item.href}><IconChip name={item.icon}/><span>{item.title}</span><SiteIcon name="arrow" size={18.5}/></Link>)}</div>}
    </div>;
  return <div className={'ls-site-chrome '+(pathname==='/'?'ls31-over-hero':'ls31-standard-page')+' '+(navVisible||menuOpen||expanded?'ls31-nav-visible':'ls31-nav-hidden')+(menuOpen?' ls-mobile-menu-open':'')} ref={frame}>
@@ -90,7 +90,7 @@ export default function SiteHeader(){
    <form role="search" action="/search" method="get" className="ls-global-search">
     <SiteIcon name="search" size={19}/><input name="q" type="search" placeholder="Search properties, products, guides…" maxLength={90} aria-label="Search Landshop"/><button type="submit" aria-label="Submit search"><SiteIcon name="arrow" size={18.5}/></button>
    </form>
-   <div className="ls-utility-links">{topLinks.map(x=><a href={x.url} key={x.text}><SiteIcon name={x.icon} size={19}/>{x.text}</a>)}</div>
+   <div className="ls-utility-links" aria-hidden="true"/>
   </div></div>
   <div className="ls-glass-wrap" onMouseLeave={()=>{if(!menuOpen)setExpanded(null)}} onBlurCapture={event=>{if(!menuOpen&&!event.currentTarget.contains(event.relatedTarget as Node|null))setExpanded(null)}}><header className="ls-glass-header">
    <Link href="/" className="ls-brand" aria-label="Landshop homepage">
@@ -100,21 +100,16 @@ export default function SiteHeader(){
     <Link className={'ls-header-link '+(pathname==='/'?'ls-nav-active':'')} href="/" onClick={()=>setMenuOpen(false)}><span>Home</span></Link>
     {groups.map(renderGroup)}
     <Link href="/insights" className={'ls-header-link '+(pathname.startsWith('/insights')?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Insights</Link>
-    <div className="ls-mobile-bottom"><a href={portal}><SiteIcon name="users" size={23}/>Customer / Realtor Account</a><a href="/contact"><SiteIcon name="help" size={23}/>Support</a></div>
+    <Link href="/contact" className={'ls-header-link '+(pathname==='/contact'?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Contact Us</Link>
+    <div className="ls-mobile-bottom"><a href={portal}><SiteIcon name="users" size={23}/>Customer Account</a><a href="/contact"><SiteIcon name="help" size={23}/>Support</a></div>
    </nav>
-   <div className="ls-header-actions"><a className="ls-start" href="/partnerships"><span>Partnerships</span><SiteIcon name="arrow" size={17}/></a>
+   <div className="ls-header-actions"><a className="ls-start" href={subscriptionForms}><span>Partner with us</span><SiteIcon name="arrow" size={17}/></a>
     <button className="ls-menu-button" type="button" aria-expanded={menuOpen} aria-label={menuOpen?'Close navigation':'Open navigation'} onClick={()=>{setMenuOpen(x=>!x);setExpanded(null)}}>
      <span className={'ls30-hamburger '+(menuOpen?'ls30-hamburger-open':'')} aria-hidden="true"><i/><i/><i/></span>
     </button>
    </div>
   </header>
-  {activeGroup&&!menuOpen&&<section className={'ls-mega '+(expanded?'ls30-mega-opening':'ls30-mega-folding')+(activeGroup.label==='Company'?' ls30-services-menu':'')} id="ls-site-mega" inert={!expanded} aria-label={activeGroup.label+' menu'}>
-   <div className="ls-mega-top"><span>{activeGroup.eyebrow}</span><button type="button" onClick={()=>setExpanded(null)} aria-label="Close menu"><SiteIcon name="close" size={19}/></button></div>
-   <div className="ls-mega-layout" style={activeGroup.label==='Company'?{gridTemplateColumns:'1fr'}:undefined}><div className="ls-mega-list">{activeGroup.items.map(item=><Link key={item.href} className={selected?.href===item.href?'ls-selected':''} href={item.href} onMouseEnter={()=>setFocused(item.title)} onFocus={()=>setFocused(item.title)}><SiteIcon name={item.icon} size={19}/><span>{item.title}</span><SiteIcon name="arrow" size={18.5}/></Link>)}</div>
-    {activeGroup.label!=='Company'&&<div className="ls-mega-detail"><span className="ls-mega-eyebrow">{activeGroup.label.toUpperCase()} / EXPLORE</span><h2>{selected?.title}</h2><p>{selected?.description}</p><Link className="ls-mega-featured" href={selected?.href||'/applications'}>Explore this page<SiteIcon name="arrow" size={18.5}/></Link></div>}
-   </div>
 
-  </section>}
   </div>
  </div>;
 }

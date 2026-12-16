@@ -14,7 +14,8 @@ const explore=[
  {label:'About',href:'/about'},
  {label:'Team',href:'/company/team'},
  {label:'Careers',href:'/company/careers'},
- {label:'Insights',href:'/insights'}
+ {label:'Insights',href:'/insights'},
+ {label:'Partnerships',href:'/contact'}
 ];
 const resources=[
  {label:'care@landshopnigeria.com',href:'mailto:care@landshopnigeria.com'},

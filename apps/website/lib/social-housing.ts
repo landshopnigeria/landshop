@@ -119,7 +119,7 @@ export const companyLinks=[
  {title:'Our team',href:'/company/team',description:'The people behind Landshop, leadership first.'},
  {title:'Careers',href:'/company/careers',description:'Open roles at Landshop.'},
  {title:'Publications',href:'/company/publications',description:'Reports and press releases.'},
- {title:'Customer experience',href:'/contact',description:'Care email, phone, WhatsApp, office and opening hours.'}
+ {title:'Customer experience',href:'/company/customer-experience',description:'Care email, phone, WhatsApp, office and opening hours.'}
 ];
 
 export const careContact={

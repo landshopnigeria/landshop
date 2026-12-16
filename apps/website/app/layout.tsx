@@ -29,9 +29,10 @@ import './compact-public-ui.css';
 import './responsive-repairs.css';
 import './owner-review-2026-12.css';
 import './social-housing-2026.css';
+import './landshop-round3.css';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
-import GlobalArticleCarousel from '../components/GlobalArticleCarousel';
+import Breadcrumb from '../components/Breadcrumb';
 import InvestmentPopup from '../components/InvestmentPopup';
 // Every marketing page must be served fresh while the V16 site is actively updated.
 // Next.js static-prerendered HTML previously sent s-maxage=31536000 (one year).
@@ -72,4 +73,4 @@ const structuredData={
  ]
 };
 
-export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><head><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,'\\u003c')}}/><meta name="landshop-release" content={process.env.NEXT_PUBLIC_LANDSHOP_RELEASE_SHA||'unversioned'}/></head><body><WebsiteContent/><ReleaseVersionNotice/><Suspense fallback={null}><NavigationFeedback/></Suspense><SiteHeader/>{children}<GlobalArticleCarousel/><SiteFooter/><InvestmentPopup/></body></html>}
+export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><head><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,'\\u003c')}}/><meta name="landshop-release" content={process.env.NEXT_PUBLIC_LANDSHOP_RELEASE_SHA||'unversioned'}/></head><body><WebsiteContent/><ReleaseVersionNotice/><Suspense fallback={null}><NavigationFeedback/></Suspense><SiteHeader/><Breadcrumb/>{children}<SiteFooter/><InvestmentPopup/></body></html>}

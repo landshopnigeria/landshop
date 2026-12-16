@@ -43,7 +43,7 @@ export function Dialog({title,intro,onClose,children,labelId}:{title:string;intr
 function Field({label,children}:{label:string;children:ReactNode}){return <label className="ls-sh-field"><span>{label}</span>{children}</label>}
 function TextInput(props:React.InputHTMLAttributes<HTMLInputElement>&{prefix?:string}){
  const {prefix,...rest}=props;
- return <span className="ls-sh-input">{prefix&&<b>{prefix}</b>}<input {...rest}/></span>;
+ return <span className="ls-sh-input">{prefix&&<b className="r3-prefix">{prefix}</b>}<input {...rest}/></span>;
 }
 
 /* ---------- "Let's meet you": asked once per device before the first action. ---------- */
@@ -125,7 +125,6 @@ function SolutionBody({slug}:{slug:SolutionSlug}){
  return <main className="ls-sh-page">
   <section className="ls-sh-hero"><div className="ls-sh-wrap ls-sh-hero-grid">
    <div>
-    <p className="ls-sh-crumbs"><Link href="/">Home</Link> / {d.name}</p>
     <img className="ls-sh-hero-logo" src={productLogos[slug]} alt={'Landshop '+d.name} width={190} height={58}/>
     <h1>{d.headline}</h1>
     <p className="ls-sh-hero-line">{d.line}</p>
@@ -134,9 +133,9 @@ function SolutionBody({slug}:{slug:SolutionSlug}){
    <div className="ls-sh-hero-photo"><img src={d.image} alt="" fetchPriority="high"/></div>
   </div></section>
 
-  {slug==='grow'&&<section className="ls-sh-section"><div className="ls-sh-wrap"><div className="ls-sh-options">{growOptions.map(o=><article className="ls-sh-option" key={o.name}><small>{o.kicker}</small><h3>{o.name}</h3><p>{o.text}</p></article>)}</div></div></section>}
+  {slug==='grow'&&<section className="ls-sh-section r3-black"><div className="ls-sh-wrap"><div className="ls-sh-options">{growOptions.map(o=><article className="ls-sh-option" key={o.name}><small>{o.kicker}</small><h3>{o.name}</h3><p>{o.text}</p></article>)}</div></div></section>}
 
-  <section className={'ls-sh-section'+(slug==='grow'?' soft':'')} id="solution-properties"><div className="ls-sh-wrap">
+  <section className="ls-sh-section r3-mint" id="solution-properties"><div className="ls-sh-wrap">
    <div className="ls-sh-head"><div><p className="ls-sh-kicker">{d.cardsKicker}</p><h2>{d.cardsTitle}</h2><p>{d.cardsIntro}</p></div>
     {d.kinds.length>1&&<div className="ls-sh-tabs" role="tablist" aria-label="Houses or land">{d.kinds.map(k=><button key={k} type="button" role="tab" aria-selected={kind===k} onClick={()=>setKind(k)}>{k==='House'?'Houses':'Land'}</button>)}</div>}
    </div>
@@ -151,7 +150,7 @@ function SolutionBody({slug}:{slug:SolutionSlug}){
    {savings&&<SavingsDialog onClose={()=>setSavings(false)}/>}
   </div></section>}
 
-  <section className={'ls-sh-section'+(slug==='grow'?' soft':' soft')}><div className="ls-sh-wrap">
+  <section className="ls-sh-section r3-green"><div className="ls-sh-wrap">
    <div className="ls-sh-head"><div><p className="ls-sh-kicker">HOW IT WORKS</p><h2>{d.stepsTitle}</h2></div></div>
    <div className="ls-sh-steps">{d.steps.map(([t,x],i)=><article className="ls-sh-step" key={t}><span>{i+1}</span><h3>{t}</h3><p>{x}</p></article>)}</div>
   </div></section>
@@ -206,7 +205,7 @@ export function LoanCalculator({initialPrice}:{initialPrice?:number}){
    </div></div>
    <div className="ls-sh-fixed"><span>Down payment<b>20%</b></span><span>Rate<b>9% a year</b></span><span>Ends by<b>Age 60</b></span></div>
   </div>
-  <div className="ls-sh-panel" aria-live="polite"><h3>Your result</h3>
+  <div className="ls-sh-panel" data-r3="result" aria-live="polite"><h3>Your result</h3>
    <div className="ls-sh-result-main"><small>Monthly repayment</small><strong>{naira(monthly)}</strong><p>{years?'for '+years+' years, ending at age '+(A+years):'Fill in your details to see your plan'}</p></div>
    <dl className="ls-sh-result-rows">
     <div><dt>Down payment (20%)</dt><dd>{naira(down)}</dd></div>
@@ -216,7 +215,7 @@ export function LoanCalculator({initialPrice}:{initialPrice?:number}){
    </dl>
    <div className={'ls-sh-status '+status.c}><strong>{status.t}</strong><p>{status.p}</p></div>
    {sent&&<p className="ls-sh-success" role="status">{sent}</p>}
-   <button type="button" className={'ls-sh-btn '+(status.next==='savings'?'ls-sh-btn-orange':'ls-sh-btn-primary')} style={{width:'100%'}} onClick={()=>setDialog(status.next)} disabled={!ready&&status.next==='report'}>
+   <button type="button" className="ls-sh-btn ls-sh-btn-orange" style={{width:'100%'}} onClick={()=>setDialog(status.next)} disabled={!ready&&status.next==='report'}>
     {status.next==='savings'?'Start my savings plan':'Get my assessment report'} <ApprovedArrow/></button>
   </div>
   {dialog==='report'&&<ReportDialog onClose={()=>setDialog(null)} summary={'Assessment report request. '+(option==='beta'?'Beta Mortgage':'Mortgage Xtra')+'. Home price '+naira(P)+', age '+A+', monthly pay '+naira(M)+'. Result: down payment '+naira(down)+', loan '+naira(loan)+', '+years+' years, monthly '+naira(monthly)+', yearly '+naira(monthly*12)+'. Status: '+status.t+'.'} onSent={email=>{setDialog(null);setSent('Your report is on its way to '+email+'.')}}/>}

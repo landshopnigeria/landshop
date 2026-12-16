@@ -57,8 +57,9 @@ PUBLIC_PAGES = [
     ("website", "/search", "Search Landshop"),
     ("website", "/about", "Landshop is a social housing company."),
     ("website", "/contact", "Contact Us"),
-    ("website", "/insights", "Insights for better property decisions."),
-    ("website", "/company/team", "The work behind every decision"),
+    ("website", "/insights", "Insights"),
+    ("website", "/company/team", "The people behind Landshop."),
+    ("website", "/company/customer-experience", "We are here to help."),
     ("website", "/testimonials", "What our clients say about us."),
     ("website", "/terms", "Terms & Conditions"),
     ("website", "/privacy", "Privacy Policy"),
@@ -167,35 +168,17 @@ def check(kind: str, route: str, expected: str | None):
         if 'One Account.' in visible:
             raise AssertionError("removed portal promotional heading has reappeared")
     if kind == "website" and route == "/about":
-        if 'class="content-hero"' in html:
-            raise AssertionError("removed About Us hero has returned")
-        if 'id="who-we-are"' not in html:
-            raise AssertionError("approved Who We Are introduction is missing")
-        about_sections = (
-            'id="about-landshop-heading"', 'id="about-our-story"',
-            'id="about-values"', 'id="about-ceo-message"',
-            'id="about-products"', 'id="about-services"',
-            'id="about-impact-heading"', 'id="about-why-heading"',
-        )
-        for section in about_sections:
-            if section not in html:
-                raise AssertionError(f"About showcase section missing: {section}")
-        for asset in ('/about/landshop-landmark-building.webp',
-                      '/about/landshop-site-team-huddle.webp',
-                      '/about/landshop-white-estate-gate.webp',
-                      '/owner/2026/famous-completed-homes.webp'):
-            if asset not in html:
-                raise AssertionError(f"About showcase owner-photo reference missing: {asset}")
-        if "Landshop project team on site" not in visible:
-            raise AssertionError("About leadership editorial caption missing")
-        if "A growing track record of trust" in visible or "Historical, company-reported figures" in visible:
-            raise AssertionError("Removed impact copy has returned")
-        if "IMPACT IN NUMBERS" not in visible:
-            raise AssertionError("Approved impact heading is missing")
-        if 'class="ls-about-timeline-line"' not in html:
-            raise AssertionError("Interactive About timeline not rendered")
-        if 'aria-label="Landshop impact counters"' not in html:
-            raise AssertionError("About animated counters not rendered")
+        # Owner document (16 Dec 2026): About us is the social housing statement, the short
+        # story, vision and mission, and the three solutions, on the shared company layout.
+        for marker in ('class="r3-page"', 'class="r3-co-hero"', 'id="about-our-story"',
+                       'id="about-vision-mission"', 'id="about-solutions"', 'href="/develop"',
+                       'href="/incubate"', 'href="/grow"'):
+            if marker not in html:
+                raise AssertionError(f"About page section missing: {marker}")
+        for text in ("We believe every hardworking Nigerian should be able to own a home.",
+                     "A Nigeria where every working family owns a home."):
+            if text not in visible:
+                raise AssertionError(f"About page owner text missing: {text}")
     if kind in ("website", "www") and route == "/":
         if "Estate archival photography is not a current unit offer." in visible:
             raise AssertionError("removed estate archival photography disclaimer has returned")
@@ -220,7 +203,7 @@ def check(kind: str, route: str, expected: str | None):
         for removed in ('lsap-location-track', 'lsap-product-track'):
             if removed in html:
                 raise AssertionError("Section removed by the owner has returned: " + removed)
-        for label in ("Company", "Insights", "Partnerships", "Explore Develop"):
+        for label in ("Company", "Insights", "Contact Us", "Partner with us", "Explore Develop"):
             if label not in visible:
                 raise AssertionError("Owner-approved homepage text missing: " + label)
         for label in ("Previous slide","Next slide"):
@@ -331,12 +314,15 @@ def verify_source() -> None:
     # Careers belongs inside Company, not in the top-level navigation.
     if " {label:'Careers',eyebrow:" in nav:
         raise AssertionError("Careers must not appear as a top-level header group")
-    # Navigation: Home, Company (dropdown), Insights and the Partnerships button.
-    for marker in ("{label:'Company'", 'href="/insights"', 'href="/partnerships"', ">Partnerships<",
-                   'className="ls-global-search"', "text:'Realtor Portal'"):
+    # Owner round 3 (16 Dec 2026): Home, Company (small black list), Insights, Contact Us,
+    # and the orange Partner with us button to the subscription forms. No Realtor Portal link.
+    if "Realtor Portal" in nav:
+        raise AssertionError("Realtor Portal link was removed by the owner and has returned")
+    for marker in ("{label:'Company'", 'href="/insights"', 'href="/contact"', ">Contact Us<", ">Partner with us<",
+                   "portal+'/applications'", 'ls-company-drop', 'className="ls-global-search"'):
         if marker not in nav:
             raise AssertionError("Owner-approved navigation item missing: " + marker)
-    for label in ("Insights", "Partnerships"):
+    for label in ("Insights", "Contact Us"):
         if " {label:'"+label+"',eyebrow:" in nav:
             raise AssertionError(label + " must be a direct link, not a dropdown")
     if "'/thrift'" in nav:
