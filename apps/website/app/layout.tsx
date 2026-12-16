@@ -36,16 +36,19 @@ import SiteFooter from '../components/SiteFooter';
 import Breadcrumb from '../components/Breadcrumb';
 import InvestmentPopup from '../components/InvestmentPopup';
 import MotionReveal from '../components/MotionReveal';
+import ScrollDirectionButton from '../components/ScrollDirectionButton';
+import {socialLinks} from '../lib/social-links';
 // Every marketing page must be served fresh while the V16 site is actively updated.
 // Next.js static-prerendered HTML previously sent s-maxage=31536000 (one year).
 // Keep hashed /_next/static assets cacheable; only route HTML is dynamic.
-export const dynamic='force-dynamic';
+export const revalidate=false;
 export const metadata:Metadata={
  metadataBase:new URL('https://www.landshopnigeria.com'),
  title:{default:'Landshop Nigeria | Property Ownership, Estates & Home Financing',template:'%s | Landshop Nigeria'},
  description:'Explore Landshop Nigeria estates, Famous Gardens, property acquisition, shared-ownership enquiries and mortgage guidance. Understand verified property options and your next step.',
  applicationName:'Landshop Nigeria',
  category:'real estate',
+ other:{'geo.region':'NG-LA','geo.placename':'Lekki, Lagos, Nigeria','geo.position':'6.4386;3.5326','ICBM':'6.4386, 3.5326'},
  robots:{index:true,follow:true,googleBot:{index:true,follow:true,'max-image-preview':'large','max-snippet':-1,'max-video-preview':-1}},
  openGraph:{type:'website',url:'https://www.landshopnigeria.com/',siteName:'Landshop Nigeria',locale:'en_NG',
    title:'Landshop Nigeria | Everyone Deserves Affordable Property',
@@ -68,11 +71,13 @@ const structuredData={
    logo:'https://www.landshopnigeria.com/media/logo-transparent.png',
    description:'Nigerian real estate company offering property acquisition, shared-ownership enquiries, mortgage guidance and property development services.',
    address:{'@type':'PostalAddress',streetAddress:"Suite 1, 3rd Floor, King’s Deck, Alternative Route, Chevron Drive, Lekki-Epe Expressway",addressLocality:'Lekki',addressRegion:'Lagos',addressCountry:'NG'},
-   contactPoint:{'@type':'ContactPoint',contactType:'customer support',telephone:'+23418880063',email:'care@landshopnigeria.com',areaServed:'NG'}},
+   contactPoint:{'@type':'ContactPoint',contactType:'customer support',telephone:'+23418880063',email:'care@landshopnigeria.com',areaServed:'NG',availableLanguage:['en']},
+   areaServed:['Lagos','Ogun','Oyo','Abuja','Edo','Akwa Ibom','Delta','Rivers'].map(name=>({'@type':'State',name,containedInPlace:{'@type':'Country',name:'Nigeria'}})),
+   sameAs:socialLinks.flatMap(s=>s.url?[s.url]:[])},
   {'@type':'WebSite','@id':'https://www.landshopnigeria.com/#website',name:'Landshop Nigeria',url:'https://www.landshopnigeria.com/',
    inLanguage:'en-NG',publisher:{'@id':'https://www.landshopnigeria.com/#organization'},
    potentialAction:{'@type':'SearchAction',target:{'@type':'EntryPoint',urlTemplate:'https://www.landshopnigeria.com/search?q={search_term_string}'},'query-input':'required name=search_term_string'}}
  ]
 };
 
-export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><head><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,'\\u003c')}}/><meta name="landshop-release" content={process.env.NEXT_PUBLIC_LANDSHOP_RELEASE_SHA||'unversioned'}/></head><body><WebsiteContent/><ReleaseVersionNotice/><Suspense fallback={null}><NavigationFeedback/></Suspense><SiteHeader/><Breadcrumb/>{children}<SiteFooter/><InvestmentPopup/><MotionReveal/></body></html>}
+export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><head><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,'\\u003c')}}/><meta name="landshop-release" content={process.env.NEXT_PUBLIC_LANDSHOP_RELEASE_SHA||'unversioned'}/></head><body><WebsiteContent/><ReleaseVersionNotice/><Suspense fallback={null}><NavigationFeedback/></Suspense><SiteHeader/><Breadcrumb/>{children}<SiteFooter/><InvestmentPopup/><MotionReveal/><ScrollDirectionButton/></body></html>}

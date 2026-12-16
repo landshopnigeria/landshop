@@ -95,7 +95,8 @@ try{
      // dimensions even before a customer opens the menu.
      const navChevrons=allIcons.filter(icon=>icon.matches('.ls-site-chrome .ls-primary-nav .ls-nav-toggle .ls-icon-chevron'));
      // Approved: 19px icons and search, 18.5px short arrows and V carets.
-     const actionIcons=icons.filter(icon=>!navChevrons.includes(icon));
+     // The scroll button's arrow is a little larger, as the owner asked (16 Dec 2026).
+     const actionIcons=icons.filter(icon=>!navChevrons.includes(icon)&&!icon.closest('.ls-scroll-dir'));
      // Classify search separately so its intentional compact sizing is validated.
      const directionalIcons=actionIcons.filter(icon=>icon.classList.contains('ls-icon-directional'));
      const searchPath='M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z m6-2 5 5';
