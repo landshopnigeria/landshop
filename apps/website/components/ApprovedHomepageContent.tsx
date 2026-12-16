@@ -3,7 +3,8 @@ import Link from 'next/link';
 import {useState,type ReactNode} from 'react';
 import ApprovedArrow from './ApprovedArrow';
 import {useCarouselPlayback} from './useCarouselPlayback';
-import {solutionCards,productLogos,promise,partners} from '../lib/social-housing';
+import {solutionCards,productLogos,promise} from '../lib/social-housing';
+import PartnerLogos from './PartnerLogos';
 import type {FeaturedProperty} from './LandshopHome';
 
 /** Homepage body after the hero, per the owner document (16 Dec 2026):
@@ -40,9 +41,7 @@ export default function ApprovedHomepageContent(_props:{featured:FeaturedPropert
    </figure>
   </div></section>
 
-  <section className="ls-sh-partners" aria-label="Our partners"><div className="ls-sh-partner-track">
-   {[0,1,2,3].map(copy=><div className="ls-sh-partner-set" aria-hidden={copy>0} key={copy}>{partners.slice(0,1).map(name=><span className="ls-sh-partner" key={name+copy}>{name}</span>)}</div>)}
-  </div></section>
+  <PartnerLogos/>
 
   <section className="lsap-testimonials" id="stories" {...reviewPlayback.handlers}><div className="lsap-container lsap-story-grid"><div><p className="lsap-kicker">CLIENT TESTIMONIALS</p><h2>Homeowners in <span>their own words.</span></h2><p>Real Landshop clients on owning their land and homes.</p></div><div className="lsap-quote" aria-label="Client testimonials" aria-roledescription="carousel"><span aria-hidden="true">“</span><blockquote>{reviews[reviewIndex].quote}</blockquote><div><div><strong>{reviews[reviewIndex].name.split(' ')[0]}</strong><small>{reviews[reviewIndex].region}</small></div><nav><button type="button" onClick={()=>setReviewIndex(i=>(i+reviews.length-1)%reviews.length)} aria-label="Previous testimonial"><ApprovedArrow direction="left"/></button><span>{reviewIndex+1} / {reviews.length}</span><button type="button" onClick={()=>setReviewIndex(i=>(i+1)%reviews.length)} aria-label="Next testimonial"><ApprovedArrow/></button></nav></div></div></div></section>
  </div>;

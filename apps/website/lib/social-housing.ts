@@ -94,7 +94,7 @@ export const solutionPages:Record<SolutionSlug,{
   cardsIntro:'Each card shows how many of the 20 slots are left and the price per slot.',
   stepsTitle:'Start small, with people you trust.',
   steps:[['Choose a property','Pick a house or land open for Incubate.'],['Buy one or more slots','Each slot is 1 of 20. A trustee holds the title for all owners.'],['Receive your share of rent and growth','Owners share 70% of what the property earns, with yearly statements.']],
-  cta:{title:'Want to own together?',text:'Reserve a slot and an adviser will walk you through it.',label:'Reserve a slot',action:'reserve'},
+  cta:{title:'What would your share cost each month?',text:'See your monthly plan in one minute.',label:'See my monthly plan',href:'/loan-calculator?mode=instalment'},
   heroPrimary:{label:'See properties',href:'#solution-properties'},heroSecondary:{label:'How it works',href:'#how-it-works'},
   note:'Rent and growth are not guaranteed. Your slot agreement sets out the terms.',image:'/owner/2026/product-incubate.webp'
  },
