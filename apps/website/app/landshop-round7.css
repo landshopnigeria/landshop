@@ -41,3 +41,18 @@ html body .ls-v23-hero .ls-v23-hero-title>span,html body .ls-v23-hero .ls-v23-he
 @keyframes r7-partner-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:640px){.r7-partner-set{gap:44px;padding-right:44px}.r7-partner-set img{height:34px;max-width:120px}}
 @media(prefers-reduced-motion:reduce){.r7-partner-track{animation:none}}
+
+/* Phones and small tablets: the footer columns must fit the screen (they pushed off the right edge). */
+@media(max-width:1050px){
+ html body .ls24-footer-main>*{min-width:0}
+ html body .ls24-footer-main a,html body .ls24-footer-main p,html body .ls24-footer-main li{white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:720px){
+ html body .ls24-footer-main{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body .ls24-footer-main .ls24-brand-col,html body .ls24-footer-main .ls24-footer-media{grid-column:1/-1;max-width:100%}
+}
+@media(max-width:720px){
+ /* The Contact column holds a long email and address: give it the full width. */
+ html body .ls24-footer-main .ls24-footer-col:last-of-type{grid-column:1/-1}
+ html body .ls24-footer-main a,html body .ls24-footer-main p,html body .ls24-footer-main li{overflow-wrap:break-word}
+}
