@@ -112,3 +112,7 @@ button.we-link:hover{color:var(--g)}
  .we-route input{width:110px}
 }
 .ml-grid{grid-auto-rows:max-content}.we-layers input,.we-layers select{width:100%}
+/* 16 Dec 2026 round 2: presets, hover and click states */
+.we-preset{display:grid;gap:6px}
+.we-bp{flex-wrap:wrap}
+.we-prop small.we-muted{font-size:11.5px;line-height:1.4}
