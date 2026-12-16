@@ -158,7 +158,7 @@ function SolutionBody({slug}:{slug:SolutionSlug}){
   <section className="ls-sh-section"><div className="ls-sh-wrap">
    {/* Owner round 6 (16 Dec): the "Take a decision / Reserve a slot" blocks are removed everywhere. */}
    {d.cta.action!=='reserve'&&<div className="ls-sh-cta" id="decide"><div><h2>{d.cta.title}</h2><p>{d.cta.text}</p></div><Link className="ls-sh-btn ls-sh-btn-orange" href={d.cta.href||'#'}>{d.cta.label} <ApprovedArrow/></Link></div>}
-   <p className="ls-sh-note">{d.note}</p>
+   {d.note&&<p className="ls-sh-note">{d.note}</p>}
   </div></section>
  </main>;
 }
