@@ -64,3 +64,14 @@
 
 /* Remove branded image tiles while leaving the approved glass auth layout intact. */
 .authEntV25 .authBrand,.authEntV25 .authBrand img{background:transparent!important;border:0;box-shadow:none;mix-blend-mode:normal;object-fit:contain}
+
+/* Owner round 5 (2026-12-16): sign-up rows (names a third each, username/email 70/30) and orange Previous left / Save & Next right */
+.authEntV25 .authGridThree{grid-template-columns:repeat(3,minmax(0,1fr))}
+.authEntV25 .authGridSeventy{grid-template-columns:minmax(0,7fr) minmax(0,3fr)}
+.authEntV25 .authField input{min-width:0;width:100%;box-sizing:border-box}
+.authEntV25 .authStepActions{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.authEntV25 .authStepActions .authPrev,.authEntV25 .authStepActions .authNext{width:auto;flex:0 1 auto;min-width:128px;min-height:46px;padding:12px 18px;border:0;border-radius:11px;background:#f26b10;color:#fff;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,transform .2s;filter:none}
+.authEntV25 .authStepActions .authPrev:hover:not(:disabled),.authEntV25 .authStepActions .authNext:hover:not(:disabled){background:#007a60;transform:translateY(-2px)}
+.authEntV25 .authStepActions .authPrev:disabled{opacity:.45;cursor:default}
+@media(max-width:410px){.authEntV25 .authGridThree,.authEntV25 .authGridSeventy{gap:6px}.authEntV25 .authGridThree .authField,.authEntV25 .authGridSeventy .authField{font-size:10.5px}.authEntV25 .authGridThree input,.authEntV25 .authGridSeventy input{padding-left:8px;padding-right:8px;font-size:12.5px}.authEntV25 .authStepActions .authPrev,.authEntV25 .authStepActions .authNext{min-width:0;padding:11px 13px;font-size:13px}}
+.authEntV25 .authForm>.authInline{display:block}.authEntV25 .authForm>.authInline input{vertical-align:-2px;margin:0 6px 0 0}.authEntV25 .authForm>.authInline a{font-weight:700;color:#0b785f}

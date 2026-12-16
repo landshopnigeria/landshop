@@ -8,15 +8,17 @@ import {companyLinks} from '../lib/social-housing';
 
 type Entry={title:string,href:string,icon:SiteIconName,description:string};
 type Group={label:string,eyebrow:string,description:string,items:Entry[]};
-// Owner (16 Dec 2026, round 3): Home, Company (small black dropdown list), Insights, Contact Us.
-// The orange button is Partner with us and opens the subscription forms.
+// Owner (16 Dec 2026, round 4): Home, Company (About, Vision and mission, Our team, Careers), Insights, Contact Us.
+// The orange button is Partner with us and opens the Contact Us page.
 const groups:Group[]=[
  {label:'Company',eyebrow:'LANDSHOP COMPANY',description:'Landshop is a social housing company.',items:companyLinks.map((item,i)=>({
   title:item.title,href:item.href,description:item.description,
   icon:(['home','compass','users','briefcase','book','help'] as SiteIconName[])[i]||'home'}))}
 ];
 const portal='https://portal.landshopnigeria.com';
-const subscriptionForms=portal+'/applications';
+const partnerWithUs='/contact';
+// Owner 16 Dec (07:44): restore the realtor sign-up and sign-in link in the top-right bar as "Become a realtor".
+const becomeRealtor=portal+'/?mode=signup';
 const groupsByLabel=Object.fromEntries(groups.map(group=>[group.label,group]));
 export default function SiteHeader(){
  const pathname=usePathname()||'/';
@@ -90,7 +92,7 @@ export default function SiteHeader(){
    <form role="search" action="/search" method="get" className="ls-global-search">
     <SiteIcon name="search" size={19}/><input name="q" type="search" placeholder="Search properties, products, guides…" maxLength={90} aria-label="Search Landshop"/><button type="submit" aria-label="Submit search"><SiteIcon name="arrow" size={18.5}/></button>
    </form>
-   <div className="ls-utility-links" aria-hidden="true"/>
+   <div className="ls-utility-links"><a href={becomeRealtor}><SiteIcon name="key" size={19}/>Become a realtor</a></div>
   </div></div>
   <div className="ls-glass-wrap" onMouseLeave={()=>{if(!menuOpen)setExpanded(null)}} onBlurCapture={event=>{if(!menuOpen&&!event.currentTarget.contains(event.relatedTarget as Node|null))setExpanded(null)}}><header className="ls-glass-header">
    <Link href="/" className="ls-brand" aria-label="Landshop homepage">
@@ -101,9 +103,9 @@ export default function SiteHeader(){
     {groups.map(renderGroup)}
     <Link href="/insights" className={'ls-header-link '+(pathname.startsWith('/insights')?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Insights</Link>
     <Link href="/contact" className={'ls-header-link '+(pathname==='/contact'?'ls-nav-active':'')} onClick={()=>setMenuOpen(false)}>Contact Us</Link>
-    <div className="ls-mobile-bottom"><a href={portal}><SiteIcon name="users" size={23}/>Customer Account</a><a href="/contact"><SiteIcon name="help" size={23}/>Support</a></div>
+    <div className="ls-mobile-bottom"><a href={portal}><SiteIcon name="users" size={23}/>Customer Account</a><a href={becomeRealtor}><SiteIcon name="key" size={23}/>Become a realtor</a><a href="/contact"><SiteIcon name="help" size={23}/>Support</a></div>
    </nav>
-   <div className="ls-header-actions"><a className="ls-start" href={subscriptionForms}><span>Partner with us</span><SiteIcon name="arrow" size={17}/></a>
+   <div className="ls-header-actions"><Link className="ls-start" href={partnerWithUs}><span>Partner with us</span><SiteIcon name="arrow" size={17}/></Link>
     <button className="ls-menu-button" type="button" aria-expanded={menuOpen} aria-label={menuOpen?'Close navigation':'Open navigation'} onClick={()=>{setMenuOpen(x=>!x);setExpanded(null)}}>
      <span className={'ls30-hamburger '+(menuOpen?'ls30-hamburger-open':'')} aria-hidden="true"><i/><i/><i/></span>
     </button>

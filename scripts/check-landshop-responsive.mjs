@@ -1,6 +1,6 @@
 import {chromium} from 'playwright';
 const root=process.env.LANDSHOP_TEST_URL||'http://127.0.0.1:3000';
-const routes=['/','/about','/develop','/grow','/loan-calculator','/contact','/company/vision-mission','/company/customer-experience','/products','/properties','/projects','/collections/prime','/insights'];
+const routes=['/','/about','/develop','/grow','/loan-calculator','/contact','/company/vision-mission','/company/team','/products','/properties','/projects','/collections/prime','/insights'];
 const widths=[240,280,320,375,768,1440,3840];
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const errors=[];
@@ -26,7 +26,7 @@ try{
     background:getComputedStyle(list).backgroundColor,width:Math.round(rect.width),bottom:rect.bottom,viewport:innerHeight,
     weights:links.map(link=>Number(getComputedStyle(link).fontWeight))};
   });
-  if(menu.count!==6||menu.columns!==1||menu.width>320||menu.bottom>menu.viewport||!/^rgb\((1[0-9]|[0-9]), (1[0-9]|[0-9]), (1[0-9]|[0-9])\)$/.test(menu.background)||menu.weights.some(w=>w>500))
+  if(menu.count!==4||menu.columns!==1||menu.width>320||menu.bottom>menu.viewport||!/^rgb\((1[0-9]|[0-9]), (1[0-9]|[0-9]), (1[0-9]|[0-9])\)$/.test(menu.background)||menu.weights.some(w=>w>500))
    errors.push('COMPANY DROPDOWN: '+JSON.stringify(menu));
  }
  // Verify actual client transitions, not just direct HTTP page loads.

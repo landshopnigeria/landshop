@@ -13,9 +13,10 @@ const company=[
 const explore=[
  {label:'About',href:'/about'},
  {label:'Team',href:'/company/team'},
- {label:'Careers',href:'/company/careers'},
+ {label:'Career',href:'/company/careers'},
  {label:'Insights',href:'/insights'},
- {label:'Partnerships',href:'/contact'}
+ {label:'Partnerships',href:'/contact'},
+ {label:'Become a realtor',href:'https://portal.landshopnigeria.com/?mode=signup'}
 ];
 const resources=[
  {label:'care@landshopnigeria.com',href:'mailto:care@landshopnigeria.com'},

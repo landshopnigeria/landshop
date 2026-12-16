@@ -11,6 +11,10 @@ export type SocialProject={
  /** Incubate cards: slots left of 20, only once the owner confirms them. */
  slotsLeft?:number;
  solutions:SolutionSlug[];
+ /** Sytemap booking link for Book your plot (owner to supply). Until then it opens the subscription form. */
+ bookingUrl?:string;
+ /** Home price in naira, filled into the calculator when known. */
+ priceValue?:number;
 };
 
 export const productLogos:Record<SolutionSlug,string>={
@@ -117,9 +121,7 @@ export const companyLinks=[
  {title:'About us',href:'/about',description:'Landshop is a social housing company.'},
  {title:'Vision and mission',href:'/company/vision-mission',description:'A Nigeria where every working family owns a home.'},
  {title:'Our team',href:'/company/team',description:'The people behind Landshop, leadership first.'},
- {title:'Careers',href:'/company/careers',description:'Open roles at Landshop.'},
- {title:'Publications',href:'/company/publications',description:'Reports and press releases.'},
- {title:'Customer experience',href:'/company/customer-experience',description:'Care email, phone, WhatsApp, office and opening hours.'}
+ {title:'Career',href:'/company/careers',description:'Open roles at Landshop.'}
 ];
 
 export const careContact={

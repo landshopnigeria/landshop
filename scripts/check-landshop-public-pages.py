@@ -59,7 +59,6 @@ PUBLIC_PAGES = [
     ("website", "/contact", "Contact Us"),
     ("website", "/insights", "Insights"),
     ("website", "/company/team", "The people behind Landshop."),
-    ("website", "/company/customer-experience", "We are here to help."),
     ("website", "/testimonials", "What our clients say about us."),
     ("website", "/terms", "Terms & Conditions"),
     ("website", "/privacy", "Privacy Policy"),
@@ -170,12 +169,13 @@ def check(kind: str, route: str, expected: str | None):
     if kind == "website" and route == "/about":
         # Owner document (16 Dec 2026): About us is the social housing statement, the short
         # story, vision and mission, and the three solutions, on the shared company layout.
-        for marker in ('class="r3-page"', 'class="r3-co-hero"', 'id="about-our-story"',
-                       'id="about-vision-mission"', 'id="about-solutions"', 'href="/develop"',
+        # Round 4: Who we are, Our story timeline, vision and mission, products, solutions, team carousel.
+        for marker in ('class="r3-page r4-about"', 'r4-about-hero', 'id="about-our-story"', 'class="r4-timeline"',
+                       'id="about-vision-mission"', 'id="about-products"', 'id="about-solutions"', 'id="about-team"', 'href="/develop"',
                        'href="/incubate"', 'href="/grow"'):
             if marker not in html:
                 raise AssertionError(f"About page section missing: {marker}")
-        for text in ("We believe every hardworking Nigerian should be able to own a home.",
+        for text in ("We believe every hardworking Nigerian should be able to own a home.", "WHO WE ARE",
                      "A Nigeria where every working family owns a home."):
             if text not in visible:
                 raise AssertionError(f"About page owner text missing: {text}")
@@ -315,11 +315,11 @@ def verify_source() -> None:
     if " {label:'Careers',eyebrow:" in nav:
         raise AssertionError("Careers must not appear as a top-level header group")
     # Owner round 3 (16 Dec 2026): Home, Company (small black list), Insights, Contact Us,
-    # and the orange Partner with us button to the subscription forms. No Realtor Portal link.
+    # and the orange Partner with us button to the Contact Us page (round 4). Become a realtor in the top bar.
     if "Realtor Portal" in nav:
         raise AssertionError("Realtor Portal link was removed by the owner and has returned")
     for marker in ("{label:'Company'", 'href="/insights"', 'href="/contact"', ">Contact Us<", ">Partner with us<",
-                   "portal+'/applications'", 'ls-company-drop', 'className="ls-global-search"'):
+                   "const partnerWithUs='/contact'", '>Become a realtor<', 'ls-company-drop', 'className="ls-global-search"'):
         if marker not in nav:
             raise AssertionError("Owner-approved navigation item missing: " + marker)
     for label in ("Insights", "Contact Us"):

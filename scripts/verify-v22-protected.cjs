@@ -71,13 +71,13 @@ for(const p of [
    headerStructure.every(marker=>current.includes(marker))&&
    ['ls30-hamburger','openHover','onMouseEnter','ls30-mega-folding','ls31-over-hero','setNavVisible'].every(marker=>current.includes(marker));
  })();
- // 16 Dec 2026 owner round 3: Home, Company (small black list), Insights, Contact Us;
- // orange Partner with us opens the subscription forms; no Realtor Portal link.
+ // 16 Dec 2026 owner rounds 3 and 4: Home, Company (small black list), Insights, Contact Us;
+ // orange Partner with us opens the Contact Us page; the top-right bar says Become a realtor.
  const ownerRound3=expectedV30Header&&(()=>{
   const g=groupsOnly(current)||'';
   const labels=[...g.matchAll(/\{label:'([^']+)'/g)].map(m=>m[1]).join(',');
   return labels==='Company'&&g.includes('companyLinks.map(')&&!current.includes("'/thrift'")&&
-   ['href="/insights"','href="/contact"','>Contact Us<','>Partner with us<','href={subscriptionForms}',"portal+'/applications'",'ls-company-drop','<SocialLinks/>'].every(marker=>current.includes(marker))&&
+   ['href="/insights"','href="/contact"','>Contact Us<','>Partner with us<','href={partnerWithUs}',"const partnerWithUs='/contact'",'>Become a realtor<',"portal+'/?mode=signup'",'ls-company-drop','<SocialLinks/>'].every(marker=>current.includes(marker))&&
    !current.includes('Realtor Portal')&&!current.includes('const topLinks=')&&
    headerStructure.filter(m=>m!=='ls-mega').every(marker=>current.includes(marker))&&
    ['ls30-hamburger','openHover','onMouseEnter','ls31-over-hero','setNavVisible'].every(marker=>current.includes(marker));

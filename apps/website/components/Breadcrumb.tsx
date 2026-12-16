@@ -13,7 +13,7 @@ import {useEffect,useState} from 'react';
  * title, read from the document once the page has loaded.
  */
 const LABELS:Record<string,string>={
- about:'About Us',company:'Company','vision-mission':'Vision and Mission',team:'Our Team',careers:'Careers',
+ about:'About Us',company:'Company','vision-mission':'Vision and Mission',team:'Our Team',careers:'Career',
  publications:'Publications','customer-experience':'Customer Experience',insights:'Insights',contact:'Contact Us',
  partnerships:'Partnerships',partners:'Partners',develop:'Develop',incubate:'Incubate',grow:'Grow',
  'loan-calculator':'Loan Calculator','mortgage-calculator':'Mortgage Calculator','investment-calculator':'Investment Calculator',

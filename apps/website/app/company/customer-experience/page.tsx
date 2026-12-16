@@ -1,3 +1,3 @@
-import {CustomerExperiencePage} from '../../../components/CompanyPages';
-export const metadata={alternates:{canonical:'/company/customer-experience'},title:'Customer Experience',description:'Reach the Landshop care team by email, phone or WhatsApp, or visit our Lagos office.'};
-export default function Page(){return <CustomerExperiencePage/>}
+import {redirect} from 'next/navigation';
+// Owner round 4 (16 Dec 2026): this page was removed; its details live on the Contact Us page.
+export default function Page(){redirect('/contact');}

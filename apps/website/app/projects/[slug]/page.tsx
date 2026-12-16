@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import DetailExperience,{type DetailData} from '../../../components/DetailExperience';
+import {ProjectActions} from '../../../components/SocialHousing';
 import {estatePortfolio} from '../../../lib/estate-portfolio';
 import {parsePropertyVideo} from '../../../lib/property-video';
 
@@ -99,4 +100,4 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   twitter:{card:'summary_large_image' as const,title:d.title+' | Landshop Projects',description:d.description,images:[image]}
  };
 }
-export default async function Project({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const d=allDetails[slug];if(!d)notFound();return <main className="ls26-page"><div className="ls26-container"><nav className="ls26-crumb"><Link href="/">Home</Link> / <Link href="/projects">Projects</Link> / {d.title}</nav></div><DetailExperience data={d}/>{slug==='merit-park'&&<section className="ls26-container" style={{paddingBottom:55}}><p>Historical source: <a href="https://thenationonlineng.net/firm-unveils-affordable-purchase-of-land-and-property/" target="_blank" rel="noopener noreferrer">Published report describing 2020 land allocation activity</a>. This reporting does not verify present-day ownership or construction status.</p></section>}</main>}
+export default async function Project({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const d=allDetails[slug];if(!d)notFound();return <main className="ls26-page"><div className="ls26-container"><nav className="ls26-crumb"><Link href="/">Home</Link> / <Link href="/projects">Projects</Link> / {d.title}</nav></div><ProjectActions slug={slug}/><DetailExperience data={d}/>{slug==='merit-park'&&<section className="ls26-container" style={{paddingBottom:55}}><p>Historical source: <a href="https://thenationonlineng.net/firm-unveils-affordable-purchase-of-land-and-property/" target="_blank" rel="noopener noreferrer">Published report describing 2020 land allocation activity</a>. This reporting does not verify present-day ownership or construction status.</p></section>}</main>}
