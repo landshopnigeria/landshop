@@ -1,10 +1,8 @@
 name: Landshop V22 website validation
 on:
+  # Required status checks on main: run on every pull request so a PR
+  # that changes no website files can still satisfy the branch rule.
   pull_request:
-    paths:
-      - 'apps/website/**'
-      - '.github/workflows/landshop-v22-verify.yml'
-      - 'scripts/verify-v22-protected.cjs'
   workflow_dispatch:
 jobs:
   website-build:
