@@ -1,6 +1,6 @@
 'use client';
 import {useRef,useState,type FormEvent} from 'react';
-import Link from 'next/link';
+import Link,{useSiteOrigin} from './SiteLink';
 import ApprovedArrow from './ApprovedArrow';
 import {useCarouselPlayback} from './useCarouselPlayback';
 
@@ -9,6 +9,7 @@ export type FooterSlide={
  videoUrl?:string;
 };
 export function NewsletterSignup(){
+ const origin=useSiteOrigin();
  const [email,setEmail]=useState(''),[status,setStatus]=useState(''),[error,setError]=useState(false),[busy,setBusy]=useState(false);
  const [trap,setTrap]=useState('');
  async function submit(e:FormEvent<HTMLFormElement>){
@@ -17,7 +18,7 @@ export function NewsletterSignup(){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())||email.length>254){setError(true);setStatus('Enter a valid email address.');return;}
   setBusy(true);
   try{
-   const res=await fetch('/api/newsletter/subscribe',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim(),website:trap})});
+   const res=await fetch(origin+'/api/newsletter/subscribe',{method:'POST',credentials:origin?'omit':'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim(),website:trap})});
    const data=await res.json();
    if(!res.ok||!data.ok)throw Error(data.message||'Subscription could not be saved.');
    setStatus('You’re subscribed to Landshop property updates.');setEmail('');
@@ -38,6 +39,7 @@ export function NewsletterSignup(){
  </section>
 }
 export function FooterCarousel({slides}:{slides:FooterSlide[]}){
+ const origin=useSiteOrigin();
  const [active,setActive]=useState(0),[videoPlaying,setVideoPlaying]=useState(false);
  const carouselRef=useRef<HTMLDivElement|null>(null);
  const count=slides.length;
@@ -51,8 +53,8 @@ export function FooterCarousel({slides}:{slides:FooterSlide[]}){
  return <div ref={carouselRef} className="ls24-carousel-shell" role="region" aria-roledescription="carousel" aria-label="Landshop testimonials and insights"
   {...playback.handlers}
   onKeyDown={e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(active-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(active+1)}}}>
-  {current.videoUrl?<video key={current.id} className="ls24-carousel-photo" controls playsInline preload="metadata" poster={current.image} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onEnded={()=>setVideoPlaying(false)}><source src={current.videoUrl}/></video>:
-   <img key={current.id} className="ls24-carousel-photo" src={current.image} alt={current.alt} loading="lazy"/>}
+  {current.videoUrl?<video key={current.id} className="ls24-carousel-photo" controls playsInline preload="metadata" poster={current.image?.startsWith('/')?origin+current.image:current.image} onPlay={()=>setVideoPlaying(true)} onPause={()=>setVideoPlaying(false)} onEnded={()=>setVideoPlaying(false)}><source src={current.videoUrl}/></video>:
+   <img key={current.id} className="ls24-carousel-photo" src={current.image?.startsWith('/')?origin+current.image:current.image} alt={current.alt} loading="lazy"/>}
   <div className="ls24-carousel-layer" aria-hidden="true"/>
   <div className="ls24-carousel-top"><span className="ls24-carousel-type">{current.type}</span><span className="ls24-carousel-count">{String(active+1).padStart(2,'0')} / {String(count).padStart(2,'0')}</span></div>
   <div className="ls24-carousel-bottom">

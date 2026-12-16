@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from './SiteLink';
 import {FooterCarousel,NewsletterSignup,type FooterSlide} from './FooterInteractive';
 import {landshopTestimonials} from '../lib/testimonials';
 import {guides} from '../lib/guides';

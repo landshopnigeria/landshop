@@ -2,12 +2,23 @@ import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 import {publicFormThrottle,publicEmailThrottle} from '../../../../lib/public-abuse-guard';
 export const dynamic='force-dynamic';
-const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+const reply=(data:unknown,status=200,cors?:string)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(cors?{'Access-Control-Allow-Origin':cors,'Vary':'Origin'}:{})}});
+// Owner round 6: the same footer (with this newsletter strip) also appears on the portal.
+const PORTAL='https://portal.landshopnigeria.com';
+export function OPTIONS(req:NextRequest){
+ if(req.headers.get('origin')!==PORTAL)return new NextResponse(null,{status:403});
+ return new NextResponse(null,{status:204,headers:{'Access-Control-Allow-Origin':PORTAL,'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600','Vary':'Origin'}});
+}
 export async function POST(req:NextRequest){
+ const res=await handle(req);
+ if(req.headers.get('origin')===PORTAL){res.headers.set('Access-Control-Allow-Origin',PORTAL);res.headers.set('Vary','Origin')}
+ return res;
+}
+async function handle(req:NextRequest){
  const throttle=publicFormThrottle(req,'newsletter',28);
  if(throttle)return throttle;
  const origin=req.headers.get('origin');
- const allowed=new Set(['https://www.landshopnigeria.com','https://landshopnigeria.com','http://localhost:3000']);
+ const allowed=new Set(['https://www.landshopnigeria.com','https://landshopnigeria.com',PORTAL,'http://localhost:3000']);
  if(origin&&!allowed.has(origin))return reply({ok:false,message:'Invalid request origin.'},403);
  const length=Number(req.headers.get('content-length')||'0');
  if(length>2048)return reply({ok:false,message:'Request too large.'},413);

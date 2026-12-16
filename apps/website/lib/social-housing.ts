@@ -95,7 +95,7 @@ export const solutionPages:Record<SolutionSlug,{
   stepsTitle:'Start small, with people you trust.',
   steps:[['Choose a property','Pick a house or land open for Incubate.'],['Buy one or more slots','Each slot is 1 of 20. A trustee holds the title for all owners.'],['Receive your share of rent and growth','Owners share 70% of what the property earns, with yearly statements.']],
   cta:{title:'Want to own together?',text:'Reserve a slot and an adviser will walk you through it.',label:'Reserve a slot',action:'reserve'},
-  heroPrimary:{label:'See properties',href:'#solution-properties'},heroSecondary:{label:'Reserve a slot',action:'reserve'},
+  heroPrimary:{label:'See properties',href:'#solution-properties'},heroSecondary:{label:'How it works',href:'#how-it-works'},
   note:'Rent and growth are not guaranteed. Your slot agreement sets out the terms.',image:'/owner/2026/product-incubate.webp'
  },
  grow:{

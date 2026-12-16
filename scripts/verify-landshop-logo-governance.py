@@ -73,8 +73,7 @@ required = {
  "apps/dashboard/app/admin/communications/CommunicationCenter.tsx": [HOME, '/media/logo-transparent.png'],
  "apps/dashboard/app/admin/communications/PremiumMessagePreview.tsx": [HOME, '/media/logo-transparent.png'],
  "apps/website/app/collections/[tier]/page.tsx": ['href="/" aria-label="Landshop homepage"', '/media/logo-transparent.png'],
- "apps/portal/app/applications/page.tsx": [HOME, '/media/logo-transparent.png'],
- "apps/portal/app/applications/[kind]/ApplicationForm.tsx": [HOME, '/media/logo-transparent.png'],
+ # Portal application pages use the website header (apps/portal/components/PortalChrome.tsx), which carries the logo.
  "apps/dashboard/app/admin/automation/NexusWorkspaceHTML.ts": [HOME, '/media/logo-transparent.png'],
  "mobile/customer-app/App.tsx": [HOME, "const logo=portal+'/media/logo-transparent.png'"],
  "mobile/customer-app/scripts/prepare_brand_assets.py": ['"logo-transparent.png"'],

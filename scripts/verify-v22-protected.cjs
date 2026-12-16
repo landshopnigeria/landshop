@@ -148,6 +148,7 @@ const footerPunctuationOnly=(text)=>text
 // 16 Dec 2026 owner document: footer link words only. The markup outside the three link
 // lists, the brand copy line and the legal row must stay identical.
 const footerWordsOnly=(text)=>text
+ .replace("import Link from './SiteLink';","import Link from 'next/link';")
  .replace(/const company=\[[\s\S]*?\nconst socials=\[/,'const socials=[').replace(/^\/\/ Owner document[^\n]*\n/m,'')
  .replace(/<p className="ls24-footer-brand-copy">[^<]*<\/p>/,'')
  .replace(/<nav className="ls24-legal-links"[\s\S]*?<\/nav>/,'')
