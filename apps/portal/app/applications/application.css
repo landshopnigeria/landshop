@@ -8,3 +8,59 @@
 .application-account>p{color:#55675f;margin:0 0 18px}
 .application-account-sent{border:1px solid #b9e2cf;background:#f0faf5;border-radius:14px;padding:20px 22px;margin-top:12px}
 .application-account-sent h2{margin:0 0 8px}
+
+/* Owner round 4 (2026-12-16): completed-building backdrop, breadcrumb, no sidebar, orange Previous / Save & Next */
+.application-scene{position:relative;background:#f3f9f6;isolation:isolate}
+.application-scene:before{content:"";position:absolute;inset:0 0 auto;height:min(520px,70vh);z-index:-1;background:linear-gradient(180deg,#073f34b3,#073f3466 55%,#f3f9f6),url('/media/landshop-mobile-famous-completed-homes.webp') center 40%/cover no-repeat}
+.app-crumb{max-width:1040px;margin:22px auto 0;padding:0 4%}
+.app-crumb ol{display:flex;align-items:stretch;list-style:none;margin:0;padding:0;filter:drop-shadow(0 6px 14px #00000026);font:600 13px/1 Arial,sans-serif}
+.app-crumb li{display:flex;align-items:center;min-height:38px;padding:0 22px 0 26px;margin-left:-10px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);background:#fff;color:#24332c}
+.app-crumb li a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px}
+.app-crumb .app-crumb-first{margin-left:0;padding-left:16px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);background:#e8f4ee;border-radius:10px 0 0 10px}
+.app-crumb .app-crumb-first svg{color:#f26b10}
+.app-crumb .app-crumb-current{background:#073f34;color:#fff;min-width:0}
+.app-crumb .app-crumb-current span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-crumb li a:hover{color:#f26b10}
+.application-wrap{display:block;max-width:1040px;margin:18px auto 0;padding:0 4% 60px}
+.application-sidebar,.application-hero{display:none!important}
+.application-sheet{border-radius:22px;background:#fffffff2}
+.application-head{display:block;text-align:left;padding:28px 30px 8px;background:transparent;border:0}
+.application-brand{display:block;height:auto;width:min(340px,70%);background:none!important;margin:0 0 16px}
+.application-head h1{font-size:clamp(20px,2.4vw,28px);font-weight:600;color:#073f34;margin:0;line-height:1.25;text-transform:none}
+.application-head h1 strong{font-weight:800;color:#f26b10}
+.application-head p{font-size:12.5px;color:#4d6358;margin:8px 0 0}
+.step-progress{gap:4px;counter-reset:none}
+.step-progress button{background:transparent!important;color:#4d6358;font-size:10.5px;cursor:pointer;transition:transform .2s}
+.step-progress button span{background:#fff!important;border:2px solid #cfe3d8;color:#073f34;font-weight:800;transition:transform .2s,background .2s}
+.step-progress button:not(:disabled):hover span{transform:scale(1.12)}
+.step-progress button:disabled{opacity:1;cursor:default}
+.step-progress button:not(:disabled):not(.current) span{background:#007a60!important;border-color:#007a60;color:#fff}
+.step-progress button.current span{background:#f26b10!important;border-color:#f26b10;color:#fff;box-shadow:0 0 0 5px #f26b1026}
+.step-progress button.current small{color:#073f34;font-weight:800}
+.progress-title{color:#073f34}.progress-title strong{color:#f26b10}
+.application-actions{justify-content:space-between}
+.application-actions .action,.application-actions .app-prev,.application-actions .app-next{background:#f26b10;border-color:#f26b10;color:#fff;min-width:150px;transition:background .2s,transform .2s}
+.application-actions .action:hover:not(:disabled){background:#007a60;border-color:#007a60;color:#fff;transform:translateY(-2px)}
+.app-field input:focus,.app-field select:focus,.app-field textarea:focus{outline-color:#f26b10}
+@media(max-width:650px){.app-crumb li{padding:0 14px 0 20px;font-size:12px}.app-crumb .app-crumb-mid{display:none}.application-head{padding:20px 18px 4px}.application-wrap{padding:0 10px 30px}.application-actions .action{min-width:0}}
+
+/* Owner round 5 (2026-12-16): field rows on every screen size. Names a third each, username/email 70/30, short fields paired, long fields full width */
+.application-grid.app-rows{display:flex!important;flex-direction:column;gap:16px;grid-template-columns:none!important}
+.app-row{display:grid;gap:14px;align-items:end;min-width:0}
+.app-row-thirds{grid-template-columns:repeat(3,minmax(0,1fr))}
+.app-row-seventy{grid-template-columns:minmax(0,7fr) minmax(0,3fr)}
+.app-row-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.app-row-full{grid-template-columns:minmax(0,1fr)}
+.app-row .app-field{min-width:0;grid-column:auto!important}
+.app-row .app-field input,.app-row .app-field select,.app-row .app-field textarea,.app-row .ls-branded-select{width:100%;min-width:0;box-sizing:border-box}
+.app-row .app-field label{overflow-wrap:anywhere}
+.application-actions{display:flex;align-items:center;gap:12px;flex-wrap:nowrap!important}
+.application-actions .app-next{margin-left:auto}
+.application-actions a.action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+@media(max-width:650px){.app-row{gap:8px}.app-row .app-field label{font-size:11px;line-height:1.25}.app-row .app-field input,.app-row .app-field select{font-size:13px;padding-left:9px;padding-right:9px}.application-actions .action{padding-left:14px;padding-right:14px;font-size:13px}}
+@media(max-width:380px){.app-row{gap:6px}.app-row .app-field label{font-size:10px}.app-row .app-field input{font-size:12px;padding-left:7px;padding-right:7px}}
+.application-actions .action{flex:0 1 220px;min-height:48px;padding:12px 18px;border-radius:11px;border:1px solid #f26b10;font:700 15px/1.2 inherit;font-family:inherit;cursor:pointer}
+.application-actions a.action{color:#fff}
+.app-row .app-field select{font-size:13px}
+@media(max-width:650px){.application-actions .action{flex:1 1 0;min-height:46px}}
+.app-row .ls-branded-select{display:flex;width:100%}.app-row .ls-branded-select-trigger{font-size:13px!important;min-height:45px;border-color:#dce8e0;border-radius:13px}

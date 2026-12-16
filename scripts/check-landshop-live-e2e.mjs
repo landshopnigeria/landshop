@@ -88,11 +88,12 @@ try{
   await page.getByLabel('First name').fill('Landshop');
   await page.getByLabel('Last name').fill('Readiness');
   await page.getByLabel('Email address').fill('readiness@example.invalid');
+  await page.getByLabel('Username').fill('readinesscheck');
   await page.getByLabel('WhatsApp / phone').fill('+234 801 234 5678');
   await page.getByRole('button',{name:/Next/i}).click();
-  await page.getByLabel('Username').waitFor({state:'visible'});
+  await page.getByLabel('Confirm password').waitFor({state:'visible'});
   assert.match(await page.locator('.authProgress').innerText(),/Step 2 of 2/);
-  await page.getByRole('button',{name:/Previous step/i}).click();
+  await page.getByRole('button',{name:/Previous/i}).click();
   assert.match(await page.locator('.authProgress').innerText(),/Step 1 of 2/);
   await page.getByRole('tab',{name:'Sign In'}).click();
   assert.match(await page.locator('h1').first().innerText(),/Welcome\s+Back/i);

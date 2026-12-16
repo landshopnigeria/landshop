@@ -17,7 +17,7 @@ function GoogleMark(){return <svg viewBox="0 0 48 48" width="20" height="20" ari
 export default function Portal(){
  const [mode,setMode]=useState<Mode>('signin'),[step,setStep]=useState<1|2>(1);
  const [referral,setReferral]=useState('');
- const [first,setFirst]=useState(''),[last,setLast]=useState(''),[username,setUsername]=useState(''),[phone,setPhone]=useState('');
+ const [first,setFirst]=useState(''),[middle,setMiddle]=useState(''),[last,setLast]=useState(''),[username,setUsername]=useState(''),[phone,setPhone]=useState('');
  const [email,setEmail]=useState(''),[age,setAge]=useState(''),[gender,setGender]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState('');
  const [showPassword,setShowPassword]=useState(false),[accepted,setAccepted]=useState(false),[remember,setRemember]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  useEffect(()=>{
@@ -40,6 +40,7 @@ export default function Portal(){
   if(!first.trim()||!last.trim())throw Error('Enter your first and last name.');
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw Error('Enter a valid email address.');
   if(!/^\+?[0-9 ()-]{8,20}$/.test(phone))throw Error('Enter a valid phone or WhatsApp number.');
+  if(!/^[a-zA-Z][a-zA-Z0-9_.]{2,29}$/.test(username))throw Error('Username must be 3–30 characters and start with a letter.');
  };
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
@@ -61,7 +62,7 @@ export default function Portal(){
     await assertLandshopPasswordSafe(password);
     const {error}=await db.auth.signUp({email:email.trim().toLowerCase(),password,options:{
      emailRedirectTo:portalOrigin+'/auth/callback',
-     data:{full_name:[first,last].filter(Boolean).join(' ').trim(),username:username.trim().toLowerCase(),phone:phone.trim(),age:Number(age),gender, ...(refPattern.test(referral)?{referral_code:referral}:{})}
+     data:{full_name:[first,middle,last].map(x=>x.trim()).filter(Boolean).join(' ').trim(),username:username.trim().toLowerCase(),phone:phone.trim(),age:Number(age),gender, ...(refPattern.test(referral)?{referral_code:referral}:{})}
     }});
     if(error)throw error;
     setPassword('');setConfirm('');setMode('verify');setMessage('');
@@ -130,15 +131,18 @@ export default function Portal(){
      {referral&&mode==='signup'&&<p className="authRefNotice">Referral invitation: <strong>{referral}</strong></p>}
      <form onSubmit={submit} className="authForm">
       {mode==='signup'&&step===1&&<>
-       <div className="authGrid authGridTwo">
+       <div className="authGrid authGridThree">
         <Field label="First name"><input required autoComplete="given-name" value={first} onChange={e=>setFirst(e.target.value)} maxLength={55} placeholder="First name"/></Field>
+        <Field label="Middle name"><input autoComplete="additional-name" value={middle} onChange={e=>setMiddle(e.target.value)} maxLength={55} placeholder="Optional"/></Field>
         <Field label="Last name"><input required autoComplete="family-name" value={last} onChange={e=>setLast(e.target.value)} maxLength={55} placeholder="Last name"/></Field>
        </div>
-       <Field label="Email address"><input required type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)}/></Field>
+       <div className="authGrid authGridSeventy">
+        <Field label="Username"><input required autoComplete="username" pattern="[A-Za-z][A-Za-z0-9_.]{2,29}" placeholder="Choose a username" value={username} onChange={e=>setUsername(e.target.value)}/></Field>
+        <Field label="Email address"><input required type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)}/></Field>
+       </div>
        <Field label="WhatsApp / phone"><input required type="tel" autoComplete="tel" placeholder="+234 800 000 0000" value={phone} onChange={e=>setPhone(e.target.value)}/></Field>
       </>}
       {mode==='signup'&&step===2&&<>
-       <Field label="Username"><input required autoComplete="username" pattern="[A-Za-z][A-Za-z0-9_.]{2,29}" placeholder="Choose a username" value={username} onChange={e=>setUsername(e.target.value)}/></Field>
        <div className="authGrid authGridTwo">
         <Field label="Age"><input required type="number" min={18} max={120} placeholder="18+" value={age} onChange={e=>setAge(e.target.value)}/></Field>
         <Field label="Gender (optional)"><BrandedSelect value={gender} onChange={e=>setGender(e.target.value)} aria-label="Gender"><option value="">Select gender</option><option value="female">Female</option><option value="male">Male</option><option value="prefer-not-to-say">Prefer not to say</option></BrandedSelect></Field>
@@ -154,8 +158,10 @@ export default function Portal(){
        <Field label="Password"><div className="authPw"><input type={showPassword?'text':'password'} required autoComplete="current-password" placeholder="Enter password" value={password} onChange={e=>setPassword(e.target.value)}/><button type="button" onClick={()=>setShowPassword(v=>!v)}>{showPassword?'Hide':'Show'}</button></div></Field>
        <div className="authHelp"><label className="authInline"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> Remember this device</label><a href="/reset-password">Forgot password?</a></div>
       </>}
-      {mode==='signup'&&step===2&&<button type="button" className="authBack" onClick={()=>{setStep(1);setMessage('')}}>← Previous step</button>}
-      <button className="authSubmit" disabled={busy} type="submit">{busy?'Please wait…':mode==='signin'?'Sign In':step===1?'Next':'Create Account'} <span aria-hidden="true">→</span></button>
+      {mode==='signup'?<div className="authStepActions">
+       <button type="button" className="authPrev" disabled={step===1||busy} onClick={()=>{setStep(1);setMessage('')}}><span aria-hidden="true">←</span> Previous</button>
+       <button className="authSubmit authNext" disabled={busy} type="submit">{busy?'Please wait…':step===1?'Save & Next':'Submit'} <span aria-hidden="true">→</span></button>
+      </div>:<button className="authSubmit" disabled={busy} type="submit">{busy?'Please wait…':'Sign In'} <span aria-hidden="true">→</span></button>}
      </form>
      {message&&<p className="authMessage" role="status" aria-live="polite">{message}</p>}
      <p className="authBelow">{mode==='signin'?'Don’t have an account?':'Already have an account?'} <button type="button" onClick={()=>changeMode(mode==='signin'?'signup':'signin')}>{mode==='signin'?'Sign Up':'Sign In'}</button></p>

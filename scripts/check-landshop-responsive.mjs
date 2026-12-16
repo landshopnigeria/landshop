@@ -1,6 +1,6 @@
 import {chromium} from 'playwright';
 const root=process.env.LANDSHOP_TEST_URL||'http://127.0.0.1:3000';
-const routes=['/','/about','/develop','/grow','/loan-calculator','/partnerships','/products','/properties','/projects','/collections/prime','/insights'];
+const routes=['/','/about','/develop','/grow','/loan-calculator','/contact','/company/vision-mission','/company/team','/products','/properties','/projects','/collections/prime','/insights'];
 const widths=[240,280,320,375,768,1440,3840];
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const errors=[];
@@ -12,27 +12,25 @@ try{
  const navPage=await context.newPage();
  await navPage.setViewportSize({width:1440,height:900});
  await navPage.goto(root+'/about',{waitUntil:'domcontentloaded'});
- // Owner content document (16 Dec 2026): Company is the dropdown; Insights is a direct link
- // and Partnerships is the header button.
+ // Owner round 3 (16 Dec 2026): Company opens a small single-column list on black;
+ // Insights and Contact Us are direct links; Partner with us is the header button.
  for(const group of ['Company']){
   await navPage.getByRole('button',{name:group,exact:true}).hover();
-  await navPage.locator('#ls-site-mega').waitFor({state:'visible'});
-  const menu=await navPage.locator('#ls-site-mega').evaluate(panel=>{
-   const links=[...panel.querySelectorAll('.ls-mega-list a')];
-   const rect=panel.getBoundingClientRect();
-   return {columns:new Set(links.map(link=>Math.round(link.getBoundingClientRect().left))).size,
-    scroll:panel.scrollHeight>panel.clientHeight+2,bottom:rect.bottom,viewport:innerHeight,
-    iconSizes:links.map(link=>parseFloat(getComputedStyle(link.querySelector('svg')).width)),
-    arrowSizes:links.map(link=>parseFloat(getComputedStyle(link.querySelector('svg:last-child')).width)),
-    hasPreviewCopy:/Clear choices\. More room to explore\.|No internal scrolling/.test(panel.textContent)};
+  const drop=navPage.locator('.ls-group-open .ls-company-drop');
+  await drop.waitFor({state:'visible'});
+  await navPage.waitForTimeout(250);
+  const menu=await drop.evaluate(list=>{
+   const links=[...list.querySelectorAll('a')];
+   const rect=list.getBoundingClientRect();
+   return {count:links.length,columns:new Set(links.map(link=>Math.round(link.getBoundingClientRect().left))).size,
+    background:getComputedStyle(list).backgroundColor,width:Math.round(rect.width),bottom:rect.bottom,viewport:innerHeight,
+    weights:links.map(link=>Number(getComputedStyle(link).fontWeight))};
   });
-  if(menu.columns!==2||menu.scroll||menu.bottom>menu.viewport||menu.hasPreviewCopy||menu.iconSizes.some(n=>Math.abs(n-19)>.1)||menu.arrowSizes.some(n=>Math.abs(n-18.5)>.1))errors.push('COMPACT MENU '+group+': '+JSON.stringify(menu));
-  await navPage.locator('.ls-mega-list a').first().hover();
-  const stroke=await navPage.locator('.ls-mega-list a svg').first().evaluate(icon=>getComputedStyle(icon).stroke);
-  if(stroke!=='rgb(0, 136, 108)')errors.push('COMPACT MENU '+group+': hover icon is not primary teal '+stroke);
+  if(menu.count!==4||menu.columns!==1||menu.width>320||menu.bottom>menu.viewport||!/^rgb\((1[0-9]|[0-9]), (1[0-9]|[0-9]), (1[0-9]|[0-9])\)$/.test(menu.background)||menu.weights.some(w=>w>500))
+   errors.push('COMPANY DROPDOWN: '+JSON.stringify(menu));
  }
  // Verify actual client transitions, not just direct HTTP page loads.
- for(const [label,path] of [['Insights','/insights'],['Home','/']]){
+ for(const [label,path] of [['Insights','/insights'],['Contact Us','/contact'],['Home','/']]){
   await navPage.getByRole('navigation',{name:'Site navigation'}).getByRole('link',{name:label,exact:true}).click();
   try{await navPage.waitForURL(root+path,{timeout:15000});await navPage.locator('h1').waitFor({state:'visible',timeout:5000});}
   catch(error){errors.push('CLIENT NAVIGATION '+path+': '+String(error));}

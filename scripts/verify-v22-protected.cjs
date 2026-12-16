@@ -71,7 +71,18 @@ for(const p of [
    headerStructure.every(marker=>current.includes(marker))&&
    ['ls30-hamburger','openHover','onMouseEnter','ls30-mega-folding','ls31-over-hero','setNavVisible'].every(marker=>current.includes(marker));
  })();
- const matches=expectedV30Header?(approvedHeader(prior)===approvedHeader(current)||approvedV30||ownerNav2026||ownerDoc16Dec):prior===current;
+ // 16 Dec 2026 owner rounds 3 and 4: Home, Company (small black list), Insights, Contact Us;
+ // orange Partner with us opens the Contact Us page; the top-right bar says Become a realtor.
+ const ownerRound3=expectedV30Header&&(()=>{
+  const g=groupsOnly(current)||'';
+  const labels=[...g.matchAll(/\{label:'([^']+)'/g)].map(m=>m[1]).join(',');
+  return labels==='Company'&&g.includes('companyLinks.map(')&&!current.includes("'/thrift'")&&
+   ['href="/insights"','href="/contact"','>Contact Us<','>Partner with us<','href={partnerWithUs}',"const partnerWithUs='/contact'",'>Become a realtor<',"portal+'/?mode=signup'",'ls-company-drop','<SocialLinks/>'].every(marker=>current.includes(marker))&&
+   !current.includes('Realtor Portal')&&!current.includes('const topLinks=')&&
+   headerStructure.filter(m=>m!=='ls-mega').every(marker=>current.includes(marker))&&
+   ['ls30-hamburger','openHover','onMouseEnter','ls31-over-hero','setNavVisible'].every(marker=>current.includes(marker));
+ })();
+ const matches=expectedV30Header?(approvedHeader(prior)===approvedHeader(current)||approvedV30||ownerNav2026||ownerDoc16Dec||ownerRound3):prior===current;
  if(!matches){console.error('PROTECTED HEADER CHANGE OUTSIDE APPROVED GROUPS / V30 MOTION: '+p);failures++;}
  else console.log('PRESERVED: '+p);
 }
@@ -125,7 +136,7 @@ const footerCss=readFileSync('apps/website/app/v24-global-footer.css','utf8');
 // Filter names, carousel hooks, hero layout and the V22 sections remain protected above.
 if((slideCopy.split('export const heroSlides=[')[1]?.split('];')[0].match(/\{slug:'/g)||[]).length!==3){console.error('Homepage must retain exactly three approved slides.');failures++;}
 if(!home.includes('<ApprovedHomepageContent featured={featured} featuredSlot={featuredSlot}/>')){console.error('Homepage content sections missing.');failures++;}
-const chromeLayout=/<SiteHeader\/>\{children\}(?:<GlobalArticleCarousel\/>)?<SiteFooter\/>/;
+const chromeLayout=/<SiteHeader\/>(?:<Breadcrumb\/>)?\{children\}(?:<GlobalArticleCarousel\/>)?<SiteFooter\/>/;
 if(!chromeLayout.test(layout)){console.error('Global SiteHeader/SiteFooter order missing or modified.');failures++}
 if(layout.includes('<GlobalArticleCarousel/>')&&!layout.includes("import GlobalArticleCarousel from '../components/GlobalArticleCarousel';")){console.error('Global article carousel import missing.');failures++}
 const priorFooter=execFileSync('git',['show','origin/'+base+':apps/website/components/SiteFooter.tsx'],{encoding:'utf8'});
@@ -184,7 +195,8 @@ for(const marker of ['setInterval','onMouseEnter','onMouseLeave','onFocusCapture
  'onBlurCapture','onTouchStart','onTouchEnd','visibilitychange','prefers-reduced-motion']){
  if(!carouselHook.includes(marker)){console.error('Carousel shared pause requirement missing: '+marker);failures++}
 }
-for(const path of ['LandshopHome.tsx','ApprovedHomepageContent.tsx','V22HomeSections.tsx','GlobalArticleCarousel.tsx',
+// GlobalArticleCarousel is retired (owner round 3: articles live only under Insights).
+for(const path of ['LandshopHome.tsx','ApprovedHomepageContent.tsx','V22HomeSections.tsx',
  'FooterInteractive.tsx','PropertyMediaCarousel.tsx']){
  const content=readFileSync('apps/website/components/'+path,'utf8');
  if(!content.includes('useCarouselPlayback(')){

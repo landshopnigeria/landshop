@@ -43,7 +43,7 @@ export function Dialog({title,intro,onClose,children,labelId}:{title:string;intr
 function Field({label,children}:{label:string;children:ReactNode}){return <label className="ls-sh-field"><span>{label}</span>{children}</label>}
 function TextInput(props:React.InputHTMLAttributes<HTMLInputElement>&{prefix?:string}){
  const {prefix,...rest}=props;
- return <span className="ls-sh-input">{prefix&&<b>{prefix}</b>}<input {...rest}/></span>;
+ return <span className="ls-sh-input">{prefix&&<b className="r3-prefix">{prefix}</b>}<input {...rest}/></span>;
 }
 
 /* ---------- "Let's meet you": asked once per device before the first action. ---------- */
@@ -125,7 +125,6 @@ function SolutionBody({slug}:{slug:SolutionSlug}){
  return <main className="ls-sh-page">
   <section className="ls-sh-hero"><div className="ls-sh-wrap ls-sh-hero-grid">
    <div>
-    <p className="ls-sh-crumbs"><Link href="/">Home</Link> / {d.name}</p>
     <img className="ls-sh-hero-logo" src={productLogos[slug]} alt={'Landshop '+d.name} width={190} height={58}/>
     <h1>{d.headline}</h1>
     <p className="ls-sh-hero-line">{d.line}</p>
@@ -134,9 +133,9 @@ function SolutionBody({slug}:{slug:SolutionSlug}){
    <div className="ls-sh-hero-photo"><img src={d.image} alt="" fetchPriority="high"/></div>
   </div></section>
 
-  {slug==='grow'&&<section className="ls-sh-section"><div className="ls-sh-wrap"><div className="ls-sh-options">{growOptions.map(o=><article className="ls-sh-option" key={o.name}><small>{o.kicker}</small><h3>{o.name}</h3><p>{o.text}</p></article>)}</div></div></section>}
+  {slug==='grow'&&<section className="ls-sh-section r3-black"><div className="ls-sh-wrap"><div className="ls-sh-options">{growOptions.map(o=><article className="ls-sh-option" key={o.name}><small>{o.kicker}</small><h3>{o.name}</h3><p>{o.text}</p></article>)}</div></div></section>}
 
-  <section className={'ls-sh-section'+(slug==='grow'?' soft':'')} id="solution-properties"><div className="ls-sh-wrap">
+  <section className="ls-sh-section r3-mint" id="solution-properties"><div className="ls-sh-wrap">
    <div className="ls-sh-head"><div><p className="ls-sh-kicker">{d.cardsKicker}</p><h2>{d.cardsTitle}</h2><p>{d.cardsIntro}</p></div>
     {d.kinds.length>1&&<div className="ls-sh-tabs" role="tablist" aria-label="Houses or land">{d.kinds.map(k=><button key={k} type="button" role="tab" aria-selected={kind===k} onClick={()=>setKind(k)}>{k==='House'?'Houses':'Land'}</button>)}</div>}
    </div>
@@ -151,7 +150,7 @@ function SolutionBody({slug}:{slug:SolutionSlug}){
    {savings&&<SavingsDialog onClose={()=>setSavings(false)}/>}
   </div></section>}
 
-  <section className={'ls-sh-section'+(slug==='grow'?' soft':' soft')}><div className="ls-sh-wrap">
+  <section className="ls-sh-section r3-green"><div className="ls-sh-wrap">
    <div className="ls-sh-head"><div><p className="ls-sh-kicker">HOW IT WORKS</p><h2>{d.stepsTitle}</h2></div></div>
    <div className="ls-sh-steps">{d.steps.map(([t,x],i)=><article className="ls-sh-step" key={t}><span>{i+1}</span><h3>{t}</h3><p>{x}</p></article>)}</div>
   </div></section>
@@ -206,7 +205,7 @@ export function LoanCalculator({initialPrice}:{initialPrice?:number}){
    </div></div>
    <div className="ls-sh-fixed"><span>Down payment<b>20%</b></span><span>Rate<b>9% a year</b></span><span>Ends by<b>Age 60</b></span></div>
   </div>
-  <div className="ls-sh-panel" aria-live="polite"><h3>Your result</h3>
+  <div className="ls-sh-panel" data-r3="result" aria-live="polite"><h3>Your result</h3>
    <div className="ls-sh-result-main"><small>Monthly repayment</small><strong>{naira(monthly)}</strong><p>{years?'for '+years+' years, ending at age '+(A+years):'Fill in your details to see your plan'}</p></div>
    <dl className="ls-sh-result-rows">
     <div><dt>Down payment (20%)</dt><dd>{naira(down)}</dd></div>
@@ -216,7 +215,7 @@ export function LoanCalculator({initialPrice}:{initialPrice?:number}){
    </dl>
    <div className={'ls-sh-status '+status.c}><strong>{status.t}</strong><p>{status.p}</p></div>
    {sent&&<p className="ls-sh-success" role="status">{sent}</p>}
-   <button type="button" className={'ls-sh-btn '+(status.next==='savings'?'ls-sh-btn-orange':'ls-sh-btn-primary')} style={{width:'100%'}} onClick={()=>setDialog(status.next)} disabled={!ready&&status.next==='report'}>
+   <button type="button" className="ls-sh-btn ls-sh-btn-orange" style={{width:'100%'}} onClick={()=>setDialog(status.next)} disabled={!ready&&status.next==='report'}>
     {status.next==='savings'?'Start my savings plan':'Get my assessment report'} <ApprovedArrow/></button>
   </div>
   {dialog==='report'&&<ReportDialog onClose={()=>setDialog(null)} summary={'Assessment report request. '+(option==='beta'?'Beta Mortgage':'Mortgage Xtra')+'. Home price '+naira(P)+', age '+A+', monthly pay '+naira(M)+'. Result: down payment '+naira(down)+', loan '+naira(loan)+', '+years+' years, monthly '+naira(monthly)+', yearly '+naira(monthly*12)+'. Status: '+status.t+'.'} onSent={email=>{setDialog(null);setSent('Your report is on its way to '+email+'.')}}/>}
@@ -316,4 +315,59 @@ export function ProjectsByState(){
    </form>}
   </section>
  </>;
+}
+
+/* ---------- Project page actions (owner spec, 16 Dec 2026) ----------
+   Order: Book your plot, Book an inspection, Calculate my loan (houses only), Chat on WhatsApp.
+   The first action asks "Let's meet you" once per device. A sold-out project offers the resale list. */
+const WHATSAPP='2348188866772';
+function InspectionDialog({project,onClose}:{project:SocialProject;onClose:()=>void}){
+ const {done}=useMeet();
+ const [mode,setMode]=useState<'Physical'|'Virtual'|''>(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const today=new Date();today.setDate(today.getDate()+1);const min=today.toISOString().slice(0,10);
+ const submit=async(e:FormEvent<HTMLFormElement>)=>{
+  e.preventDefault();const f=new FormData(e.currentTarget);const date=String(f.get('date')||''),time=String(f.get('time')||'');
+  if(!mode||!date||!time){setError('Choose Physical or Virtual, a date and a time.');return}
+  let meet:Meet|null=null;try{meet=JSON.parse(localStorage.getItem(MEET_KEY)||'null')}catch{}
+  setBusy(true);setError('');
+  try{await sendLead('Property Inspection',{name:meet?.first||'Website visitor',email:meet?.email||'',phone:meet?.phone,summary:mode+' inspection request for '+project.name+' on '+date+' at '+time+'.'})}
+  catch(err){setBusy(false);setError(err instanceof Error?err.message:'Please try again.');return}
+  setBusy(false);onClose();
+  done('Your inspection is booked.',mode+' inspection of '+project.name+' on '+new Date(date).toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long'})+' at '+time+'. Our customer support team has been told and will confirm with you.');
+ };
+ return <Dialog labelId="ls-inspect-title" title="Book an inspection" intro={'Choose how you would like to see '+project.name+'.'} onClose={onClose}>
+  <form onSubmit={submit}>
+   {error&&<p className="ls-sh-error" role="alert">{error}</p>}
+   <div className="ls-sh-seg r4-seg" role="radiogroup" aria-label="Inspection type">{(['Physical','Virtual'] as const).map(m=><button type="button" key={m} role="radio" aria-checked={mode===m} className={mode===m?'on':''} onClick={()=>setMode(m)}>{m}</button>)}</div>
+   <Field label="Date"><TextInput name="date" type="date" min={min} required/></Field>
+   <label className="ls-sh-field"><span>Time</span><select name="time" required defaultValue="" className="r4-select"><option value="" disabled>Choose a time</option>{['9:00 am','10:00 am','11:00 am','12:00 pm','1:00 pm','2:00 pm','3:00 pm','4:00 pm'].map(t=><option key={t}>{t}</option>)}</select></label>
+   <button className="ls-sh-btn ls-sh-btn-primary" disabled={busy}>{busy?'Booking…':'Confirm my inspection'}</button>
+  </form>
+ </Dialog>;
+}
+function ProjectActionButtons({project}:{project:SocialProject}){
+ const {gate,done}=useMeet();
+ const [inspect,setInspect]=useState(false);
+ const sold=project.status==='Sold out';
+ const message=encodeURIComponent("Hello, I'm interested in "+project.name);
+ const go=(url:string,newTab=false)=>gate(()=>{if(newTab)window.open(url,'_blank','noopener');else window.location.href=url});
+ return <section className="r4-project-actions" aria-label={project.name+' actions'}><div className="ls-sh-wrap">
+  {sold&&<div className="r4-resale"><div><strong>Sold out: resale plots only</strong><span>Join the resale list and we will tell you when a plot is offered for resale.</span></div>
+   <button type="button" className="ls-sh-btn r4-btn-orange" onClick={()=>gate(m=>{void sendLead('Develop',{name:m.first,email:m.email,phone:m.phone,summary:m.first+' would like to join the resale list for '+project.name+'.'}).catch(()=>{});done('You are on the resale list.','We will contact you when a plot at '+project.name+' is offered for resale.')})}>Join the resale list</button></div>}
+  <dl className="r4-facts">
+   <div><dt>Location</dt><dd>{project.location}</dd></div><div><dt>Type</dt><dd>{project.kind}{project.detail?', '+project.detail:''}</dd></div>
+   <div><dt>Status</dt><dd>{project.status}</dd></div><div><dt>Price</dt><dd>{project.price}</dd></div>
+  </dl>
+  <div className="r4-action-row">
+   {!sold&&<button type="button" className="ls-sh-btn r4-btn-orange" onClick={()=>go(project.bookingUrl||PORTAL_FORMS+(project.kind==='House'?'develop-house':'develop-land'),true)}>Book your plot</button>}
+   <button type="button" className="ls-sh-btn r4-btn-orange" onClick={()=>gate(()=>setInspect(true))}>Book an inspection</button>
+   {project.kind==='House'&&<button type="button" className="ls-sh-btn r4-btn-orange" onClick={()=>go('/loan-calculator'+(project.priceValue?'?price='+project.priceValue:''))}>Calculate my loan</button>}
+   <button type="button" className="ls-sh-btn r4-btn-outline" onClick={()=>go('https://wa.me/'+WHATSAPP+'?text='+message,true)}>Chat on WhatsApp</button>
+  </div>
+ </div>{inspect&&<InspectionDialog project={project} onClose={()=>setInspect(false)}/>}</section>;
+}
+export function ProjectActions({slug}:{slug:string}){
+ const project=socialProjects.find(p=>p.slug===slug);
+ if(!project)return null;
+ return <MeetProvider topic="Develop"><ProjectActionButtons project={project}/></MeetProvider>;
 }

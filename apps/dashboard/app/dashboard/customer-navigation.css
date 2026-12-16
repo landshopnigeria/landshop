@@ -54,3 +54,6 @@
  .cd-v25 .cd-sidebar .cd-nav-group-trigger{min-height:44px}
  .cd-nav-mobile-toggle{z-index:105}
 }
+/* Owner round 4: orange icons and buttons, green on hover. */
+.cd-sidebar nav a svg{color:#f26b10}.cd-sidebar nav a{font-size:13.5px}.cd-sidebar nav a:hover{color:#007a60}.cd-sidebar nav a:hover svg{color:#007a60}
+.cd-advisor{display:block;text-align:center;white-space:nowrap;background:#f26b10;color:#fff!important;border-radius:10px;padding:10px 14px;font-weight:700;text-decoration:none;transition:background .2s}.cd-advisor:hover{background:#007a60}

@@ -1,7 +1,7 @@
 import {socialLinks,type SocialPlatform} from '../lib/social-links';
 
 // Simple monochrome platform marks (24×24 viewBox), drawn in currentColor.
-const paths:Record<SocialPlatform,string>={
+export const socialIconPaths:Record<SocialPlatform,string>={
  facebook:'M14 8h2.5V4.5H14c-2.5 0-4 1.6-4 4.1V11H7.5v3.5H10V21h3.6v-6.5h2.6l.5-3.5h-3.1V9c0-.6.4-1 1-1Z',
  instagram:'M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H8Zm4 3.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm4.6-3.9a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z',
  x:'M4 4h4.6l3.7 5.1L16.6 4h2.6l-5.7 6.6L20 20h-4.6l-4-5.5L6.7 20H4.1l6.1-7L4 4Zm3 1.6 9.2 12.8h1.3L8.4 5.6H7Z',
@@ -16,7 +16,7 @@ export default function SocialLinks(){
  return <ul className="ls-tagline ls-social-links" aria-label="Landshop on social media"
   style={{display:'flex',alignItems:'center',gap:8,margin:0,padding:0,listStyle:'none'}}>
   {socialLinks.map(s=>{
-   const icon=<svg aria-hidden="true" viewBox="0 0 24 24" width={14} height={14} fill="currentColor"><path d={paths[s.platform]}/></svg>;
+   const icon=<svg aria-hidden="true" viewBox="0 0 24 24" width={14} height={14} fill="currentColor"><path d={socialIconPaths[s.platform]}/></svg>;
    return <li key={s.platform} style={{display:'flex'}}>
     {s.url
      ?<a href={s.url} target="_blank" rel="noopener noreferrer me" aria-label={'Landshop on '+s.label} title={s.label} style={circle}>{icon}</a>

@@ -7,6 +7,36 @@ import {browserSupabase} from '../../../lib/supabase-browser';
 import {formDefinitions, type Field} from '../../../lib/landshop-forms';
 import {assertLandshopPasswordSafe} from '../../../../../packages/shared/landshop-password-screen';
 type Value=Record<string,string>;
+// Owner wording: the page title names the application and the product, e.g. "Land subscription application for Develop".
+const formHeadings:Record<string,string>={
+ 'develop-land':'Land subscription application for Develop',
+ 'develop-house':'House subscription application for Develop',
+ 'beta-mortgage':'Mortgage pre-qualification application for Beta Mortgage',
+ 'mortgage-xtra':'Mortgage pre-qualification application for Mortgage Xtra',
+ 'develop-inspection':'Inspection booking for Develop',
+ 'mortgage-xtra-inspection':'Inspection booking for Mortgage Xtra',
+ 'incubate-investment':'Investment subscription application for Incubate'
+};
+/**
+ * Owner round 5 (16 Dec 2026): on every screen size, first, middle and last name share one row (a third each),
+ * username and email share one row (70/30), other short fields sit two to a row, and long fields take the full width.
+ */
+const NAME_KEYS=new Set(['first_name','middle_name','last_name']);
+const isLong=(f:Field)=>f.type==='textarea'||f.type==='checkbox'||/address|declaration|notes|context|request/.test(f.key)||f.label.length>44;
+export function fieldRows(fields:Field[]):{kind:'thirds'|'pair'|'full';fields:Field[]}[]{
+ const rows:{kind:'thirds'|'pair'|'full';fields:Field[]}[]=[];let pending:Field|null=null;
+ const flush=()=>{if(pending){rows.push({kind:'pair',fields:[pending]});pending=null}};
+ for(let i=0;i<fields.length;i++){
+  const f=fields[i];
+  if(NAME_KEYS.has(f.key)){
+   const names=[f];while(i+1<fields.length&&NAME_KEYS.has(fields[i+1].key))names.push(fields[++i]);
+   flush();rows.push({kind:'thirds',fields:names});continue;
+  }
+  if(isLong(f)){flush();rows.push({kind:'full',fields:[f]});continue}
+  if(pending){rows.push({kind:'pair',fields:[pending,f]});pending=null}else pending=f;
+ }
+ flush();return rows;
+}
 export default function ApplicationForm({slug}:{slug:string}){
  const definition=formDefinitions[slug];
  const [step,setStep]=useState(0),[answers,setAnswers]=useState<Value>({}),[draftId,setDraftId]=useState<string|null>(null);
@@ -44,7 +74,7 @@ export default function ApplicationForm({slug}:{slug:string}){
   })();
   return()=>{active=false};
  },[slug]);
- // Autosave answer edits after the first explicit save. Files remain private and upload on Save Draft.
+ // Autosave answer edits after the first Save & Next. Files remain private and upload on Save & Next.
  useEffect(()=>{
   if(loading||!draftId||busy||submitted||autoSaving.current||!Object.keys(answers).length)return;
   const snapshot=JSON.stringify(answers);
@@ -62,7 +92,7 @@ export default function ApplicationForm({slug}:{slug:string}){
     if(error||!saved)throw error||Error('Application is no longer editable');
     lastSaved.current=JSON.stringify({...answers,form_slug:slug});
     setAutosaveStatus('Changes saved securely');
-   }catch{setAutosaveStatus('Autosave failed. Select Save Draft to retry.')}
+   }catch{setAutosaveStatus('Autosave failed. Select Save & Next to retry.')}
    finally{autoSaving.current=false}
   },1200);
   return()=>clearTimeout(timer);
@@ -121,6 +151,13 @@ export default function ApplicationForm({slug}:{slug:string}){
    return id;
   }catch(e){setMessage(e instanceof Error?e.message:'Unable to save draft');return null}
   finally{if(!submissionInFlight.current)setBusy(false)}
+ }
+ async function saveAndNext(){
+  if(!validateFields())return;
+  const id=await save();
+  if(!id)return;
+  setMessage('Saved. Continue with '+definition.steps[step+1].name+'.');
+  setStep(x=>x+1);window.scrollTo({top:0,behavior:'smooth'});
  }
  function validateFields(stageFields:Field[]=fields){
   const positiveNumbers=new Set(['quantity','investment_amount','investment_quantity','investment_duration','annual_income','mortgage_amount']);
@@ -201,10 +238,14 @@ export default function ApplicationForm({slug}:{slug:string}){
        min={field.type==='number'?0:undefined} required={field.required} placeholder={field.placeholder||'Enter '+field.label.toLowerCase()}/>}
   </div>;
  }
- return <main className="application-scene"><header className="application-global-nav"><a href="https://www.landshopnigeria.com" aria-label="Landshop home"><img src="/media/logo-transparent.png" alt="Landshop official logo" width={140} height={58}/></a><nav aria-label="Application page navigation"><a href="https://www.landshopnigeria.com">Home</a><a href="https://www.landshopnigeria.com/properties">Properties</a><Link href="/applications">All Applications</Link><a href="https://app.landshopnigeria.com/dashboard">Dashboard</a><Link href="/">Account</Link></nav><Link href="/support" className="application-help">Portal Support ↗</Link></header><section className="application-hero"><div><small>LANDSHOP / APPLICATIONS CENTER</small><h2>Guided Product Application</h2><p>Complete every step securely. Save a draft to return later. Final approval is made by an authorized Landshop reviewer.</p></div></section><div className="application-wrap"><div className="application-sheet">
+ const heading=formHeadings[slug]||definition.title;
+ const headingLead=heading.endsWith(' for '+definition.brand)?heading.slice(0,-(' for '+definition.brand).length):heading;
+ return <main className="application-scene"><header className="application-global-nav"><a href="https://www.landshopnigeria.com" aria-label="Landshop home"><img src="/media/logo-transparent.png" alt="Landshop official logo" width={140} height={58}/></a><nav aria-label="Application page navigation"><a href="https://www.landshopnigeria.com">Home</a><Link href="/applications">Application Center</Link><a href="https://www.landshopnigeria.com/contact">Contact Us</a><a href="https://app.landshopnigeria.com/dashboard">Dashboard</a></nav><Link href="/" className="application-help">My account</Link></header>
+  <nav className="app-crumb" aria-label="Breadcrumb"><ol><li className="app-crumb-first"><a href="https://www.landshopnigeria.com"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>Home</span></a></li><li className="app-crumb-mid"><Link href="/applications">Landshop Application Center</Link></li><li className="app-crumb-current" aria-current="page"><span>{heading}</span></li></ol></nav>
+  <div className="application-wrap"><div className="application-sheet">
    <div className="application-head">
-    <div className="application-logos"><img src={'/media/brand-'+slug+'.webp'} alt={'Official Landshop and '+definition.brand+' product logo'} style={{maxWidth:'100%',maxHeight:88,objectFit:'contain'}}/></div>
-    <h1>{definition.title}</h1><p>All required (*) information must be completed. Product-specific terms are subject to verified offers.</p>
+    <img className="application-brand" src={'/media/brand-'+slug+'-clear.webp'} alt={'Landshop and '+definition.brand+' product logo'} width={430} height={79}/>
+    <h1>{headingLead} for <strong>{definition.brand}</strong></h1><p>Fields marked * are required. Your answers are saved each time you select Save &amp; Next.</p>
    </div>
    <div className="application-body">
     {loading?<p role="status">Checking for an existing saved application…</p>:null}
@@ -214,12 +255,13 @@ export default function ApplicationForm({slug}:{slug:string}){
        <p>We sent a link to <strong>{verifyEmail}</strong>. Open it to confirm your account. It brings you straight back here to finish your application, and your dashboard is ready.</p></div>
      :<><h2 id="account-title">Create your Landshop account</h2>
       <p>You will use these details to log in and follow this application from your dashboard.</p>
-      <form className="application-grid" onSubmit={e=>{e.preventDefault();void createAccount()}}>
-       <div className="app-field"><label htmlFor="acct-username">Username *</label><input id="acct-username" required autoComplete="username" pattern="[A-Za-z][A-Za-z0-9_.]{2,29}" value={account.username} onChange={e=>setAccount(a=>({...a,username:e.target.value}))} placeholder="Choose a username"/></div>
-       <div className="app-field"><label htmlFor="acct-email">Email *</label><input id="acct-email" type="email" required autoComplete="email" value={account.email} onChange={e=>setAccount(a=>({...a,email:e.target.value}))} placeholder="you@example.com"/></div>
-       <div className="app-field"><label htmlFor="acct-password">Password *</label><input id="acct-password" type="password" required minLength={12} autoComplete="new-password" value={account.password} onChange={e=>setAccount(a=>({...a,password:e.target.value}))} placeholder="At least 12 characters"/></div>
+      <form className="application-grid app-rows" onSubmit={e=>{e.preventDefault();void createAccount()}}>
+       <div className="app-row app-row-seventy">       <div className="app-field"><label htmlFor="acct-username">Username *</label><input id="acct-username" required autoComplete="username" pattern="[A-Za-z][A-Za-z0-9_.]{2,29}" value={account.username} onChange={e=>setAccount(a=>({...a,username:e.target.value}))} placeholder="Choose a username"/></div>
+       <div className="app-field"><label htmlFor="acct-email">Email *</label><input id="acct-email" type="email" required autoComplete="email" value={account.email} onChange={e=>setAccount(a=>({...a,email:e.target.value}))} placeholder="you@example.com"/></div></div>
+       <div className="app-row app-row-pair"><div className="app-field"><label htmlFor="acct-password">Password *</label><input id="acct-password" type="password" required minLength={12} autoComplete="new-password" value={account.password} onChange={e=>setAccount(a=>({...a,password:e.target.value}))} placeholder="At least 12 characters"/></div>
        <div className="app-field"><label htmlFor="acct-confirm">Confirm password *</label><input id="acct-confirm" type="password" required minLength={12} autoComplete="new-password" value={account.confirm} onChange={e=>setAccount(a=>({...a,confirm:e.target.value}))} placeholder="Type it again"/></div>
-       <div className="application-actions"><button type="submit" className="action" disabled={busy}>{busy?'Creating account…':'Create account and continue →'}</button></div>
+       </div>
+       <div className="application-actions"><Link href="/applications" className="action app-prev">← Previous</Link><button type="submit" className="action app-next" disabled={busy}>{busy?'Saving…':'Save & Next →'}</button></div>
       </form>
       <p className="app-message">Already have an account? <a href="https://portal.landshopnigeria.com" style={{fontWeight:800,color:'#006d58'}}>Sign in</a>, then open this form again.</p></>}
      <p role="status" aria-live="polite" className="app-message">{message}</p>
@@ -227,18 +269,17 @@ export default function ApplicationForm({slug}:{slug:string}){
     {authenticated!==false&&<>
     <div className="progress-title"><strong>Step {step+1} of {definition.steps.length}</strong><span>{definition.steps[step].name}</span></div>
     <div className="step-progress">{definition.steps.map((s,i)=><button key={s.name} aria-label={'Open '+s.name} disabled={i>step} className={i===step?'current':''} onClick={()=>setStep(i)}><span>{i+1}</span><small>{s.name}</small></button>)}</div>
-    {fields.length?<div className="application-grid">{fields.map(input)}</div>:
+    {fields.length?<div className="application-grid app-rows">{fieldRows(fields).map((row,i)=><div key={i} className={"app-row app-row-"+row.kind}>{row.fields.map(input)}</div>)}</div>:
      <section className="application-review"><h2>Review your application</h2><p>Check the details below before submission. Government ID and financial evidence remain private and accessible only to authorized reviewers.</p>
        <dl>{Object.entries(answers).filter(([k])=>!k.endsWith('_accepted')&&k!=='form_slug').map(([k,v])=><div key={k}><dt>{k.replaceAll('_',' ')}</dt><dd>{v}</dd></div>)}</dl>
        <p>Only submit once the declaration and required documents are complete.</p>
      </section>}
-    <div className="application-actions"><button type="button" className="secondary" disabled={step===0||busy||loading||submitted} onClick={()=>{setStep(x=>x-1);setMessage('')}}>← Previous</button>
-     <button type="button" className="secondary" disabled={busy||loading||submitted} onClick={save}>{busy?'Saving…':'Save Draft'}</button>
-     {step<definition.steps.length-1?<button type="button" className="action" disabled={busy||loading||submitted} onClick={()=>{if(validateFields())setStep(x=>x+1)}}>Next Step →</button>
-       :<button type="button" className="action" disabled={busy||loading||submitted} onClick={submit}>Submit Secure Application →</button>}
+    <div className="application-actions">{step===0?<Link href="/applications" className="action app-prev" aria-label="Previous: back to the Application Center">← Previous</Link>:<button type="button" className="action app-prev" disabled={busy||loading||submitted} onClick={()=>{setStep(x=>x-1);setMessage('');window.scrollTo({top:0,behavior:'smooth'})}}>← Previous</button>}
+     {step<definition.steps.length-1?<button type="button" className="action app-next" disabled={busy||loading||submitted} onClick={()=>void saveAndNext()}>{busy?'Saving…':'Save & Next →'}</button>
+       :<button type="button" className="action app-next" disabled={busy||loading||submitted} onClick={submit}>Submit →</button>}
     </div><p role="status" aria-live="polite" className="app-message">{message}</p><p role="status" className="app-message">{autosaveStatus}</p>{submitted&&<p><a href="https://app.landshopnigeria.com/dashboard/applications">View My Applications →</a></p>}
     </>}
    </div>
-  </div><aside className="application-sidebar"><div className="application-side-icon">▤</div><h2>Application guidance</h2><p><strong>{definition.brand}</strong> · {definition.title}</p><p>Use Save Draft once to start a secure application; subsequent answer edits are autosaved. Return later to resume. Verification and approval are completed by authorized Landshop staff.</p><Link href="/applications">All Landshop Applications ↗</Link><Link href="/calculator">Mortgage Calculator ↗</Link><a href="mailto:care@landshopnigeria.com">Need help? Contact support ↗</a><p className="disclaimer">Mortgage estimates are not offers or approvals. Never pay into unverified accounts.</p></aside>
+  </div>
   </div></main>;
 }
