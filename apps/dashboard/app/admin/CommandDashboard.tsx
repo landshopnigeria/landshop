@@ -1,16 +1,79 @@
 import Link from 'next/link';
-type Metrics=Record<string,number|null>;
-const num=(v:number|null)=>v===null?'Unavailable':new Intl.NumberFormat('en-NG').format(v);
-export default function CommandDashboard({metrics:m,properties,applications,audits}:{metrics:Metrics;properties:any[];applications:any[];audits:any[]}){
- const total=(m.applications||0)+(m.enquiries||0)+(m.kyc||0)+(m.drafts||0);
- const queues=[['Website enquiries',m.enquiries,'/admin/enquiries'],['Applications',m.applications,'/admin/applications'],['Identity reviews',m.kyc,'/admin/kyc'],['Draft listings',m.drafts,'/admin/properties']] as const;
- return <main><div className="cc-heading"><div><small>Landshop / Global Command Center</small><h1>Your business, <span style={{color:'#0e8581'}}>at a glance.</span></h1><p>Everything you need to manage your Landshop workspace.</p></div><div className="cc-actions"><Link href="/admin/reports">↓ Export</Link><Link href="/admin/properties">＋ Manage properties</Link></div></div>
- <div className="cc-priority"><div><strong>A clear view. A confident next move.</strong><p>{num(m.kyc)} identity reviews · {num(m.drafts)} draft listings · {num(m.staff)} active staff</p></div><Link href="/admin/kyc">Review priorities →</Link></div>
- <div className="cc-metrics">{[['Property portfolio',m.properties,'/admin/properties','⌂'],['Registered customers & users',m.customers,'/admin/users','♧'],['Website enquiries',m.enquiries,'/admin/enquiries','✉'],['Applications',m.applications,'/admin/applications','▤']].map(([label,value,url,icon])=><Link key={String(label)} href={String(url)} className="cc-metric"><span aria-hidden="true">{icon}</span><small>{label}</small><strong>{num(value as number|null)}</strong><em>Open records →</em></Link>)}</div>
- <div className="cc-overview-grid"><section className="cc-card"><div className="cc-section-top"><h2>Operational activity</h2><Link href="/admin/reports">View reports →</Link></div><p>Current database records across the customer journey.</p><div className="cc-bars">{queues.map(([label,value,url])=><Link key={label} href={url}><span>{label}<strong>{num(value)}</strong></span><i><b style={{width:value===null?'0%':Math.max(value?2:0,total?value/total*100:0)+'%'}}/></i></Link>)}</div><p style={{fontSize:10,marginTop:24}}>Record counts are shown as returned by the database. Unavailable data is marked explicitly.</p></section>
- <section className="cc-card"><div className="cc-section-top"><h2>Connected operations</h2><Link href="/admin/automation">Workflow studio →</Link></div><div className="cc-activity"><Link href="/admin/communications">Email & communications<small>Templates, rules, recipient journeys and delivery</small></Link><Link href="/admin/reports/referrals">Referral network · {num(m.referrals)} relationships<small>Profiles, downlines and exports</small></Link><Link href="/admin/content">Website editor<small>Edit page text, destinations and images</small></Link><Link href="/admin/automation">{num(m.workflows)} automation workflows<small>Visual canvas, saved drafts and run monitoring</small></Link></div></section>
- <section className="cc-card"><div className="cc-section-top"><h2>Recent applications</h2><Link href="/admin/applications">View queue →</Link></div>{applications.length?<div style={{overflowX:'auto'}}><table><thead><tr><th>Reference</th><th>Product</th><th>Status</th></tr></thead><tbody>{applications.map(a=><tr key={a.id}><td><Link href={'/admin/applications/'+a.id}>{a.id.slice(0,8)} →</Link></td><td>{a.kind.replaceAll('_',' ')}</td><td>{a.status}</td></tr>)}</tbody></table></div>:<p>No applications have been submitted yet.</p>}</section>
- <section className="cc-card"><div className="cc-section-top"><h2>Workspace activity</h2><Link href="/admin/audit">View audit trail →</Link></div><div className="cc-activity">{audits.map(a=><Link href="/admin/audit" key={a.id}>{a.event_type.replaceAll('_',' ')}<small>{new Date(a.created_at).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})}</small></Link>)}{!audits.length&&<p>No recent audit events available.</p>}</div></section>
- <section className="cc-card"><div className="cc-section-top"><h2>Property portfolio</h2><Link href="/admin/properties">View all →</Link></div>{properties.length?<table><thead><tr><th>Property</th><th>Status</th></tr></thead><tbody>{properties.map(p=><tr key={p.id}><td><Link href={'/admin/properties/'+p.id}>{p.title} →</Link></td><td>{p.status}</td></tr>)}</tbody></table>:<p>No properties available.</p>}</section>
- <section className="cc-card"><div className="cc-section-top"><h2>Quick actions</h2></div><div className="cc-activity">{[['Import properties','/admin/properties/import/advanced'],['Manage staff & access','/admin/users'],['Review submitted reports','/admin/reports/staff'],['Customer support','/admin/support'],['Export records & forms','/admin/reports']].map(([label,url])=><Link key={url} href={url}>{label} →</Link>)}</div></section></div></main>
+type Week={label:string;signups:number;applications:number};
+type Props={
+ metrics:Record<string,number|null>;weeks:Week[];byStatus:Record<string,number>;byKind:Record<string,number>;
+ recentApplications:{id:string;kind:string;status:string;created_at:string}[];
+ recentEnquiries:{id:string;full_name:string|null;topic:string|null;status:string;created_at:string}[];
+ recentCustomers:{id:string;full_name:string|null;email:string|null;created_at:string;submitted:number}[];
+ automation:{emailOn:boolean;rules:number;messages:Record<string,number>;available:boolean};
+};
+const num=(v:number|null|undefined)=>v===null||v===undefined?'—':new Intl.NumberFormat('en-NG').format(v);
+const label=(s:string)=>s.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
+const date=(iso:string)=>new Date(iso).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Lagos'});
+const PLAN:Record<string,string>={develop_land:'Develop Land',develop_house:'Develop House',beta_mortgage:'Beta Mortgage',mortgage_xtra:'Mortgage Xtra',inspection:'Inspection',incubate:'Incubate',thrift:'Thrift'};
+
+function TrendChart({weeks}:{weeks:Week[]}){
+ const W=960,H=300,P={l:44,r:16,t:16,b:40};
+ const max=Math.max(4,...weeks.map(w=>Math.max(w.signups,w.applications)));
+ const x=(i:number)=>P.l+i*(W-P.l-P.r)/Math.max(1,weeks.length-1);
+ const y=(v:number)=>H-P.b-v*(H-P.t-P.b)/max;
+ const line=(k:'signups'|'applications')=>weeks.map((w,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(w[k]).toFixed(1)).join(' ');
+ const area=line('signups')+` L${x(weeks.length-1)} ${H-P.b} L${x(0)} ${H-P.b} Z`;
+ const ticks=[0,Math.round(max/2),max];
+ const total=(k:'signups'|'applications')=>weeks.reduce((s,w)=>s+w[k],0);
+ return <figure className="la-chart">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`New customers and submitted applications per week for the last ${weeks.length} weeks: ${total('signups')} customers, ${total('applications')} applications.`}>
+   <defs><linearGradient id="la-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#2ba47a" stopOpacity=".28"/><stop offset="1" stopColor="#2ba47a" stopOpacity="0"/></linearGradient></defs>
+   {ticks.map(t=><g key={t}><line x1={P.l} x2={W-P.r} y1={y(t)} y2={y(t)} className="la-grid"/><text x={P.l-8} y={y(t)+4} textAnchor="end" className="la-axis">{t}</text></g>)}
+   {weeks.map((w,i)=>i%2===0?<text key={w.label} x={x(i)} y={H-10} textAnchor="middle" className="la-axis">{w.label}</text>:null)}
+   <path d={area} fill="url(#la-area)"/>
+   <path d={line('signups')} className="la-line-green"/>
+   <path d={line('applications')} className="la-line-orange"/>
+   {weeks.map((w,i)=><g key={'p'+i}><circle cx={x(i)} cy={y(w.signups)} r="3.5" className="la-dot-green"><title>{w.label}: {w.signups} new customers</title></circle><circle cx={x(i)} cy={y(w.applications)} r="3.5" className="la-dot-orange"><title>{w.label}: {w.applications} applications</title></circle></g>)}
+  </svg>
+  <figcaption><span><i className="la-key-green"/>New customers ({total('signups')})</span><span><i className="la-key-orange"/>Submitted applications ({total('applications')})</span></figcaption>
+ </figure>;
+}
+
+export default function CommandDashboard({metrics:m,weeks,byStatus,byKind,recentApplications,recentEnquiries,recentCustomers,automation}:Props){
+ const kinds=Object.entries(byKind).sort((a,b)=>b[1]-a[1]);const kindMax=Math.max(1,...kinds.map(k=>k[1]));
+ const pipeline=['submitted','review','approved','rejected'].map(s=>[s,byStatus[s]||0] as const);
+ const sent=(automation.messages.accepted||0)+(automation.messages.delivered||0);
+ const queued=(automation.messages.queued||0)+(automation.messages.retry||0)+(automation.messages.leased||0);
+ const failed=(automation.messages.failed||0)+(automation.messages.uncertain||0);
+ const kpis=[
+  {label:'Customers',value:m.customers,note:num(m.newCustomers)+' new this week',href:'/admin/customers',icon:'◉'},
+  {label:'Applications submitted',value:m.submitted,note:num(byStatus.submitted||0)+' waiting for review',href:'/admin/applications?status=submitted',icon:'▤'},
+  {label:'Website enquiries',value:m.enquiries,note:num(m.openEnquiries)+' still open',href:'/admin/enquiries',icon:'✉'},
+  {label:'Referral sign-ups',value:m.referrals,note:'Customers who joined with a link',href:'/admin/reports/referrals',icon:'⇄'}
+ ];
+ return <main className="la-overview">
+  <header className="la-hero">
+   <div><small>Landshop admin</small><h1>Good to see you. Here is <em>today at a glance.</em></h1><p>Customers, applications, enquiries and automatic messages in one place.</p></div>
+   <div className="la-hero-actions"><Link href="/admin/customers" className="la-btn la-btn-orange">View customers</Link><Link href="/admin/reports" className="la-btn la-btn-ghost">Export records</Link></div>
+  </header>
+  <section className="la-kpis" aria-label="Key figures">{kpis.map(k=><Link key={k.label} href={k.href} className="la-kpi"><span className="la-kpi-icon" aria-hidden="true">{k.icon}</span><small>{k.label}</small><strong>{num(k.value)}</strong><em>{k.note}</em></Link>)}</section>
+  <div className="la-grid-2">
+   <section className="la-card la-span-2"><div className="la-card-head"><h2>Growth over the last 12 weeks</h2><Link href="/admin/reports">Reports →</Link></div><TrendChart weeks={weeks}/></section>
+   <section className="la-card"><div className="la-card-head"><h2>Application pipeline</h2><Link href="/admin/applications">Open queue →</Link></div>
+    <ol className="la-pipeline">{pipeline.map(([s,v])=><li key={s}><Link href={'/admin/applications?status='+s}><span>{s==='review'?'In review':label(s)}</span><strong>{num(v)}</strong></Link></li>)}</ol>
+    <h3 className="la-sub">By product</h3>
+    {kinds.length?<ul className="la-bars">{kinds.map(([k,v])=><li key={k}><span>{PLAN[k]||label(k)}</span><i><b style={{width:(v/kindMax*100)+'%'}}/></i><strong>{v}</strong></li>)}</ul>:<p className="la-empty">No submitted applications yet. They appear here as soon as a customer submits a form.</p>}
+   </section>
+   <section className="la-card"><div className="la-card-head"><h2>Automatic messages</h2><Link href="/admin/messages">Manage →</Link></div>
+    <p className={'la-status '+(automation.emailOn?'is-on':'is-off')}><span aria-hidden="true">●</span>{automation.emailOn?'Automatic emails are ON':'Automatic emails are OFF'}</p>
+    <dl className="la-mini-stats"><div><dt>Journeys</dt><dd>{num(automation.rules)}</dd></div><div><dt>Sent</dt><dd>{num(sent)}</dd></div><div><dt>Waiting</dt><dd>{num(queued)}</dd></div><div><dt>Need a look</dt><dd className={failed?'la-warn':''}>{num(failed)}</dd></div></dl>
+    <p className="la-note">Welcome, application, review, inspection, payment and referral emails use your Landshop templates.</p>
+   </section>
+   <section className="la-card"><div className="la-card-head"><h2>Newest customers</h2><Link href="/admin/customers">All customers →</Link></div>
+    {recentCustomers.length?<ul className="la-list">{recentCustomers.map(c=><li key={c.id}><Link href={'/admin/users/'+c.id}><span className="la-initial" aria-hidden="true">{(c.full_name||c.email||'?').slice(0,1).toUpperCase()}</span><span><strong>{c.full_name||'Name not given'}</strong><small>{c.email||'No email'} · joined {date(c.created_at)}</small></span><em>{c.submitted?c.submitted+' app'+(c.submitted>1?'s':''):'No apps'}</em></Link></li>)}</ul>:<p className="la-empty">No customers yet.</p>}
+   </section>
+   <section className="la-card"><div className="la-card-head"><h2>Latest applications</h2><Link href="/admin/applications">View all →</Link></div>
+    {recentApplications.length?<ul className="la-list">{recentApplications.map(a=><li key={a.id}><Link href={'/admin/applications/'+a.id}><span className="la-initial" aria-hidden="true">▤</span><span><strong>{PLAN[a.kind]||label(a.kind)}</strong><small>LS-{a.id.slice(0,8).toUpperCase()} · {date(a.created_at)}</small></span><em className={'la-pill la-pill-'+a.status}>{a.status==='review'?'In review':label(a.status)}</em></Link></li>)}</ul>:<p className="la-empty">No submitted applications yet.</p>}
+   </section>
+   <section className="la-card"><div className="la-card-head"><h2>Latest enquiries</h2><Link href="/admin/enquiries">View all →</Link></div>
+    {recentEnquiries.length?<ul className="la-list">{recentEnquiries.map(e=><li key={e.id}><Link href="/admin/enquiries"><span className="la-initial" aria-hidden="true">✉</span><span><strong>{e.full_name||'Website visitor'}</strong><small>{e.topic||'General enquiry'} · {date(e.created_at)}</small></span><em className="la-pill">{label(e.status||'new')}</em></Link></li>)}</ul>:<p className="la-empty">No enquiries yet.</p>}
+   </section>
+  </div>
+ </main>;
 }

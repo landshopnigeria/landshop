@@ -1,15 +1,43 @@
 import CommandDashboard from './CommandDashboard';
 import {requireLandshopStaff} from '../../lib/admin-access';
 export const dynamic='force-dynamic';
-export const metadata={title:'Landshop Global Command Center'};
+export const metadata={title:'Admin dashboard | Landshop'};
+const WEEKS=12;
 export default async function Admin(){
  const {db}=await requireLandshopStaff(['owner','ceo','founder','admin','technology_officer','technology_consultant']);
- const count=async(table:string,filter?:[string,string[]])=>{let query=db.from(table).select('*',{count:'exact',head:true});if(filter)query=query.in(filter[0],filter[1]);const result=await query;return result.error?null:result.count};
- const [properties,customers,enquiries,applications,kyc,staff,drafts,referrals,workflows,recent,latest,audits]=await Promise.all([
- count('properties'),count('profiles'),count('contact_enquiries'),count('applications'),count('kyc_submissions',['status',['submitted','pending','under_review']]),count('landshop_staff_profiles',['employment_state',['active']]),count('properties',['status',['draft']]),count('referral_edges'),count('automation_workflows'),
- db.from('properties').select('id,title,status').order('created_at',{ascending:false}).limit(6),
- db.from('applications').select('id,kind,status').order('created_at',{ascending:false}).limit(6),
- db.from('audit_events').select('id,event_type,created_at').order('created_at',{ascending:false}).limit(5)
+ const since=new Date(Date.now()-WEEKS*7*86400000).toISOString();
+ const count=async(table:string,apply?:(q:any)=>any)=>{let q:any=db.from(table).select('*',{count:'exact',head:true});if(apply)q=apply(q);const r=await q;return r.error?null:(r.count as number)};
+ const [customers,newCustomers,enquiries,openEnquiries,kyc,referrals,properties,signups,apps,recentEnquiries,outbox,emailChannel,rules,recentCustomers]=await Promise.all([
+  count('profiles'),
+  count('profiles',q=>q.gte('created_at',new Date(Date.now()-7*86400000).toISOString())),
+  count('contact_enquiries'),
+  count('contact_enquiries',q=>q.in('status',['new','assigned','in_progress'])),
+  count('kyc_submissions',q=>q.in('status',['submitted','pending','under_review'])),
+  count('referral_edges'),
+  count('properties'),
+  db.from('profiles').select('created_at').gte('created_at',since).limit(5000),
+  db.from('applications').select('id,kind,status,created_at,applicant_id').order('created_at',{ascending:false}).limit(1000),
+  db.from('contact_enquiries').select('id,full_name,topic,status,created_at').order('created_at',{ascending:false}).limit(5),
+  db.from('landshop_comm_outbox').select('status').limit(5000),
+  db.from('landshop_comm_channels').select('enabled').eq('channel','email').maybeSingle(),
+  db.from('landshop_comm_delivery_rules').select('id',{count:'exact',head:true}).eq('channel','email').eq('enabled',true),
+  db.rpc('landshop_admin_customers',{p_search:null,p_limit:6})
  ]);
- return <CommandDashboard metrics={{properties,customers,enquiries,applications,kyc,staff,drafts,referrals,workflows}} properties={recent.data||[]} applications={latest.data||[]} audits={audits.data||[]}/>;
+ const weekStart=(d:Date)=>{const x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7));return x};
+ const first=weekStart(new Date(Date.now()-(WEEKS-1)*7*86400000));
+ const weeks=Array.from({length:WEEKS},(_,i)=>{const d=new Date(first);d.setUTCDate(d.getUTCDate()+i*7);return {label:d.toLocaleDateString('en-NG',{day:'numeric',month:'short',timeZone:'UTC'}),start:d.getTime(),signups:0,applications:0}});
+ const bucket=(iso:string)=>{const t=new Date(iso).getTime();const i=Math.floor((t-first.getTime())/(7*86400000));return i>=0&&i<WEEKS?i:-1};
+ for(const p of signups.data||[]){const i=bucket(p.created_at);if(i>=0)weeks[i].signups++}
+ const applications=(apps.data||[]) as {id:string;kind:string;status:string;created_at:string;applicant_id:string}[];
+ for(const a of applications){if(a.status==='draft')continue;const i=bucket(a.created_at);if(i>=0)weeks[i].applications++}
+ const byStatus:Record<string,number>={};const byKind:Record<string,number>={};
+ for(const a of applications){byStatus[a.status]=(byStatus[a.status]||0)+1;if(a.status!=='draft')byKind[a.kind]=(byKind[a.kind]||0)+1}
+ const messages:Record<string,number>={};for(const o of outbox.data||[])messages[o.status]=(messages[o.status]||0)+1;
+ return <CommandDashboard
+  metrics={{customers,newCustomers,enquiries,openEnquiries,kyc,referrals,properties,applications:apps.error?null:applications.length,submitted:apps.error?null:applications.filter(a=>a.status!=='draft').length}}
+  weeks={weeks} byStatus={byStatus} byKind={byKind}
+  recentApplications={applications.filter(a=>a.status!=='draft').slice(0,6)}
+  recentEnquiries={(recentEnquiries.data||[]) as any[]}
+  recentCustomers={(recentCustomers.data||[]) as any[]}
+  automation={{emailOn:emailChannel.data?.enabled===true,rules:rules.count??0,messages,available:!outbox.error}}/>;
 }

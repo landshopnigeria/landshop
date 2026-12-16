@@ -1,37 +1,38 @@
 import Link from 'next/link';
 import {requireLandshopStaff} from '../../../lib/admin-access';
 export const dynamic='force-dynamic';
-export const metadata={title:'Applications Review | Landshop Command Center'};
-type Search={status?:string};
+export const metadata={title:'Applications | Landshop admin'};
+type Search={status?:string;product?:string};
+const PLAN:Record<string,string>={develop_land:'Develop Land',develop_house:'Develop House',beta_mortgage:'Beta Mortgage',mortgage_xtra:'Mortgage Xtra',inspection:'Inspection',incubate:'Incubate',thrift:'Thrift'};
+const STATUS:Record<string,string>={'':'All',submitted:'New',review:'In review',approved:'Approved',rejected:'Declined',draft:'Drafts',withdrawn:'Withdrawn'};
 export default async function ApplicationQueue({searchParams}:{searchParams:Promise<Search>}){
- const {status}=await searchParams;
- const accepted=['draft','submitted','review','approved','rejected','withdrawn'];
- const current=accepted.includes(status||'')?status||'':'';
+ const {status,product}=await searchParams;
+ const current=Object.keys(STATUS).includes(status||'')?status||'':'';
+ const kind=Object.keys(PLAN).includes(product||'')?product||'':'';
  const {db}=await requireLandshopStaff(['owner','ceo','founder','technology_officer','technology_consultant','admin','operations','legal','finance']);
- let req=db.from('applications').select('id,kind,status,created_at')
-  .order('created_at',{ascending:false}).limit(100);
- if(current)req=req.eq('status',current);
- const {data,error}=await req;
- return <main style={{minHeight:'100vh',padding:'clamp(20px,5vw,60px)',background:'#f1f8f4',color:'#143d33',fontFamily:'Arial,sans-serif'}}>
-  <header style={{display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:15,maxWidth:1250,margin:'auto'}}>
-   <Link href="/admin" style={{color:'#087b63',fontWeight:800}}>← Global Command Center</Link>
-   <Link href="/admin/kyc" style={{color:'#087b63'}}>KYC Review →</Link>
-  </header>
-  <section style={{maxWidth:1250,margin:'30px auto'}}><span style={{fontSize:11,fontWeight:800,letterSpacing:2,color:'#07896d'}}>OPERATIONS · APPLICATION REVIEW</span>
-   <h1 style={{fontSize:'clamp(29px,4vw,46px)',margin:'9px 0'}}>Applications & Mortgage Requests</h1>
-   <p style={{maxWidth:850,lineHeight:1.6,color:'#537365'}}>Review actual submitted product applications. Viewing personal and financial answers is restricted to authorized Landshop reviewers; approval decisions require controlled underwriting and verification.</p>
-   <nav style={{display:'flex',flexWrap:'wrap',gap:10,margin:'22px 0'}} aria-label="Filter by application status">
-    {['',...accepted].map(s=><Link key={s} href={'/admin/applications'+(s?'?status='+s:'')} style={{borderRadius:100,padding:'10px 14px',textDecoration:'none',fontSize:13,fontWeight:700,background:current===s?'#067f65':'white',color:current===s?'white':'#285949',border:'1px solid #cfe5da'}}>{s?s[0].toUpperCase()+s.slice(1):'All'}</Link>)}
-   </nav>
-   {error?<p role="alert">Application records could not be loaded with your current permissions.</p>:!data?.length?
-    <div style={{background:'white',border:'1px solid #d9e8df',borderRadius:18,padding:30}}>No application records match this status.</div>:
-    <div style={{overflowX:'auto',background:'white',border:'1px solid #d9e8df',borderRadius:18}}>
-     <table style={{width:'100%',borderCollapse:'collapse',minWidth:650}}>
-      <thead><tr>{['Reference','Product','Status','Received','Review'].map(title=><th key={title} style={{textAlign:'left',padding:17,borderBottom:'1px solid #d9e8df'}}>{title}</th>)}</tr></thead>
-      <tbody>{data.map(item=><tr key={item.id}><td style={{padding:16,borderBottom:'1px solid #edf4f0',fontSize:13}}>{item.id.slice(0,8)}…</td><td style={{padding:16,borderBottom:'1px solid #edf4f0'}}>{item.kind.replaceAll('_',' ')}</td><td style={{padding:16,borderBottom:'1px solid #edf4f0',textTransform:'capitalize'}}>{item.status}</td><td style={{padding:16,borderBottom:'1px solid #edf4f0'}}>{new Date(item.created_at).toLocaleDateString('en-NG')}</td><td style={{padding:16,borderBottom:'1px solid #edf4f0'}}><Link href={'/admin/applications/'+item.id} style={{color:'#007e61'}}>View case →</Link></td></tr>)}</tbody>
-     </table>
-    </div>}
-   <p style={{fontSize:12,color:'#5f776a',marginTop:20}}>Restricted to authorized operations, finance, legal, administrative and owner roles. No financial outcomes are generated from mock data.</p>
-  </section>
+ let req=db.from('applications').select('id,kind,status,created_at,applicant_id,answers').order('created_at',{ascending:false}).limit(300);
+ if(current)req=req.eq('status',current);else req=req.neq('status','draft');
+ if(kind)req=req.eq('kind',kind);
+ const [{data,error},totals]=await Promise.all([req,db.from('applications').select('status').limit(5000)]);
+ const ids=Array.from(new Set((data||[]).map(a=>a.applicant_id)));
+ const {data:people}=ids.length?await db.from('profiles').select('id,full_name,phone').in('id',ids):{data:[]};
+ const who=new Map((people||[]).map((p:any)=>[p.id,p]));
+ const count:Record<string,number>={};for(const t of totals.data||[])count[t.status]=(count[t.status]||0)+1;
+ const all=Object.entries(count).filter(([s])=>s!=='draft').reduce((n,[,v])=>n+v,0);
+ const href=(s:string,k=kind)=>'/admin/applications?'+new URLSearchParams({...(s?{status:s}:{}),...(k?{product:k}:{})}).toString();
+ return <main className="la-page">
+  <header className="la-page-head"><div><small>Customers</small><h1>Applications</h1><p>Every product form customers submit. Open one to review it and move it forward; the customer is emailed automatically at each step.</p></div></header>
+  <nav className="la-chips" aria-label="Filter by status">{Object.entries(STATUS).map(([s,name])=><Link key={s} href={href(s)} aria-current={current===s?'page':undefined}>{name}<strong>{s?count[s]||0:all}</strong></Link>)}</nav>
+  <nav className="la-chips la-chips-small" aria-label="Filter by product"><Link href={href(current,'')} aria-current={!kind?'page':undefined}>All products</Link>{Object.entries(PLAN).map(([k,name])=><Link key={k} href={href(current,k)} aria-current={kind===k?'page':undefined}>{name}</Link>)}</nav>
+  {error?<p className="la-alert" role="alert">Applications could not be loaded with your current permissions.</p>:!data?.length?<div className="la-card la-empty">No applications match this view.</div>:
+  <div className="la-table-wrap"><table className="la-table">
+   <thead><tr><th scope="col">Reference</th><th scope="col">Customer</th><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Received</th><th scope="col"><span className="la-visually-hidden">Open</span></th></tr></thead>
+   <tbody>{data.map(a=>{const p:any=who.get(a.applicant_id);const ans=(a.answers||{}) as Record<string,string>;const name=p?.full_name||[ans.first_name,ans.surname||ans.last_name].filter(Boolean).join(' ')||'Customer';return <tr key={a.id}>
+    <td data-label="Reference"><strong>LS-{a.id.slice(0,8).toUpperCase()}</strong></td>
+    <td data-label="Customer"><strong>{name}</strong><small>{p?.phone||ans.phone||ans.mobile||''}</small></td>
+    <td data-label="Product">{PLAN[a.kind]||a.kind}</td>
+    <td data-label="Status"><span className={'la-pill la-pill-'+a.status}>{STATUS[a.status]||a.status}</span></td>
+    <td data-label="Received">{new Date(a.created_at).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Lagos'})}</td>
+    <td><Link className="la-row-link" href={'/admin/applications/'+a.id}>Review →</Link></td></tr>})}</tbody></table></div>}
  </main>;
 }
