@@ -106,7 +106,7 @@ export const solutionPages:Record<SolutionSlug,{
   steps:[['Calculate your loan','See your down payment and monthly repayment.'],['Get your assessment report','We send it by email or WhatsApp.'],['Apply with Living Trust Mortgage Bank and move in','Apply with our partner bank and collect your keys.']],
   cta:{title:'Can you own a home?',text:'Take your mortgage test now.',label:'Calculate my loan',href:'#calculate'},
   heroPrimary:{label:'Calculate my loan',href:'#calculate'},heroSecondary:{label:'See homes',href:'#solution-properties'},
-  note:'Figures are estimates. Living Trust Mortgage Bank confirms the final rate, term and approval.',image:'/owner/2026/product-grow.webp'
+  note:'',image:'/owner/2026/product-grow.webp'
  }
 };
 
