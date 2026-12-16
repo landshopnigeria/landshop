@@ -1,0 +1,42 @@
+/* December 2026 owner review: hero title larger, white-to-primary gradient.
+   The heading keeps its full width; each line carries the gradient across its own text. */
+.ls-v23-hero .ls-v23-hero-title{
+ font-size:46px!important;
+ line-height:1.14!important;
+}
+.ls-v23-hero .ls-v23-hero-title>span,
+.ls-v23-hero .ls-v23-hero-title>strong{
+ color:transparent!important;
+ background:linear-gradient(100deg,#fff 0%,#fff 38%,#2BA47A 100%);
+ -webkit-background-clip:text;
+ background-clip:text;
+ -webkit-text-fill-color:transparent;
+ -webkit-box-decoration-break:clone;
+ box-decoration-break:clone;
+}
+.ls-v23-hero .ls-v23-hero-title strong:after{-webkit-text-fill-color:initial}
+@media(max-width:700px){
+ .ls-v23-hero .ls-v23-hero-title{font-size:37px!important;line-height:1.16!important}
+}
+@media(max-width:320px){
+ .ls-v23-hero .ls-v23-hero-title{font-size:33px!important}
+}
+
+/* Explore Locations: place name over a photograph (or the brand gradient). */
+.lsap-home .lsap-location.lsap-location-photo{justify-content:flex-end;background-size:cover!important;background-position:center!important;border:0;color:#fff;overflow:hidden}
+.lsap-home .lsap-location.lsap-location-photo:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,43,31,0) 35%,rgba(6,43,31,.72) 100%);pointer-events:none}
+.lsap-home .lsap-location.lsap-location-brand{background:linear-gradient(150deg,var(--lsap-green),var(--lsap-deep))!important}
+.lsap-home .lsap-location.lsap-location-photo h3{position:relative;color:#fff;margin:0;font-size:34px}
+
+/* Why Choose Us: the centre column card carries the brand gradient. */
+.lsap-home .lsap-why-grid article:nth-child(3n+2){background:linear-gradient(150deg,var(--lsap-green),var(--lsap-deep));border-color:transparent}
+.lsap-home .lsap-why-grid article:nth-child(3n+2) h3,.lsap-home .lsap-why-grid article:nth-child(3n+2) p,.lsap-home .lsap-why-grid article:nth-child(3n+2)>.ls-icon{color:#fff}
+@media(max-width:900px){.lsap-home .lsap-why-grid article:nth-child(3n+2){background:#fbfdfb;border-color:#e1ede5}.lsap-home .lsap-why-grid article:nth-child(3n+2) h3{color:#174a35}.lsap-home .lsap-why-grid article:nth-child(3n+2) p{color:#6b8172}.lsap-home .lsap-why-grid article:nth-child(3n+2)>.ls-icon{color:#159c6d}.lsap-home .lsap-why-grid article:nth-child(2){background:linear-gradient(150deg,var(--lsap-green),var(--lsap-deep));border-color:transparent}.lsap-home .lsap-why-grid article:nth-child(2) h3,.lsap-home .lsap-why-grid article:nth-child(2) p,.lsap-home .lsap-why-grid article:nth-child(2)>.ls-icon{color:#fff}}
+.lsap-home .lsap-location.lsap-location-photo .lsap-location-credit{position:relative;display:block;margin-top:6px;font-size:9px;letter-spacing:0;font-weight:500;color:rgba(255,255,255,.78)}
+
+/* Top strip on very narrow phones: the six social marks shrink so the search button stays on screen. */
+@media(max-width:360px){
+ .ls-site-chrome .ls-social-links{gap:3px!important;min-width:0;flex-shrink:1}
+ .ls-site-chrome .ls-social-links :is(a,span[role="img"]){width:19px!important;height:19px!important}
+ .ls-site-chrome .ls-social-links svg{width:11px!important;height:11px!important}
+}

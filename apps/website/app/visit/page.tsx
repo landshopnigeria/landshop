@@ -1,6 +1,6 @@
 import ApprovedArrow from '../../components/ApprovedArrow';
 import Link from 'next/link';import VisitEnquiryForm from '../../components/VisitEnquiryForm';
-export const metadata={alternates:{canonical:'/visit'},title:'Book a Property Inspection | Landshop Nigeria',description:'Request an in-person or live virtual Famous Gardens inspection with a preferred date and time.'};
+export const metadata={alternates:{canonical:'/visit'},title:'Book a Property Inspection',description:'Request an in-person or live virtual Famous Gardens inspection with a preferred date and time.'};
 export default async function Visit({searchParams}:{searchParams:Promise<{project?:string,home?:string,topic?:string,property_id?:string,date?:string,time?:string,attendees?:string,mode?:string}>}){
  const q=await searchParams;
  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Lagos'});

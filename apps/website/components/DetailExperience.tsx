@@ -16,13 +16,15 @@ export type DetailData={
 };
 export default function DetailExperience({data:d}:{data:DetailData}){
  const [slide,setSlide]=useState(0),[tab,setTab]=useState('Overview'),[page,setPage]=useState(0),[expanded,setExpanded]=useState(false);
+ // Owner review (December 2026): project pages show the title, description and photos without extra labels or the enquiry sidebar.
+ const project=d.kind==='Project';
  const images=d.images,active=images[slide%images.length];
  useEffect(()=>{setSlide(0);setTab('Overview');setPage(0)},[d.title]);
  useEffect(()=>{if(images.length<2)return;const id=window.setInterval(()=>{if(!document.hidden&&!document.querySelector('.lde-gallery')?.matches(':hover')&&!expanded)setSlide(i=>(i+1)%images.length)},6000);return()=>window.clearInterval(id)},[images.length,expanded]);
  useEffect(()=>{if(!expanded)return;const fn=(e:KeyboardEvent)=>{if(e.key==='Escape')setExpanded(false);if(e.key==='ArrowRight')setSlide(i=>(i+1)%images.length);if(e.key==='ArrowLeft')setSlide(i=>(i+images.length-1)%images.length)};window.addEventListener('keydown',fn);return()=>window.removeEventListener('keydown',fn)},[expanded,images.length]);
  const totalPages=Math.max(1,Math.ceil(d.related.length/3));
  return <section className="lde" aria-label={d.title+' details'}>
-  <div className="lde-head"><div><div className="lde-eyebrow">{d.eyebrow}</div><h1>{d.title}<span>.</span></h1><p>{d.description}</p><div className="lde-status">{d.status}</div></div></div>
+  <div className="lde-head"><div>{!project&&<div className="lde-eyebrow">{d.eyebrow}</div>}<h1>{d.title}<span>.</span></h1><p>{d.description}</p>{!project&&<div className="lde-status">{d.status}</div>}</div></div>
   <div className="lde-columns">
    <div className="lde-main">
     <div className="lde-gallery">
@@ -31,7 +33,7 @@ export default function DetailExperience({data:d}:{data:DetailData}){
       <span className="lde-counter">{slide+1} / {images.length}</span>
      </button>
      {images.length>1&&<><button className="lde-prev" aria-label="Previous photograph" onClick={()=>setSlide((slide+images.length-1)%images.length)}>Prev</button><button className="lde-next" aria-label="Next photograph" onClick={()=>setSlide((slide+1)%images.length)}>Next</button></>}
-     <p className="lde-caption">{active.caption}</p>
+     {!project&&<p className="lde-caption">{active.caption}</p>}
     </div>
     <div className="lde-thumbs" aria-label="Photo gallery thumbnails">{images.map((im,i)=><button key={im.src} onClick={()=>setSlide(i)} aria-label={'Show image '+(i+1)} aria-pressed={slide===i} className={slide===i?'selected':''}><img src={im.src} alt={im.alt||im.caption} loading="lazy"/></button>)}</div>
     <div className="lde-facts">{d.facts.map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
@@ -45,8 +47,8 @@ export default function DetailExperience({data:d}:{data:DetailData}){
     </div>
     {d.videos?.length?<section className="lde-project-videos" aria-label="Project videos" style={{padding:'24px 0'}}><h2>Project videos &amp; virtual tours</h2><p>Owner-provided videos confirmed for this estate.</p><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,300px),1fr))',gap:20}}>{d.videos.map(v=><article key={v.url}><div style={{position:'relative',aspectRatio:'16 / 9',background:'#122f27',borderRadius:14,overflow:'hidden'}}><iframe title={v.title} src={v.embed} loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen style={{width:'100%',height:'100%',border:0}}/></div><p>{v.title}</p><a href={v.url} rel="noopener noreferrer" target="_blank">Watch on YouTube</a></article>)}</div></section>:null}
    </div>
-   <aside className="lde-side"><div className="lde-sidecard"><h3>{d.kind} information</h3><dl><div><dt>Category</dt><dd>{d.category}</dd></div><div><dt>Location</dt><dd>{d.location}</dd></div><div><dt>Date / stage</dt><dd>{d.date}</dd></div><div><dt>Status</dt><dd>{d.status}</dd></div></dl><h4>Tags</h4><div className="lde-tags">{d.tags.map(tag=><span key={tag}>{tag}</span>)}</div></div>
-    <div className="lde-sidecard lde-enquiry"><div className="lde-eyebrow">GET IN TOUCH</div><h3>Enquire about {d.title}.</h3><p>Ask about verified records, availability, documentation or a guided appointment.</p><Link className="lde-primary" href={d.primaryHref}>{d.primaryLabel} <ApprovedArrow /></Link>{d.secondaryHref&&<Link className="lde-secondary" href={d.secondaryHref}>{d.secondaryLabel||'Explore more'} <ApprovedArrow /></Link>}<small>Your enquiry is handled through Landshop's existing secure workflows.</small></div>
+   <aside className="lde-side"><div className="lde-sidecard"><h3>{d.kind} information</h3><dl><div><dt>Category</dt><dd>{d.category}</dd></div><div><dt>Location</dt><dd>{d.location}</dd></div>{!project&&<><div><dt>Date / stage</dt><dd>{d.date}</dd></div><div><dt>Status</dt><dd>{d.status}</dd></div></>}</dl><h4>Tags</h4><div className="lde-tags">{d.tags.map(tag=><span key={tag}>{tag}</span>)}</div></div>
+    {!project&&<div className="lde-sidecard lde-enquiry"><div className="lde-eyebrow">GET IN TOUCH</div><h3>Enquire about {d.title}.</h3><p>Ask about verified records, availability, documentation or a guided appointment.</p><Link className="lde-primary" href={d.primaryHref}>{d.primaryLabel} <ApprovedArrow /></Link>{d.secondaryHref&&<Link className="lde-secondary" href={d.secondaryHref}>{d.secondaryLabel||'Explore more'} <ApprovedArrow /></Link>}<small>Your enquiry is handled through Landshop's existing secure workflows.</small></div>}
    </aside>
   </div>
   <div className="lde-related"><div className="lde-related-title"><div><div className="lde-eyebrow">EXPLORE MORE</div><h2>Related {d.kind.toLowerCase()}s.</h2></div><span>{d.related.length} available pages</span></div><div className="lde-cards">{d.related.slice(page*3,page*3+3).map(r=><Link href={r.href} className="lde-related-card" key={r.href}>{r.image?<img src={r.image} alt={r.title} loading="lazy"/>:<div className="lde-no-photo">Photography awaiting project verification</div>}<div><h3>{r.title}</h3><p>{r.description||'Explore more Landshop information and services.'}</p><strong>View details <ApprovedArrow /></strong></div></Link>)}</div>{totalPages>1&&<div className="lde-pagination" aria-label="Related page pagination">{Array.from({length:totalPages},(_,i)=><button key={i} onClick={()=>setPage(i)} aria-current={page===i?'page':undefined}>{i+1}</button>)}</div>}</div>

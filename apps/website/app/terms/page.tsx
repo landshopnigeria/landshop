@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import ContentShell from '../../components/ContentShell';
-export const metadata={title:'Terms & Conditions | Landshop Nigeria',description:'Information about Landshop website use, property listings, applications and related services.',alternates:{canonical:'/terms'}};
+export const metadata={title:'Terms & Conditions',description:'Information about Landshop website use, property listings, applications and related services.',alternates:{canonical:'/terms'}};
 export default function Terms(){return <ContentShell eyebrow="LEGAL" title="Terms & Conditions" intro="Important information before using Landshop’s property website and application services.">
  <article className="v22-root v22-section"><div className="v22-container" style={{maxWidth:850}}>
  <h2>Using the Landshop website.</h2>

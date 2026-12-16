@@ -14,7 +14,7 @@ function monthlyRepayment(principal:number,annualRate:number,months:number){
 }
 export default function FinancePlanner({kind,state='',propertyType='',budget,criteriaQuery=''}:Props){
  const [purchase,setPurchase]=useState(budget&&budget>0?String(budget):'');
- const [equity,setEquity]=useState('20');
+ const [equity,setEquity]=useState('30');
  const [principal,setPrincipal]=useState(budget&&budget>0?String(budget):'');
  const [rate,setRate]=useState('');
  const [term,setTerm]=useState(kind==='loan'?'36':'180');

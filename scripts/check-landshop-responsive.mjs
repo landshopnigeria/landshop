@@ -1,16 +1,20 @@
 import {chromium} from 'playwright';
 const root=process.env.LANDSHOP_TEST_URL||'http://127.0.0.1:3000';
-const routes=['/','/about','/products','/properties','/projects','/collections/prime','/insights'];
+const routes=['/','/about','/develop','/grow','/loan-calculator','/partnerships','/products','/properties','/projects','/collections/prime','/insights'];
 const widths=[240,280,320,375,768,1440,3840];
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const errors=[];
 try{
  const context=await browser.newContext({locale:'en-NG',reducedMotion:'reduce',deviceScaleFactor:1});
+ // Layout checks pause the marketing pop-up (owner rule: at most two per visit) so it cannot cover controls.
+ await context.addInitScript(()=>{try{localStorage.setItem('landshop:popup-paused-until:v2',String(Date.now()+864e5))}catch{}});
  const page=await context.newPage();
  const navPage=await context.newPage();
  await navPage.setViewportSize({width:1440,height:900});
  await navPage.goto(root+'/about',{waitUntil:'domcontentloaded'});
- for(const group of ['Products','Projects','Company','Services']){
+ // Owner content document (16 Dec 2026): Company is the dropdown; Insights is a direct link
+ // and Partnerships is the header button.
+ for(const group of ['Company']){
   await navPage.getByRole('button',{name:group,exact:true}).hover();
   await navPage.locator('#ls-site-mega').waitFor({state:'visible'});
   const menu=await navPage.locator('#ls-site-mega').evaluate(panel=>{
@@ -28,7 +32,7 @@ try{
   if(stroke!=='rgb(0, 136, 108)')errors.push('COMPACT MENU '+group+': hover icon is not primary teal '+stroke);
  }
  // Verify actual client transitions, not just direct HTTP page loads.
- for(const [label,path] of [['Properties','/properties'],['Insights','/insights'],['Contact','/contact']]){
+ for(const [label,path] of [['Insights','/insights'],['Home','/']]){
   await navPage.getByRole('navigation',{name:'Site navigation'}).getByRole('link',{name:label,exact:true}).click();
   try{await navPage.waitForURL(root+path,{timeout:15000});await navPage.locator('h1').waitFor({state:'visible',timeout:5000});}
   catch(error){errors.push('CLIENT NAVIGATION '+path+': '+String(error));}
@@ -144,6 +148,7 @@ try{
  // Interactive proof that the glass header is on the hero image, not above it,
  // and slides out/in on both desktop and touch-sized screens.
  const motionContext=await browser.newContext({locale:'en-NG',reducedMotion:'no-preference'});
+ await motionContext.addInitScript(()=>{try{localStorage.setItem('landshop:popup-paused-until:v2',String(Date.now()+864e5))}catch{}});
  try{
   const motionPage=await motionContext.newPage();
   for(const width of [375,1440]){
@@ -165,8 +170,10 @@ try{
       layout.navBottom>=layout.heroBottom||
       layout.headlineTop<layout.navBottom+15)
     errors.push('V31 overlay '+width+'px: header must be on hero with separate headline: '+JSON.stringify(layout));
-   if(layout.titleSize!=='33px')
-    errors.push('V32 hero title at '+width+'px must be 33px, got '+layout.titleSize);
+   // Owner-approved hero title size (December 2026): 46px desktop, 37px phone.
+   const expectedTitle=width>700?'46px':'37px';
+   if(layout.titleSize!==expectedTitle)
+    errors.push('Hero title at '+width+'px must be '+expectedTitle+', got '+layout.titleSize);
    const heroPresentation=await motionPage.evaluate(()=>{
     const heading=document.querySelector('.ls-v23-hero-title');
     const outer=heading?.getBoundingClientRect();

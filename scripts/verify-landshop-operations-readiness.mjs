@@ -17,7 +17,9 @@ assert(screen.includes('external'),'External messaging must not be falsely repre
 assert(screen.includes('/admin/properties/readiness'),'Property checklist must remain accessible');
 assert(screen.includes('/admin/automation'),'Draft workflow authoring must remain accessible');
 assert(screen.includes('https://portal.landshopnigeria.com/applications'),'Genuine customer application intake must remain accessible');
-assert(nav.includes("['Operational readiness','/admin/operations/readiness','▥']"),'Readiness route must be reachable from the private Command Center');
+// 16 Dec 2026 owner decision: the admin dashboard shows only the website editor for now.
+// The readiness screen stays in the code but is closed by middleware until it returns.
+assert(nav.includes("['Website editor','/admin/content','✎']")&&!nav.includes('/admin/operations/readiness'),'Admin navigation must show only the website editor');
 assert(!/supabaseServiceRole|SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY/.test(screen),'Do not expose privileged credentials in the dashboard');
 assert(!/\.insert\(|\.update\(|\.delete\(|\.rpc\(/.test(screen),'Readiness screen must be read-only');
 

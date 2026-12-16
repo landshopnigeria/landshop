@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {landshopTestimonials} from '../../lib/testimonials';
 import {editorialImages} from '../../lib/editorial-imagery';
 import ContentShell from '../../components/ContentShell';
-export const metadata={title:'What Our Clients Say About Us | Landshop Nigeria',description:'Customer feedback and testimonials from Landshop Nigeria.',alternates:{canonical:'/testimonials'}};
+export const metadata={title:'What Our Clients Say About Us',description:'Customer feedback and testimonials from Landshop Nigeria.',alternates:{canonical:'/testimonials'}};
 export default function Testimonials(){
  return <ContentShell eyebrow="OUR CUSTOMERS" title="What our clients say about us." intro="Read customer feedback and find out how Landshop supports the property ownership journey." image={editorialImages.team.src} imageAlt="Landshop editorial photograph, not an identified testimonial portrait">
   <section className="v22-root v22-section ls29-testimonials"><div className="v22-container"><h2>What our clients say about us.</h2>

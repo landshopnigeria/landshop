@@ -10,9 +10,10 @@ const descriptions:Record<string,string>={
 export async function generateMetadata({params}:{params:Promise<{product:string}>}){
  const {product}=await params;
  if(!isPlanName(product))return {title:'Landshop Products',robots:{index:false}};
- const title=product[0].toUpperCase()+product.slice(1)+' | Landshop Nigeria';
+ const title=product[0].toUpperCase()+product.slice(1);
+ const ogTitle=title+' | Landshop Nigeria';
  const description=descriptions[product];
  const canonical='/plans/'+product;
- return {title,description,alternates:{canonical},openGraph:{title,description,url:'https://www.landshopnigeria.com'+canonical}};
+ return {title,description,alternates:{canonical},openGraph:{title:ogTitle,description,url:'https://www.landshopnigeria.com'+canonical}};
 }
 export default async function Plan({params}:{params:Promise<{product:string}>}){const {product}=await params;if(!isPlanName(product))notFound();return <LandshopPlanPage product={product}/>;}

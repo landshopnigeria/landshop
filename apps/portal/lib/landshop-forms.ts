@@ -26,6 +26,18 @@ const kin:Step={name:'Next of Kin',fields:[
  {key:'kin_email',label:'Email',type:'email'},{key:'kin_phone',label:'Phone',type:'tel'},
  {key:'kin_whatsapp',label:'WhatsApp',type:'tel'},{key:'kin_relationship',label:'Relationship'}
 ]};
+const requireKeys=(step:Step,keys:string[]):Step=>({...step,fields:step.fields.map(field=>keys.includes(field.key)?{...field,required:true}:field)});
+const betaKin=requireKeys(kin,['kin_name','kin_address','kin_phone','kin_relationship']);
+const xtraKin=requireKeys(kin,['kin_name','kin_email','kin_phone','kin_relationship']);
+const betaPersonalStep=requireKeys(personalStep,['whatsapp','local_government']);
+const xtraPersonalStep=requireKeys(personalStep,['middle_name','whatsapp','local_government']);
+// Incubate paper form: lighter personal details plus a means of identification.
+const incubatePersonalStep:Step={name:'Client Details',fields:[
+ {key:'client_file_number',label:'Client File Number (if issued)',placeholder:'Assigned by Landshop after onboarding'},
+ ...sharedPersonal.slice(0,9).map(field=>field.key==='date_of_birth'?{...field,required:true}:field),
+ choice('identification_type','Mode of Identification',['NIN','Driver’s Licence','International Passport'],true),
+ {key:'passport_photo',label:'Passport Photograph',type:'file',required:true}
+]};
 const referral:Step={name:'Referral',fields:[
  {key:'referral_code',label:'Referrer Code',placeholder:'LANDSHOP01'},
  {key:'referrer_name',label:'Referrer Name'},{key:'referrer_email',label:'Referrer Email',type:'email'},
@@ -71,27 +83,39 @@ const developLandChoice:Step={name:'Property Choice',fields:[
 ]};
 const payment:Step={name:'Payment Preference',fields:[
  {key:'property_amount',label:'Property Amount (NGN)',type:'number',placeholder:'e.g., 35000000'},
- choice('payment_mode','Payment Option',['Outright','Instalment','Mortgage']),
- {key:'payment_plan',label:'Preferred Payment Plan',placeholder:'e.g., 12 monthly instalments'},{key:'interest_rate',label:'Approved Interest Rate (%) — if supplied',type:'number',placeholder:'Leave blank until Landshop confirms a rate'},{key:'estate_pro',label:'EstatePro / Construction Credit Request',type:'checkbox'}
+ choice('payment_mode','Payment Option',['Outright','Instalment']),
+ {key:'payment_plan',label:'Preferred Payment Plan',placeholder:'e.g., 12 monthly instalments'},{key:'interest_rate',label:'Approved Interest Rate (%) — if supplied',type:'number',placeholder:'Leave blank until Landshop confirms a rate'},{key:'estate_pro',label:'I would like to apply for EstatePro construction credit',type:'checkbox'}
 ]};
-const mortgage:Step={name:'Mortgage Qualification',fields:[
- {key:'mailing_address',label:'Mailing Address (if different)',type:'textarea',placeholder:'Leave blank if same as residential address'},
- {key:'years_until_retirement',label:'Years Until Retirement',type:'number',placeholder:'e.g., 20'},
+// Beta Mortgage pre-qualification (off-plan homes): 70% mortgage, 30% equity.
+const betaMortgage:Step={name:'Mortgage Qualification',fields:[
+ {key:'mailing_address',label:'Mailing Address (if different from residential address)',type:'textarea',placeholder:'Leave blank if same as residential address'},
+ {key:'dependents',label:'Number of Dependents',type:'number',required:true},
  {key:'employer_name',label:'Employer / Business Name',placeholder:'e.g., Company or business name'},
- {key:'work_designation',label:'Position at Work',placeholder:'e.g., Manager'},
- {key:'property_location',label:'Property Location',required:true,placeholder:'Estate, town and state'},
-
- {key:'property_choice',label:'Property of Choice',required:true},
- {key:'employment_status',label:'Employment / Source of Income',required:true},
- {key:'work_address',label:'Work Address'},
- {key:'annual_income',label:'Annual Primary Income (NGN)',type:'number',required:true,placeholder:'e.g., 12000000'},
- {key:'secondary_income',label:'Secondary Income (NGN)',type:'number'},
- {key:'dependents',label:'Number of Dependents',type:'number'},
- {key:'nhf_number',label:'NHF Number (optional)'},
- {key:'mortgage_bank_account',label:'Mortgage Bank Account Number (optional)'},
- {key:'mortgage_amount',label:'Mortgage Amount (NGN)',type:'number',required:true,placeholder:'e.g., 35000000'},
- {key:'equity_contribution',label:'Equity Contribution (NGN)',type:'number',required:true,placeholder:'e.g., 15000000'},
- choice('equity_plan','Equity Payment Preference',['Outright','Instalment — 2 months','Instalment — 3 months','Instalment — 4 months','Instalment — 5 months','Instalment — 6 months','Pension Funds','Other'])
+ {key:'work_address',label:'Work Address',required:true},
+ {key:'years_until_retirement',label:'Years Until Retirement Age',type:'number',placeholder:'e.g., 20'},
+ {key:'employment_status',label:'Primary Source of Income',required:true,placeholder:'e.g., Salary, business'},
+ {key:'annual_income',label:'Total Annual Primary Income (NGN)',type:'number',required:true,placeholder:'e.g., 12000000'},
+ {key:'secondary_income',label:'Annual Income from Other Sources (NGN)',type:'number',placeholder:'Investments, assets, family, relatives, etc.'},
+ {key:'nhf_number',label:'NHF Number (skip if unavailable)'},
+ {key:'mortgage_bank_account',label:'Mortgage Bank Account Number (skip if unavailable)'},
+ {key:'property_choice',label:'Property Type (off-plan of choice)',required:true},
+ {key:'property_location',label:'Location',required:true,placeholder:'Estate, town and state'},
+ {key:'mortgage_amount',label:'Mortgage Amount, 70% (NGN): how much you will borrow',type:'number',required:true,placeholder:'e.g., 35000000'},
+ {key:'equity_contribution',label:'Equity, 30% (NGN): the down payment you will pay',type:'number',required:true,placeholder:'e.g., 15000000'},
+ choice('equity_plan','How would you like to pay your equity?',['Outright','Instalment — 2 months','Instalment — 3 months','Instalment — 4 months','Instalment — 5 months','Instalment — 6 months','Pension Funds'],true)
+]};
+// Mortgage Xtra pre-qualification (completed Xtra homes): mortgage as rent plus 30% equity.
+const mortgageXtra:Step={name:'Mortgage Qualification',fields:[
+ {key:'employer_name',label:'Employer / Business Name',placeholder:'e.g., Company or business name'},
+ {key:'employment_status',label:'Primary Source of Income',required:true,placeholder:'e.g., Salary, business'},
+ {key:'annual_income',label:'Annual Personal Income (NGN)',type:'number',required:true,placeholder:'e.g., 12000000'},
+ {key:'secondary_income',label:'Income from Other Sources (NGN)',type:'number',placeholder:'Investments, family, relatives, etc.'},
+ {key:'nhf_number',label:'NHF Number (skip if unavailable)'},
+ {key:'mortgage_bank_account',label:'Mortgage Bank Account Number (skip if unavailable)'},
+ choice('property_choice','Property of Choice',['Harris Drive — 3 Bedroom Terrace','Luxiar Apartments — 2 Bedroom Block of Flats','Luxiar Apartments — 3 Bedroom Block of Flats','Luxiar Apartments — 3 Bedroom Terrace'],true),
+ {key:'property_location',label:'Location',required:true,placeholder:'Estate, town and state'},
+ {key:'mortgage_amount',label:'Mortgage as Rent, 7% of property value (NGN)',type:'number',required:true},
+ {key:'equity_contribution',label:'Equity, 30% of property value (NGN)',type:'number',required:true}
 ]};
 const inspection:Step={name:'Estate & Inspection',fields:[
  {key:'estate_name',label:'Estate Name',required:true},{key:'estate_address',label:'Estate Location / Address'},
@@ -115,18 +139,22 @@ const investment:Step={name:'Investment Subscription',fields:[
  {key:'investment_amount',label:'Proposed Investment (NGN)',type:'number',required:true,placeholder:'e.g., 1000000'},
  {key:'investment_quantity',label:'Bundles / Slots',type:'number',required:true,placeholder:'e.g., 1'},
  {key:'investment_duration',label:'Preferred Investment Duration (Years)',type:'number',required:true,placeholder:'e.g., 1'},
- {key:'payout_preference',label:'Preferred Payout Schedule',placeholder:'Subject to the investment agreement'},
- {key:'beneficiary_bank_name',label:'Bank Name',placeholder:'Your verified personal bank'},
+ {key:'payout_preference',label:'Preferred Payout Time',placeholder:'Subject to the investment agreement'},
+ {key:'beneficiary_bank_name',label:'Payout Bank Name',placeholder:'Must match your personal details'},
  {key:'beneficiary_account_name',label:'Bank Account Name',placeholder:'Name must match verified identity'},
  {key:'beneficiary_account_number',label:'Bank Account Number',placeholder:'Enter your account number'}
+]};
+const mortgageDeclaration:Step={name:'Declaration',fields:[
+ ...declaration.fields,
+ {key:'broker_appointment',label:'I appoint Landshop Limited as my mortgage broker and authorise it to facilitate my NHF registration and forward my details to a Primary Mortgage Bank to process my mortgage loan and open a mortgage bank account for my use.',type:'checkbox',required:true}
 ]};
 const reviewStep:Step={name:'Review & Submit',fields:[]};
 export const formDefinitions:Record<string,{title:string;brand:string;steps:Step[];kind:string}>={
  'develop-land':{title:'LAND SUBSCRIPTION APPLICATION',brand:'Develop',kind:'develop_land',steps:[developPersonalStep,developLandChoice,payment,kin,referral,upload,declaration,reviewStep]},
  'develop-house':{title:'HOUSE SUBSCRIPTION APPLICATION',brand:'Develop',kind:'develop_house',steps:[developPersonalStep,developHouseChoice,payment,kin,referral,upload,declaration,reviewStep]},
- 'beta-mortgage':{title:'BETA MORTGAGE PRE-QUALIFICATION',brand:'Beta Mortgage',kind:'beta_mortgage',steps:[personalStep,mortgage,kin,referral,upload,declaration,reviewStep]},
- 'mortgage-xtra':{title:'MORTGAGE XTRA PRE-QUALIFICATION',brand:'Mortgage Xtra',kind:'mortgage_xtra',steps:[personalStep,mortgage,kin,referral,upload,declaration,reviewStep]},
+ 'beta-mortgage':{title:'BETA MORTGAGE PRE-QUALIFICATION',brand:'Beta Mortgage',kind:'beta_mortgage',steps:[betaPersonalStep,betaMortgage,betaKin,referral,upload,mortgageDeclaration,reviewStep]},
+ 'mortgage-xtra':{title:'MORTGAGE XTRA PRE-QUALIFICATION',brand:'Mortgage Xtra',kind:'mortgage_xtra',steps:[xtraPersonalStep,mortgageXtra,xtraKin,referral,upload,mortgageDeclaration,reviewStep]},
  'develop-inspection':{title:'PROSPECT DEVELOP INSPECTION',brand:'Develop',kind:'inspection',steps:[inspection,{name:'Client Details',fields:sharedPersonal.slice(0,7)},inspectionFeedback,referral,declaration,reviewStep]},
  'mortgage-xtra-inspection':{title:'PROSPECT MORTGAGE XTRA INSPECTION',brand:'Mortgage Xtra',kind:'inspection',steps:[inspection,{name:'Client Details',fields:sharedPersonal.slice(0,7)},inspectionFeedback,referral,declaration,reviewStep]},
- 'incubate-investment':{title:'INCUBATE INVESTMENT SUBSCRIPTION',brand:'Incubate',kind:'incubate',steps:[personalStep,investment,kin,referral,upload,declaration,reviewStep]}
+ 'incubate-investment':{title:'INCUBATE INVESTMENT SUBSCRIPTION',brand:'Incubate',kind:'incubate',steps:[incubatePersonalStep,investment,kin,referral,upload,declaration,reviewStep]}
 };

@@ -1,3 +1,3 @@
-import ProductPage from '../../components/ProductPage';
-export const metadata={title:'Grow | Landshop Nigeria',description:'Explore Landshop Grow homeownership pathways, mortgage guidance and completed or off-plan homes.',alternates:{canonical:'/plans/grow'}};
-export default function Page(){return <ProductPage product="grow"/>}
+import {SolutionPage} from '../../components/SocialHousing';
+export const metadata={title:'Grow | Landshop Social Housing',description:'Own your home with 20% down and up to 30 years to pay through our partner mortgage bank.',alternates:{canonical:'/grow'}};
+export default function Page(){return <SolutionPage slug="grow"/>}

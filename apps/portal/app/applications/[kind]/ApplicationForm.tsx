@@ -5,6 +5,7 @@ import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {browserSupabase} from '../../../lib/supabase-browser';
 import {formDefinitions, type Field} from '../../../lib/landshop-forms';
+import {assertLandshopPasswordSafe} from '../../../../../packages/shared/landshop-password-screen';
 type Value=Record<string,string>;
 export default function ApplicationForm({slug}:{slug:string}){
  const definition=formDefinitions[slug];
@@ -13,6 +14,9 @@ export default function ApplicationForm({slug}:{slug:string}){
  const [loading,setLoading]=useState(true),[submitted,setSubmitted]=useState(false),[savedDocuments,setSavedDocuments]=useState<string[]>([]),[autosaveStatus,setAutosaveStatus]=useState('');
  const [authenticated,setAuthenticated]=useState<boolean|null>(null);
  const lastSaved=useRef(''),autoSaving=useRef(false),submissionInFlight=useRef(false);
+ // Account step: every decision form creates the customer's Landshop login (username, email, password).
+ // The password is sent only to Supabase Auth and is never stored in the application answers.
+ const [account,setAccount]=useState({username:'',email:'',password:'',confirm:''}),[verifyEmail,setVerifyEmail]=useState('');
  // Restore only the authenticated user's own matching unsubmitted subscription, never another form.
  useEffect(()=>{
   let active=true;
@@ -22,7 +26,7 @@ export default function ApplicationForm({slug}:{slug:string}){
     const db=browserSupabase();
     const {data:{user}}=await db.auth.getUser();
     if(!user){if(active)setAuthenticated(false);return}
-    if(active)setAuthenticated(true);
+    if(active){setAuthenticated(true);if(user.email)setAnswers(previous=>previous.email?previous:{...previous,email:user.email!})}
     const {data,error}=await db.from('applications').select('id,answers').eq('applicant_id',user.id).eq('kind',definition.kind)
       .eq('status','draft').order('created_at',{ascending:false}).limit(20);
     if(error)throw error;
@@ -63,6 +67,25 @@ export default function ApplicationForm({slug}:{slug:string}){
   },1200);
   return()=>clearTimeout(timer);
  },[answers,draftId,loading,busy,slug,submitted]);
+ async function createAccount(){
+  if(busy)return;setBusy(true);setMessage('');
+  try{
+   const username=account.username.trim().toLowerCase(),email=account.email.trim().toLowerCase();
+   if(!/^[a-zA-Z][a-zA-Z0-9_.]{2,29}$/.test(username))throw Error('Username must be 3 to 30 characters and start with a letter.');
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Enter a valid email address.');
+   if(account.password.length<12||account.confirm!==account.password)throw Error('Use at least 12 password characters and confirm them correctly.');
+   await assertLandshopPasswordSafe(account.password);
+   const db=browserSupabase();
+   const {data,error}=await db.auth.signUp({email,password:account.password,options:{
+    emailRedirectTo:'https://portal.landshopnigeria.com/auth/callback?next='+encodeURIComponent('/applications/'+slug),
+    data:{username,signup_source:'application:'+slug}}});
+   if(error)throw error;
+   setAccount({username,email,password:'',confirm:''});
+   if(data.session){setAuthenticated(true);setAnswers(previous=>({...previous,email}));setMessage('Your Landshop account is ready. Continue with your application.');}
+   else setVerifyEmail(email);
+  }catch(e){setMessage(e instanceof Error?e.message:'Unable to create your account.')}
+  finally{setBusy(false)}
+ }
  if(!definition)return <main style={{padding:40}}>Unknown Landshop application. <Link href="/">Back to portal</Link></main>;
  const fields=definition.steps[step].fields;const set=(key:string,val:string)=>setAnswers(previous=>({...previous,[key]:val}));
  async function ensureDraft(){
@@ -185,10 +208,23 @@ export default function ApplicationForm({slug}:{slug:string}){
    </div>
    <div className="application-body">
     {loading?<p role="status">Checking for an existing saved application…</p>:null}
-    {!loading&&authenticated===false?<div role="status" style={{border:'1px solid #f1c28d',background:'#fff7ed',padding:16,borderRadius:12,marginBottom:18,color:'#704515'}}>
-     You can review this form, but a verified Landshop account is required to save a draft, upload documents or submit.
-     <a href="https://portal.landshopnigeria.com" style={{display:'inline-block',marginLeft:9,fontWeight:800,color:'#006d58'}}>Sign In or Sign Up →</a>
-    </div>:null}
+    {!loading&&authenticated===false?<section className="application-account" aria-labelledby="account-title">
+     <div className="progress-title"><strong>Step 1 of {definition.steps.length+1}</strong><span>Your account</span></div>
+     {verifyEmail?<div role="status" className="application-account-sent"><h2 id="account-title">Check your email</h2>
+       <p>We sent a link to <strong>{verifyEmail}</strong>. Open it to confirm your account. It brings you straight back here to finish your application, and your dashboard is ready.</p></div>
+     :<><h2 id="account-title">Create your Landshop account</h2>
+      <p>You will use these details to log in and follow this application from your dashboard.</p>
+      <form className="application-grid" onSubmit={e=>{e.preventDefault();void createAccount()}}>
+       <div className="app-field"><label htmlFor="acct-username">Username *</label><input id="acct-username" required autoComplete="username" pattern="[A-Za-z][A-Za-z0-9_.]{2,29}" value={account.username} onChange={e=>setAccount(a=>({...a,username:e.target.value}))} placeholder="Choose a username"/></div>
+       <div className="app-field"><label htmlFor="acct-email">Email *</label><input id="acct-email" type="email" required autoComplete="email" value={account.email} onChange={e=>setAccount(a=>({...a,email:e.target.value}))} placeholder="you@example.com"/></div>
+       <div className="app-field"><label htmlFor="acct-password">Password *</label><input id="acct-password" type="password" required minLength={12} autoComplete="new-password" value={account.password} onChange={e=>setAccount(a=>({...a,password:e.target.value}))} placeholder="At least 12 characters"/></div>
+       <div className="app-field"><label htmlFor="acct-confirm">Confirm password *</label><input id="acct-confirm" type="password" required minLength={12} autoComplete="new-password" value={account.confirm} onChange={e=>setAccount(a=>({...a,confirm:e.target.value}))} placeholder="Type it again"/></div>
+       <div className="application-actions"><button type="submit" className="action" disabled={busy}>{busy?'Creating account…':'Create account and continue →'}</button></div>
+      </form>
+      <p className="app-message">Already have an account? <a href="https://portal.landshopnigeria.com" style={{fontWeight:800,color:'#006d58'}}>Sign in</a>, then open this form again.</p></>}
+     <p role="status" aria-live="polite" className="app-message">{message}</p>
+    </section>:null}
+    {authenticated!==false&&<>
     <div className="progress-title"><strong>Step {step+1} of {definition.steps.length}</strong><span>{definition.steps[step].name}</span></div>
     <div className="step-progress">{definition.steps.map((s,i)=><button key={s.name} aria-label={'Open '+s.name} disabled={i>step} className={i===step?'current':''} onClick={()=>setStep(i)}><span>{i+1}</span><small>{s.name}</small></button>)}</div>
     {fields.length?<div className="application-grid">{fields.map(input)}</div>:
@@ -201,6 +237,7 @@ export default function ApplicationForm({slug}:{slug:string}){
      {step<definition.steps.length-1?<button type="button" className="action" disabled={busy||loading||submitted} onClick={()=>{if(validateFields())setStep(x=>x+1)}}>Next Step →</button>
        :<button type="button" className="action" disabled={busy||loading||submitted} onClick={submit}>Submit Secure Application →</button>}
     </div><p role="status" aria-live="polite" className="app-message">{message}</p><p role="status" className="app-message">{autosaveStatus}</p>{submitted&&<p><a href="https://app.landshopnigeria.com/dashboard/applications">View My Applications →</a></p>}
+    </>}
    </div>
   </div><aside className="application-sidebar"><div className="application-side-icon">▤</div><h2>Application guidance</h2><p><strong>{definition.brand}</strong> · {definition.title}</p><p>Use Save Draft once to start a secure application; subsequent answer edits are autosaved. Return later to resume. Verification and approval are completed by authorized Landshop staff.</p><Link href="/applications">All Landshop Applications ↗</Link><Link href="/calculator">Mortgage Calculator ↗</Link><a href="mailto:care@landshopnigeria.com">Need help? Contact support ↗</a><p className="disclaimer">Mortgage estimates are not offers or approvals. Never pay into unverified accounts.</p></aside>
   </div></main>;

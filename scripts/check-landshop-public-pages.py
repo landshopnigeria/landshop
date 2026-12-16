@@ -23,19 +23,19 @@ SITES = {
 # Each expected heading must exist in visible server-rendered text, not only
 # buried in Next.js hydration payloads or metadata.
 PUBLIC_PAGES = [
-    ("website", "/", "Everyone deserves affordable property."),
-    ("www", "/", "Everyone deserves affordable property."),
-    ("website", "/products", "Find the right path to property ownership."),
-    ("website", "/develop", "Find a place to call yours."),
-    ("www", "/develop", "Find a place to call yours."),
-    ("website", "/incubate", "Invest with understanding."),
-    ("website", "/grow", "Make room for what comes next."),
-    ("website", "/plans/grow", "Make room for what comes next."),
-    ("website", "/plans/develop", "Find a place to call yours."),
-    ("website", "/plans/incubate", "Invest with understanding."),
+    ("website", "/", "Own Land or a Home, 1% Down"),
+    ("www", "/", "Own Land or a Home, 1% Down"),
+    ("website", "/products", "Develop, Incubate and Grow."),
+    ("website", "/develop", "Own land or a home with 1% down."),
+    ("www", "/develop", "Own land or a home with 1% down."),
+    ("website", "/incubate", "Shared ownership. 70% of the value is yours."),
+    ("website", "/grow", "Own your home with 20% down."),
+    ("website", "/plans/grow", "Finance your home with a mortgage."),
+    ("website", "/plans/develop", "Buy land or a home, outright or in instalments."),
+    ("website", "/plans/incubate", "Invest in property without buying it outright."),
     ("website", "/plans/devpro", "Develop with a clearer plan."),
     ("website", "/plans/estatepro", "Build with confidence."),
-    ("website", "/projects", "Explore the places behind Landshop."),
+    ("website", "/projects", "Houses and land you can own."),
     ("website", "/projects/famous-gardens", "Famous Gardens"),
     ("website", "/projects/merit-park", "Merit Park"),
     ("website", "/projects/maiyegun-beach-estate", "Maiyegun Beach Estate"),
@@ -55,7 +55,7 @@ PUBLIC_PAGES = [
     ("website", "/properties", "Property Marketplace"),
     ("website", "/applications", "Your property journey"),
     ("website", "/search", "Search Landshop"),
-    ("website", "/about", "Landshop is a Nigerian real estate brand focused on simplifying property ownership"),
+    ("website", "/about", "Landshop is a social housing company."),
     ("website", "/contact", "Contact Us"),
     ("website", "/insights", "Insights for better property decisions."),
     ("website", "/company/team", "The work behind every decision"),
@@ -152,7 +152,7 @@ def check(kind: str, route: str, expected: str | None):
             raise AssertionError("V24 green legal and social lower bar is missing")
         if 'Stay updated with property news and insights.' not in html:
             raise AssertionError("one-line V24 newsletter is missing")
-        if 'name="email"' not in html or '/terms' not in html or '/privacy' not in html:
+        if 'name="email"' not in html or '/privacy' not in html:  # 16 Dec 2026 owner document: footer legal row is Privacy policy only
             raise AssertionError("newsletter and legal controls must remain available across every page")
     parser = VisibleHTML()
     parser.feed(html)
@@ -202,52 +202,37 @@ def check(kind: str, route: str, expected: str | None):
         # A successful Next.js page must not show stock estate photo archives as live properties.
         if "Explore genuine photographs from Landshop estate archives" in visible:
             raise AssertionError("obsolete estate archive is still substituted for public property listings")
-        if 'data-approved-homepage="reference-2026"' not in html:
-            raise AssertionError("Owner-approved homepage reference body is missing below the protected filter")
-        if 'lsap-estate-grid' not in html or ('lsap-estate-card' not in html):
-            raise AssertionError("Homepage estate cards or owner-approved archive cards are missing")
-        if "Verified opportunities, not placeholder listings." in visible and "Only approved, published properties appear here." not in visible:
-            raise AssertionError("empty inventory state must explain the independently reviewed publication policy")
+        # 16 Dec 2026 owner document: hero slider (same design, new words), solutions,
+        # promise, partner band and testimonials. Article, location and product rows removed.
+        if 'data-approved-homepage="social-housing-2026-12"' not in html:
+            raise AssertionError("Owner-approved social housing homepage body is missing")
         if 'data-v23-design="cinematic-property-video-preview"' not in html:
             raise AssertionError("approved V23 cinematic property hero not present")
-        for field in ("query","state","city","area","type","min","max","bedrooms","bathrooms","minsize","availability","collection"):
-            if f'name="{field}"' not in html:
-                raise AssertionError("V23 advanced glass search missing "+field)
-        if 'class="ls-v23-filter-holder"' not in html:
-            raise AssertionError("V23 glass search placement is missing")
-        if 'class="lsap-location-track"' not in html or 'class="lsap-location"' not in html:
-            raise AssertionError("Approved three-column property locations carousel is missing")
-        if 'class="lsap-head"' not in html or 'class="lsap-kicker"' not in html:
-            raise AssertionError("Approved homepage section subtitles are missing")
-        if "Projects" not in visible or "Company" not in visible:
-            raise AssertionError("Projects and Company header navigation must remain visible")
-        product_start = html.find('class="lsap-product-grid"')
-        if product_start < 0 or 'class="lsap-product-track"' not in html:
-            raise AssertionError("Continuous five-product marquee track is missing")
-        product_end = html.find('class="lsap-promise"', product_start)
-        product_html = html[product_start:product_end if product_end >= 0 else product_start+30000]
-        for product in ("Develop", "Incubate", "Grow", "DevPro", "EstatePro"):
-            if product not in visible:
-                raise AssertionError("Homepage product carousel is missing " + product)
-        for href in ("/plans/develop", "/plans/incubate", "/plans/grow", "/plans/devpro", "/plans/estatepro"):
-            if f'href="{href}"' not in product_html:
-                raise AssertionError("Product logo/title destination missing: " + href)
-        if 'class="lsap-product-logo-link"' not in product_html:
-            raise AssertionError("Product logos must remain clickable")
-        if "Explore More" in unescape(product_html):
-            raise AssertionError("Removed product card action/footer has returned")
         if 'data-landshop-hero="v16-separated-product-slides"' not in html:
             raise AssertionError("approved V16 distinct-slide homepage is missing")
-        if 'data-active-product="LANDSHOP"' not in html:
-            raise AssertionError("initial Landshop slide is not rendered separately")
-        if "Develop. Incubate. Grow." in unescape(visible):
-            raise AssertionError("obsolete combined three-product hero remains visible")
-        for label in ("Show LANDSHOP slide","Show FAMOUS GARDENS slide","Show FUTURE LOCATIONS slide",
-                      "Previous slide","Next slide","Buy</button>","Sell</button>",
-                      "Rent</button>","Shortlet</button>"):
+        if 'data-active-product="DEVELOP"' not in html:
+            raise AssertionError("initial Develop slide is not rendered separately")
+        if 'class="ls-v23-filter-holder"' in html:
+            raise AssertionError("homepage search banner was removed by the owner and has returned")
+        for marker in ('ls-sh-solutions', 'ls-sh-promise', 'ls-sh-partners', 'class="lsap-head"', 'class="lsap-kicker"'):
+            if marker not in html:
+                raise AssertionError("Owner-approved homepage section missing: " + marker)
+        for removed in ('lsap-location-track', 'lsap-product-track'):
+            if removed in html:
+                raise AssertionError("Section removed by the owner has returned: " + removed)
+        for label in ("Company", "Insights", "Partnerships", "Explore Develop"):
+            if label not in visible:
+                raise AssertionError("Owner-approved homepage text missing: " + label)
+        for label in ("Previous slide","Next slide"):
             if label not in html:
-                raise AssertionError(f"required V16 slider control/action missing: {label}")
-    if kind in ("website","www") and route in ("/products","/develop","/incubate","/grow","/plans/develop","/plans/incubate","/plans/grow","/plans/devpro","/plans/estatepro"):
+                raise AssertionError(f"required slider control missing: {label}")
+    # 16 Dec 2026 owner document: /develop, /incubate and /grow are social housing solution
+    # pages whose decisions open the product's own multi-step portal form.
+    if kind in ("website","www") and route in ("/develop","/incubate","/grow"):
+        for marker in ('class="ls-sh-page"', 'class="ls-sh-decide"', 'portal.landshopnigeria.com/applications/'):
+            if marker not in html:
+                raise AssertionError("owner-approved solution page layout is missing: "+marker)
+    if kind in ("website","www") and route in ("/products","/plans/develop","/plans/incubate","/plans/grow","/plans/devpro","/plans/estatepro"):
         for marker in ('class="lsp-product lsp-luxury"', 'class="lsp-hero"', 'class="lsp-stats"', 'lsp-faq'):
             if marker not in html:
                 raise AssertionError("approved premium product layout is missing: "+marker)
@@ -335,33 +320,27 @@ def verify_source() -> None:
         raise AssertionError("Calculator navigation must still use the selected purpose")
     if "if(chosenState){query.set('state',chosenState)" not in location_finder:
         raise AssertionError("State cards must still preserve the selected state")
-    if 'className="lsap-location-track"' not in approved_body or 'className="lsap-location"' not in approved_body:
-        raise AssertionError("Approved homepage location carousel JSX is missing")
-    if 'flex:0 0 calc((100% - 40px)/3)' not in approved_css:
-        raise AssertionError("Homepage desktop carousel must display three property locations per row")
+    # 16 Dec 2026 owner content document: the homepage keeps the hero, solutions, promise,
+    # partner band and testimonials. The product, location and article rows were removed.
+    for marker in ('ls-sh-solutions', 'ls-sh-promise', 'ls-sh-partners', 'reviewPlayback'):
+        if marker not in approved_body:
+            raise AssertionError("Owner-approved homepage section missing: " + marker)
+    for removed in ('lsap-location-track', 'lsap-product-track', 'articlePlayback'):
+        if removed in approved_body:
+            raise AssertionError("Section removed by the owner has returned: " + removed)
     # Careers belongs inside Company, not in the top-level navigation.
     if " {label:'Careers',eyebrow:" in nav:
         raise AssertionError("Careers must not appear as a top-level header group")
-    company_start = nav.find(" {label:'Company',eyebrow:")
-    company_end = nav.find(" {label:'Services',eyebrow:", company_start)
-    if company_start < 0 or company_end < 0:
-        raise AssertionError("Company dropdown is missing")
-    company_group = nav[company_start:company_end]
-    for career_url in ("/careers", "/careers/programs"):
-        if "href:'"+career_url+"'" not in company_group:
-            raise AssertionError("Company dropdown is missing " + career_url)
-    if 'className="lsap-product-grid"' not in approved_body or 'className="lsap-product-track"' not in approved_body:
-        raise AssertionError("Continuous product carousel track is missing")
-    if 'className="lsap-product-set"' not in approved_body or '[0,1].map(copy=>' not in approved_body:
-        raise AssertionError("Product carousel cannot loop seamlessly without repeated sets")
-    if 'className="lsap-product-logo-link"' not in approved_body:
-        raise AssertionError("Product logos must navigate to their respective detail pages")
-    if 'Explore More <ApprovedArrow/>' in approved_body.split('id="products"')[1].split('lsap-promise')[0]:
-        raise AssertionError("Unwanted Explore More footer remains inside product cards")
-    if "@keyframes lsap-product-marquee" not in approved_css or "animation-play-state:paused" not in approved_css:
-        raise AssertionError("Continuous motion or hover/focus pause is missing")
-    if "calc((100cqw - 36px)/3)" not in approved_css:
-        raise AssertionError("Product carousel must show three wider columns on desktop")
+    # Navigation: Home, Company (dropdown), Insights and the Partnerships button.
+    for marker in ("{label:'Company'", 'href="/insights"', 'href="/partnerships"', ">Partnerships<",
+                   'className="ls-global-search"', "text:'Realtor Portal'"):
+        if marker not in nav:
+            raise AssertionError("Owner-approved navigation item missing: " + marker)
+    for label in ("Insights", "Partnerships"):
+        if " {label:'"+label+"',eyebrow:" in nav:
+            raise AssertionError(label + " must be a direct link, not a dropdown")
+    if "'/thrift'" in nav:
+        raise AssertionError("THRIFT must remain unpublished in the public navigation")
     if '<SiteIcon name="chevron" size={18.5}/>' not in nav:
         raise AssertionError("Public dropdown navigation V chevrons are missing")
     if "chevron:'M5.5 9l6.5 6.5L18.5 9'" not in icons:
@@ -369,25 +348,22 @@ def verify_source() -> None:
     if '.ls-nav-toggle[aria-expanded="true"] .ls-icon-chevron' not in nav_css:
         raise AssertionError("Compact V chevron expand-state rotation is missing from responsive navbar")
 
+    slides = Path("apps/website/lib/social-housing.ts").read_text(encoding="utf-8")
     required = (
-        "subtitle:'AFFORDABLE OWNERSHIP'",
-        "title:'Your Dream Home Starts Here.'",
-        "copy:'Discover beautiful homes and affordable property options designed for your lifestyle, budget, and future.'",
-        "primary:'Explore Properties',href:'/properties',secondary:'Get Started',secondaryHref:'https://portal.landshopnigeria.com'",
-        "subtitle:'FAMOUS GARDENS'",
-        "title:'Your Next Chapter Starts Here.'",
-        "copy:'Discover Famous Gardens in Ibeju-Lekki. Find a home you love and take the next step toward owning it.'",
-        "primary:'Explore Famous Gardens',href:'/projects/famous-gardens',secondary:'Book Inspection',secondaryHref:'/visit?project=famous-gardens'",
+        # 16 Dec 2026 owner document: slide words change, slide photos stay as approved.
+        "first:'Own Land or a Home,',second:'1% Down'",
+        "button:'Explore Develop',href:'/develop'",
+        "first:'Own Property',second:'Together'",
+        "button:'Explore Incubate',href:'/incubate'",
+        "first:'Own Your Home',second:'With 20% Down'",
+        "button:'Explore Grow',href:'/grow',secondary:'Calculate my loan',secondaryHref:'/loan-calculator'",
         "image:'/owner/2026/famous-gardens-homepage-2026-11-desktop.jpg',mobileImage:'/owner/2026/famous-gardens-homepage-2026-11-mobile.jpg'",
-        "subtitle:'FLEXIBLE OWNERSHIP'",
-        "title:'Own More. Worry Less.'",
-        "copy:'From property investment to home financing, discover smarter ways to build wealth and own with confidence.'",
-        "primary:'Explore Our Products',href:'/products',secondary:'Speak With a Consultant',secondaryHref:'/visit?topic=consultation'",
-        "['Buy','Sell','Rent','Shortlet']",
     )
     for marker in required:
-        if marker not in homepage:
-            raise AssertionError("Approved homepage source marker missing: " + marker)
+        if marker not in slides:
+            raise AssertionError("Approved homepage slide marker missing: " + marker)
+    if "import {heroSlides} from '../lib/social-housing';" not in homepage:
+        raise AssertionError("Homepage slider must read the owner-approved slide words")
     responsive=Path("apps/website/app/responsive-repairs.css").read_text(encoding="utf-8")
     if "grid-template-columns:repeat(2,minmax(0,1fr))" not in responsive or "flex-wrap:nowrap!important" not in responsive:
         raise AssertionError("Mobile hero CTAs must stay in one row")
@@ -398,6 +374,11 @@ def verify_source() -> None:
                  "mortgage-xtra-inspection"):
         if "slug:'"+slug+"'" not in product:
             raise AssertionError("Product pathway has no approved secure application link: " + slug)
+    decisions = Path("apps/website/components/SocialHousing.tsx").read_text(encoding="utf-8")
+    for slug in ("develop-land","develop-house","develop-inspection","incubate-investment",
+                 "beta-mortgage","mortgage-xtra","mortgage-xtra-inspection"):
+        if "'"+slug+"'" not in decisions:
+            raise AssertionError("Solution page decision must open its portal form: " + slug)
 
 
 def main() -> int:

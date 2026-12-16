@@ -34,54 +34,51 @@ const secureApplications:Partial<Record<ProductId,{name:string;slug:string;descr
 const pages:Record<PageId,PageConfig>={
  products:{
   name:'Products',eyebrow:'LANDSHOP PRODUCTS',title:'A property solution for every stage of your journey.',
-  description:'From acquiring land and finding a home to exploring shared ownership or financing construction, discover a Landshop pathway designed around your next decision.',
+  description:'From buying land or a home to property-linked investment and home financing, discover the Landshop product designed around your next decision.',
   photo:'/owner/2026/estate-architecture.webp',photoAlt:'Original Nigerian townhouse photography from the Landshop property archive',photoLabel:'Original Landshop property photography',
-  highlights:[['Five pathways','One connected Landshop experience'],['Clear choices','Compare each product and its purpose'],['Guided next steps','Find the right enquiry or application']],
+  highlights:[['Three products','Develop, Incubate and Grow'],['Clear choices','Compare each product and its purpose'],['Guided next steps','Find the right enquiry or application']],
   heading:'Explore a solution that fits your goal.',intro:'Each Landshop product serves a different need. Compare your options, understand the terms and move forward confidently.',
-  features:[['Develop','Explore land and housing acquisition.'],['Incubate','Understand future shared-ownership opportunities.'],['Grow','Compare mortgage and home financing options.'],['DevPro','Explore estate infrastructure financing enquiries.'],['EstatePro','Discuss construction financing for eligible subscribers.']],
+  features:[['Develop','Buy land or homes outright or in instalments.'],['Incubate','Invest in property and earn annual payouts.'],['Grow','Finance a home with Beta Mortgage or Mortgage Xtra.']],
   steps:[['Explore','Choose the product that matches your goal'],['Understand','Review current availability and eligibility'],['Consult','Request records and discuss terms'],['Proceed','Use the appropriate secure application']],
-  faqs:[['How do I choose a product?','Start with the decision you need to make: acquire property, explore shared ownership, finance a home, support estate infrastructure or build a house.'],['Can I apply without choosing a property?','Some products accept preliminary enquiries. Formal applications may require a verified property, lender terms or supporting documents.']],
+  faqs:[['How do I choose a product?','Start with your goal: choose Develop to buy land or a home, Incubate to invest in property, or Grow to finance a home.'],['Can I apply without choosing a property?','Some products accept preliminary enquiries. Formal applications may require a verified property, lender terms or supporting documents.']],
   links:[],primary:{label:'Compare products',href:'#lsp-options'},secondary:{label:'Speak with a consultant',intent:'Product selection consultation'},
   status:'Products and availability depend on the current written terms.',note:'Always request current product terms, eligibility and verified documents before committing funds.'
  },
  develop:{
-  name:'Develop',eyebrow:'PROPERTY ACQUISITION · DEVELOP',title:'Own the place where your next chapter begins.',
-  description:'Explore land and housing opportunities through Landshop Develop. Understand the location, current availability, documentation and purchase process before making a commitment.',
-  photo:'/owner/2026/product-develop.webp',photoAlt:'Owner-supplied Nigerian land development photograph',photoLabel:'Original Landshop property archive',
-  highlights:[['Land and housing','Choose the type of property you need'],['Verified information','Request current records before payment'],['Payment options','Confirm applicable schedules and terms']],
-  heading:'Property ownership made clearer.',intro:'Develop connects your property goals to documented acquisition information, practical guidance and a transparent decision process.',
-  features:[['Discover land','Review estate locations, plot options, planning considerations and approved documents.'],['Explore homes','Compare property types, specifications and the features that suit your needs.'],['Understand payment plans','Check the total costs, deposits, instalments, additional fees and cancellation terms in writing.']],
-  steps:[['Find','Choose a currently published property or register future interest'],['Review','Confirm title, specifications and total costs'],['Inspect','Arrange a confirmed visit where available'],['Apply','Complete an eligible acquisition application']],
-  faqs:[['Can I buy outright or through instalments?','The options depend on the property and the applicable written offer. Current Develop land releases are sold out; future releases require confirmation.'],['How do I verify ownership records?','Request the official property pack and seek independent legal verification before payment.']],
-  links:[{title:'Prime collection',description:'Explore the existing Prime property collection and its published details.',href:'/collections/prime'},{title:'Luxury collection',description:'Review the Luxury collection and available property information.',href:'/collections/luxury'},{title:'Future Develop opportunities',description:'Ask to be informed when approved new land releases are announced.',intent:'Develop future release interest'}],
-  primary:{label:'Explore properties',href:'/properties'},secondary:{label:'Enquire about Develop',intent:'Develop acquisition enquiry'},
-
+  name:'Develop',eyebrow:'LANDSHOP DEVELOP',title:'Buy land or a home, outright or in instalments.',
+  description:'Develop is Landshop’s property acquisition product. Choose a plot or a home in a Landshop estate and pay outright, or spread your payments over up to 10 years.',
+  photo:'/owner/2026/product-develop.webp',photoAlt:'Aerial photograph of a Landshop land development beside a waterway',photoLabel:'',
+  highlights:[['Land and homes','Plots from 300 sqm, plus houses'],['Up to 10 years','Pay outright or in instalments'],['Full documents','Receipt, Contract of Sale, Deed of Assignment and Survey']],
+  heading:'How Develop works.',intro:'Pick your estate and property, choose how you want to pay, and receive your title documents when payment is complete.',
+  features:[['Outright payment','Pay within 0 to 3 months with no additional interest.'],['Instalment plan','Spread payments over up to 10 years at a premium.'],['Prime and Luxury','Prime properties usually retail from about ₦1.5 million to ₦40 million; Luxury properties from ₦40 million upwards.']],
+  steps:[['Choose','Pick an estate and a plot or home'],['Inspect','Book a physical or virtual site visit'],['Apply','Complete the Land or House application'],['Pay and own','Receive your receipt, then your title documents on full payment']],
+  faqs:[['Can I buy outright or through instalments?','Yes. Payments completed within 0 to 3 months count as outright and attract no additional interest. Instalment plans run for up to 10 years. Ask us about current releases.'],['What documents do I receive?','An electronic receipt after your initial deposit. After full payment: your land receipt, Contract of Sale, Deed of Assignment and Survey document.'],['When can I build?','Once all statutory payments are complete and you have submitted the signed estate guidelines. Building must start within 12 months of allocation.']],
+  links:[{title:'Prime collection',description:'Land and homes from about ₦1.5 million to ₦40 million.',href:'/collections/prime'},{title:'Luxury collection',description:'Exclusive land and homes from ₦40 million upwards.',href:'/collections/luxury'}],
+  primary:{label:'Explore properties',href:'/properties'},secondary:{label:'Speak with a consultant',intent:'Develop acquisition enquiry'},
  },
  incubate:{
-  name:'Incubate',eyebrow:'SHARED OWNERSHIP · INCUBATE',title:'Explore property participation with greater clarity.',
-  description:'Understand the proposed ownership structure, underlying property, your legal rights and risks before registering interest in a Landshop shared-ownership opportunity.',
-  photo:'/owner/2026/product-incubate.webp',photoAlt:'Owner-supplied Nigerian estate photograph',photoLabel:'Historical property imagery, not a current investment offer',
-  highlights:[['Risk awareness','Know the material risks before committing'],['Asset clarity','Request offer-specific evidence'],['Suitability review','Participation requires further assessment']],
-  heading:'Make decisions based on evidence, not assumptions.',intro:'Incubate provides an organised introduction to future shared-property participation without promising any particular financial outcome.',
-  features:[['Understand the structure','Clarify ownership rights, participation terms and the property involved.'],['Review the disclosures','Consider costs, risks, timelines, restrictions and exit arrangements.'],['Register future interest','Receive information when authorised programmes and documents become available.']],
-  steps:[['Register','Tell us your interest and preferred opportunity'],['Review','Request product-specific rights and risk disclosures'],['Assess','Complete eligibility and suitability checks'],['Decide','Proceed only after independent evaluation']],
-  faqs:[['Are returns guaranteed?','No. Financial returns, appreciation and distributions are never guaranteed.'],['Does registering give me ownership rights?','No. Registration is free and does not allocate a share or establish ownership. Rights depend on a future approved written agreement.']],
-  links:[{title:'Join the interest list',description:'Register your details for confirmed future programme updates.',intent:'Incubate future interest list'},{title:'Understand the programme',description:'Ask about ownership structures, eligibility and the planned process.',intent:'Incubate information and disclosures'}],
-  primary:{label:'Register your interest',intent:'Incubate future interest list'},secondary:{label:'Request information',intent:'Incubate information and disclosures'},
-
-  note:'Future opportunities planned from January 2027 are subject to approval and confirmation. This page is not an offer of securities or a promise of returns.'
+  name:'Incubate',eyebrow:'LANDSHOP INCUBATE',title:'Invest in property without buying it outright.',
+  description:'Incubate lets you earn returns by investing in square metres of land or slots in houses, rather than buying a whole property.',
+  photo:'/owner/2026/product-incubate.webp',photoAlt:'Estate entrance and completed homes from the Landshop photo archive',photoLabel:'',
+  highlights:[['Land or houses','Invest in sqm of land or house slots'],['From one bundle','30 sqm of land or 1 house slot'],['Annual payouts','Terms of up to five years']],
+  heading:'How Incubate works.',intro:'Choose a land or house investment, decide how many bundles you want and pick your investment plan. Your payouts follow the terms of your investment agreement.',
+  features:[['Square metres of land','A full plot is 600 sqm. The minimum land bundle is 30 sqm.'],['Slots in houses','A slot is 1/20 of a full housing unit. The minimum is one slot.'],['Payouts','Paid annually, starting 12 months after your investment is confirmed, into your verified personal bank account.']],
+  steps:[['Choose','Pick land or houses and your number of bundles'],['Apply','Complete the Incubate Investment form'],['Confirm','Receive your personalised confirmation'],['Earn','Receive annual payouts under your agreement']],
+  faqs:[['Is there a maximum investment?','No. The minimum is one bundle: 30 sqm of land or 1 house slot.'],['Does investing give me ownership of the property?','No. Incubate is an investment. Your rights are set out in your investment agreement.']],
+  links:[{title:'Speak with a consultant',description:'Ask about current Incubate opportunities and investment plans.',intent:'Incubate investment enquiry'}],
+  primary:{label:'Start your investment',href:'https://portal.landshopnigeria.com/applications/incubate-investment'},secondary:{label:'Speak with a consultant',intent:'Incubate investment enquiry'},
  },
  grow:{
-  name:'Grow',eyebrow:'HOME FINANCING · GROW',title:'A clearer path from home goals to financing.',
-  description:'Compare mortgage pathways, understand your affordability and prepare for lender assessment with guidance from Landshop.',
-  photo:'/owner/2026/product-grow.webp',photoAlt:'Owner-supplied residential property and homeownership photograph',photoLabel:'',
-  highlights:[['Beta Mortgage','Explore eligible off-plan pathways'],['Mortgage Xtra','Understand eligible completed-home options'],['Lender review','Final financing terms require approval']],
-  heading:'Understand affordability before you apply.',intro:'Home finance decisions become clearer when the property stage, deposit, monthly obligations and lender requirements are explained upfront.',
-  features:[['Compare mortgage options','Understand how Beta Mortgage differs from Mortgage Xtra.'],['Plan the total cost','Review equity, lender charges, instalments and other obligations.'],['Prepare documents','Organise income and property records for eligibility review.']],
-  steps:[['Choose','Compare Beta Mortgage and Mortgage Xtra'],['Estimate','Explore repayments with illustrative calculations'],['Prepare','Gather the requested supporting documents'],['Apply','Proceed through the secure lender review workflow']],
-  faqs:[['Does a calculator guarantee approval?','No. Calculations are illustrative and do not constitute an offer from a lender.'],['Who sets the repayment terms?','An authorised finance provider determines current rates, fees, eligibility and final repayment obligations.']],
-  links:[{title:'Beta Mortgage',description:'Understand the eligible off-plan property financing pathway.',href:'/grow/beta-mortgage'},{title:'Mortgage Xtra',description:'Review the eligible completed-home financing pathway.',href:'/grow/mortgage-xtra'},{title:'Mortgage calculator',description:'Estimate payments using your own assumptions.',href:'/mortgage-calculator'}],
-  primary:{label:'Explore mortgage options',href:'#lsp-options'},secondary:{label:'Speak with an advisor',intent:'Grow mortgage advisory consultation'},
+  name:'Grow',eyebrow:'LANDSHOP GROW',title:'Finance your home with a mortgage.',
+  description:'Grow helps you own a home through two mortgage options: Beta Mortgage for off-plan homes and Mortgage Xtra for completed Xtra homes. Landshop acts as your mortgage broker.',
+  photo:'/owner/2026/product-grow.webp',photoAlt:'Homeowner outside a completed residence in a Nigerian development',photoLabel:'',
+  highlights:[['Beta Mortgage','Off-plan homes: 30% equity, 70% mortgage'],['Mortgage Xtra','Completed homes: 30% equity, mortgage as rent'],['Broker support','NHF registration and lender processing']],
+  heading:'How Grow works.',intro:'Choose the mortgage that fits your home, complete the pre-qualification form, and Landshop forwards your details to a Primary Mortgage Bank for processing.',
+  features:[['Beta Mortgage','For off-plan homes. You pay 30% equity, outright, in 2 to 6 monthly instalments or from pension funds, and a mortgage covers 70%.'],['Mortgage Xtra','For completed Xtra homes at Harris Drive and Luxiar Apartments. You pay 30% equity and the mortgage is paid as rent at 7% of the property value.'],['NHF and lender','We help with your NHF registration and open a mortgage bank account with the lender.']],
+  steps:[['Choose','Beta Mortgage or Mortgage Xtra'],['Estimate','Try the mortgage calculator'],['Apply','Complete the pre-qualification form'],['Lender review','The mortgage bank assesses and confirms your terms']],
+  faqs:[['Does pre-qualification mean I am approved?','No. The mortgage bank reviews your application and confirms the final terms.'],['Do I need an NHF number to apply?','No. You can apply without one, and Landshop will help with your NHF registration.']],
+  links:[{title:'Beta Mortgage',description:'Off-plan homes with 30% equity and a 70% mortgage.',href:'/grow/beta-mortgage'},{title:'Mortgage Xtra',description:'Completed Xtra homes with 30% equity and mortgage as rent.',href:'/grow/mortgage-xtra'},{title:'Mortgage calculator',description:'Estimate your monthly payments.',href:'/mortgage-calculator'}],
+  primary:{label:'Explore mortgage options',href:'#lsp-options'},secondary:{label:'Speak with a consultant',intent:'Grow mortgage advisory consultation'},
  },
  devpro:{
   name:'DevPro',eyebrow:'ESTATE INFRASTRUCTURE CREDIT',title:'Plan essential infrastructure with confidence.',
@@ -172,17 +169,17 @@ export default function ProductDetailRedesign({page}:{page:PageId}){
  };
 
  const luxuryTitles:Record<PageId,[string,string]>={
-  products:['Find the right path','to property ownership.'],
-  develop:['Find a place','to call yours.'],
-  incubate:['Invest with','understanding.'],
-  grow:['Make room for','what comes next.'],
+  products:['Develop, Incubate','and Grow.'],
+  develop:['Buy land or a home,','outright or in instalments.'],
+  incubate:['Invest in property','without buying it outright.'],
+  grow:['Finance your home','with a mortgage.'],
   devpro:['Develop with','a clearer plan.'],
   estatepro:['Build with','confidence.']
  };
  const heroButtonLabels:Record<PageId,string>={
   products:'Explore Products',
   develop:'Explore Properties',
-  incubate:'Register Interest',
+  incubate:'Start Your Investment',
   grow:'Explore Mortgage',
   devpro:'Check Eligibility',
   estatepro:'Enquire Now'
@@ -220,7 +217,7 @@ export default function ProductDetailRedesign({page}:{page:PageId}){
 
    <section className="lsp-compact-panel" id="lsp-options" aria-labelledby="lsp-panel-heading">
     <div className="lsp-compact-heading">
-     <div><span className="lsp-kicker">DISCOVER YOUR PATHWAY</span><h2 id="lsp-panel-heading">Clarity before <em>commitment.</em></h2></div>
+     <div><span className="lsp-kicker">{d.name.toUpperCase()}</span><h2 id="lsp-panel-heading">{page==='products'?<>Choose your <em>product.</em></>:<>How {d.name} <em>works.</em></>}</h2></div>
      <div className="lsp-compact-tabs" role="tablist" aria-label={d.name+' product details'}>
       <button type="button" id="lsp-tab-overview" role="tab" aria-selected={detailTab==='overview'} aria-controls="lsp-detail-panel" tabIndex={detailTab==='overview'?0:-1} onClick={()=>setDetailTab('overview')}>Overview</button>
       <button type="button" id="lsp-tab-process" role="tab" aria-selected={detailTab==='process'} aria-controls="lsp-detail-panel" tabIndex={detailTab==='process'?0:-1} onClick={()=>setDetailTab('process')}>How It Works</button>
@@ -229,10 +226,10 @@ export default function ProductDetailRedesign({page}:{page:PageId}){
     </div>
     <div className="lsp-compact-content" role="tabpanel" id="lsp-detail-panel" aria-labelledby={'lsp-tab-'+detailTab}>
      <div className="lsp-tab-panel" hidden={detailTab!=='overview'}>{page==='products'?
-      <div className="lsp-products-grid">{(['develop','incubate','grow','devpro','estatepro'] as ProductId[]).map(productCard)}</div>:
+      <div className="lsp-products-grid">{(['develop','incubate','grow'] as ProductId[]).map(productCard)}</div>:
       <div className="lsp-luxury-overview">
        <div className="lsp-luxury-statement"><span className="lsp-kicker">THE LANDSHOP APPROACH</span>
-        <h3>{page==='incubate'?<>Built around <em>clarity, not promises.</em></>:page==='develop'?<>Own with <em>greater confidence.</em></>:page==='grow'?<>Home finance with <em>a clearer direction.</em></>:page==='devpro'?<>Infrastructure with <em>a structured plan.</em></>:<>Build from <em>a stronger foundation.</em></>}</h3>
+        <h3>{page==='incubate'?<>Earn from property <em>without buying it.</em></>:page==='develop'?<>Own land or a home <em>on your terms.</em></>:page==='grow'?<>Own your home <em>with a mortgage.</em></>:page==='devpro'?<>Infrastructure with <em>a structured plan.</em></>:<>Build from <em>a stronger foundation.</em></>}</h3>
         <p>{d.intro}</p>
        </div>
        <div className="lsp-compact-features">{d.features.map(([title,description])=><article key={title} className="lsp-compact-feature"><span className="lsp-benefit-line" aria-hidden="true"/><div><h3>{title}</h3><p>{description}</p></div></article>)}</div>
