@@ -15,7 +15,7 @@ export default function CollectionManager({collection,title,hint}:{collection:'a
  const logos=collection==='partner_logos';
  const [rows,setRows]=useState<Row[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[youtube,setYoutube]=useState(''),[caption,setCaption]=useState('');
  const load=useCallback(async()=>{const {data,error}=await db().from('landshop_site_media_items').select('id,kind,url,caption,position,active').eq('collection',collection).order('position').order('created_at');
-  if(error)setMessage('The list could not be loaded: '+error.message);else setRows((data||[]) as Row[])},[collection]);
+  if(error)setMessage(/does not exist|schema cache|42P01|PGRST205/.test(error.message+' '+error.code)?'This list is not switched on yet: its database table still has to be added. The website shows its built-in archive photos until then.':'The list could not be loaded: '+error.message);else setRows((data||[]) as Row[])},[collection]);
  useEffect(()=>{void load()},[load]);
  const nextPos=()=>rows.reduce((m,r)=>Math.max(m,r.position),0)+10;
  async function run(task:()=>Promise<string|void>){setBusy(true);setMessage('');try{const done=await task();if(done)setMessage(done);await load()}catch(e){setMessage(e instanceof Error?e.message:'Something went wrong. Please try again.')}finally{setBusy(false)}}
