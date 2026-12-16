@@ -1,3 +1,4 @@
+import {estatePortfolio} from './estate-portfolio';
 /** Website media managed from the admin CMS (owner round 7, 16 Dec 2026):
  * the "From our archive" carousel and the partner logo band. */
 export type SiteMediaKind='image'|'video'|'youtube';
@@ -13,7 +14,10 @@ export const defaultArchive:SiteMediaItem[]=[
  ['/estates/green-island/site-progress-2.webp','Green Island from the air'],
  ['/estates/maiyegun-beach-estate/oceanfront-development.webp','Maiyegun Beach Estate, beachside roads'],
  ['/estates/maiyegun-beach-estate/coastal-road.webp','Maiyegun Beach Estate, the coastal road']
-].map(([url,caption])=>({id:url,kind:'image' as const,url,caption}));
+].map(([url,caption])=>({id:url,kind:'image' as const,url,caption}))
+ // Plus each estate's own archive photo from the owner estate records, without repeats.
+ .concat(estatePortfolio.map(e=>e.images.find(i=>i.kind==='archive-photo')).filter((i):i is NonNullable<typeof i>=>Boolean(i)).map(i=>({id:i.src,kind:'image' as const,url:i.src,caption:i.caption})))
+ .filter((item,index,all)=>all.findIndex(other=>other.url===item.url)===index);
 
 export function youtubeId(url:string){
  const m=url.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,20})/);
