@@ -1,0 +1,43 @@
+/* Owner round 7 (16 Dec 2026). */
+
+/* Hero slider titles: the typed text itself grows (it was held at 23px), so each title
+   runs to about one and a half to two lines. Design, colours and animation unchanged. */
+html body .ls-v23-hero .ls-v23-hero-title{font-size:64px!important;line-height:1.06!important;max-width:660px!important}
+html body .ls-v23-hero .ls-v23-hero-title>span,html body .ls-v23-hero .ls-v23-hero-title>strong{font-size:inherit!important;line-height:inherit!important;letter-spacing:-.035em!important}
+@media(max-width:1100px){html body .ls-v23-hero .ls-v23-hero-title{font-size:54px!important;max-width:560px!important}}
+@media(max-width:700px){html body .ls-v23-hero .ls-v23-hero-title{font-size:38px!important;line-height:1.1!important}}
+@media(max-width:360px){html body .ls-v23-hero .ls-v23-hero-title{font-size:33px!important}}
+
+/* From our archive: three columns that slide on their own. */
+.r7-archive{position:relative}
+.r7-archive-viewport{overflow:hidden;margin:0 -8px}
+.r7-archive-track{display:flex;transition:transform .6s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.r7-archive-item{flex:0 0 33.333%;margin:0;padding:0 8px;box-sizing:border-box;display:flex;flex-direction:column}
+.r7-archive-media{position:relative;display:block;width:100%;padding:0;border:0;border-radius:16px 16px 0 0;overflow:hidden;background:#0d1a17;cursor:pointer;aspect-ratio:4/3}
+.r7-archive-media img,.r7-archive-media video{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.r7-archive-media:hover img,.r7-archive-media:hover video{transform:scale(1.04)}
+.r7-archive-media:focus-visible{outline:3px solid #f26b10;outline-offset:2px}
+.r7-archive-play{position:absolute;inset:0;margin:auto;width:58px;height:58px;border-radius:50%;background:#f26b10;color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px #0006}
+.r7-archive .r7-archive-item figcaption{color:#3d5a4e!important;flex:1;background:#fff;border-radius:0 0 16px 16px;padding:12px 14px;color:#3d5a4e;font-size:14px;line-height:1.5}
+.r7-archive-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:22px}
+.r7-archive-btn{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff55;background:#ffffff14;color:#fff;display:grid;place-items:center;cursor:pointer}
+.r7-archive-btn:hover{background:#f26b10;border-color:#f26b10}
+.r7-archive-dots{display:flex;gap:8px}
+.r7-archive-dots button{width:9px;height:9px;padding:0;border:0;border-radius:9px;background:#ffffff55;cursor:pointer;transition:width .3s,background .3s}
+.r7-archive-dots button.on{width:26px;background:#f26b10}
+.r7-archive-modal{position:fixed;inset:0;z-index:1000;background:#000c;display:grid;place-items:center;padding:20px}
+.r7-archive-modal-box{position:relative;width:min(960px,100%);background:#0d1a17;border-radius:16px;overflow:hidden}
+.r7-archive-modal-box iframe,.r7-archive-modal-box video,.r7-archive-modal-box img{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000;object-fit:contain}
+.r7-archive-modal-box p{margin:0;padding:12px 16px;color:#fff;font-size:14px}
+.r7-archive-close{position:absolute;top:8px;right:8px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#0d1a17;font-size:24px;line-height:1;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.r7-archive-track,.r7-archive-media img,.r7-archive-media video{transition:none}}
+
+/* Partner logos: small, slow, right to left, on a white band. No title, no links. */
+.r7-partners{background:#fff;border-block:1px solid #e3ede8;overflow:hidden;padding:26px 0}
+.r7-partners[hidden]{display:none}
+.r7-partner-track{display:flex;width:max-content;animation:r7-partner-scroll 40s linear infinite}
+.r7-partner-set{display:flex;align-items:center;gap:72px;padding-right:72px}
+.r7-partner-set img{height:46px;width:auto;max-width:170px;object-fit:contain;user-select:none;pointer-events:none}
+@keyframes r7-partner-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:640px){.r7-partner-set{gap:44px;padding-right:44px}.r7-partner-set img{height:34px;max-width:120px}}
+@media(prefers-reduced-motion:reduce){.r7-partner-track{animation:none}}

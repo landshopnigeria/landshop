@@ -169,8 +169,8 @@ try{
       layout.navBottom>=layout.heroBottom||
       layout.headlineTop<layout.navBottom+15)
     errors.push('V31 overlay '+width+'px: header must be on hero with separate headline: '+JSON.stringify(layout));
-   // Owner-approved hero title size (December 2026): 46px desktop, 37px phone.
-   const expectedTitle=width>700?'46px':'37px';
+   // Owner round 7 (16 Dec 2026): bigger typed titles, about two lines: 64px desktop, 38px phone.
+   const expectedTitle=width>700?'64px':'38px';
    if(layout.titleSize!==expectedTitle)
     errors.push('Hero title at '+width+'px must be '+expectedTitle+', got '+layout.titleSize);
    const heroPresentation=await motionPage.evaluate(()=>{

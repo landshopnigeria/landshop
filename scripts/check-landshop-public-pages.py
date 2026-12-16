@@ -307,7 +307,8 @@ def verify_source() -> None:
         raise AssertionError("State cards must still preserve the selected state")
     # 16 Dec 2026 owner content document: the homepage keeps the hero, solutions, promise,
     # partner band and testimonials. The product, location and article rows were removed.
-    for marker in ('ls-sh-solutions', 'ls-sh-promise', 'ls-sh-partners', 'reviewPlayback'):
+    # Round 7 (16 Dec 2026): the partner band is its own component, PartnerLogos (CMS logos).
+    for marker in ('ls-sh-solutions', 'ls-sh-promise', '<PartnerLogos/>', 'reviewPlayback'):
         if marker not in approved_body:
             raise AssertionError("Owner-approved homepage section missing: " + marker)
     for removed in ('lsap-location-track', 'lsap-product-track', 'articlePlayback'):
