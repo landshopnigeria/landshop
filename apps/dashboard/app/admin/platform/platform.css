@@ -48,3 +48,8 @@
 .pf-perm-groups legend{padding:0 4px;font-weight:750;color:var(--la-deep);font-size:13px}
 .pf-perm-groups input:disabled+*{opacity:.5}
 details summary{cursor:pointer;font-weight:700;color:var(--la-deep)}
+
+.pf-form :is(input,select,textarea),.la-confirm :is(input,select,textarea),.pf-row-form input{box-sizing:border-box;max-width:100%}
+.pf-form label{min-width:0}
+@media(max-width:640px){.pf-form-2{grid-template-columns:1fr}.pf-row-form{min-width:0}.pf-perm-groups{grid-template-columns:1fr}}
+.la-table td>.la-pill{justify-self:start}
