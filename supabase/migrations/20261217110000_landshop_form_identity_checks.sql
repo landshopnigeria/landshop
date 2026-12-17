@@ -248,26 +248,7 @@ drop trigger if exists landshop_identity_check on public.support_tickets;
 create trigger landshop_identity_check after insert on public.support_tickets
  for each row execute function landshop_internal.landshop_submission_check_trigger('support','false');
 
--- 5. The website API attaches its fuller result (mailbox lookup, one-time-code proof) right
--- after saving. Only within 10 minutes of the row being created, and only once.
-create or replace function public.landshop_attach_submission_check(p_source text,p_id uuid,p_summary jsonb)
-returns boolean language plpgsql security definer set search_path='' as $$
-begin
- if p_source not in ('enquiry','inspection','newsletter') or p_summary is null or length(p_summary::text)>2000 then return false; end if;
- update public.landshop_submission_checks c
-  set server_summary=jsonb_build_object('verdict',p_summary->>'verdict','flags',coalesce(p_summary->'flags','[]'::jsonb),
-       'email_verified',coalesce((p_summary->>'email_verified')::boolean,false),'phone_verified',coalesce((p_summary->>'phone_verified')::boolean,false),'checked_at',now()),
-      verdict=case when c.verdict='ok' and p_summary->>'verdict'='review' then 'review' else c.verdict end,
-      flags=(select coalesce(array_agg(distinct f),'{}') from unnest(c.flags||coalesce((select array_agg(x) from jsonb_array_elements_text(p_summary->'flags') x where x ~ '^[a-z_]{3,40}$'),'{}')) f),
-      updated_at=now()
-  where c.source=p_source and c.source_id=p_id and c.server_summary is null and c.created_at>now()-interval '10 minutes';
- return found;
-exception when others then return false;
-end;$$;
-revoke all on function public.landshop_attach_submission_check(text,uuid,jsonb) from public;
-grant execute on function public.landshop_attach_submission_check(text,uuid,jsonb) to anon,authenticated;
-
--- 6. Staff review.
+-- 5. Staff review.
 create or replace function public.landshop_admin_submission_review(p_check uuid,p_decision text)
 returns void language plpgsql security definer set search_path='' as $$
 begin
@@ -280,7 +261,7 @@ end;$$;
 revoke all on function public.landshop_admin_submission_review(uuid,text) from public,anon;
 grant execute on function public.landshop_admin_submission_review(uuid,text) to authenticated;
 
--- 7. Assess what is already stored (flags only, nothing is deleted or blocked).
+-- 6. Assess what is already stored (flags only, nothing is deleted or blocked).
 insert into public.landshop_submission_checks(source,source_id,verdict,flags)
 select 'enquiry',q.id,a->>'verdict',array(select jsonb_array_elements_text(a->'flags'))
  from public.contact_enquiries q, lateral landshop_internal.landshop_identity_assess(q.full_name,q.email,q.phone,q.message) a

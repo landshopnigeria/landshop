@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {createClient} from '@supabase/supabase-js';
 import {publicFormThrottle,publicEmailThrottle} from '../../../lib/public-abuse-guard';
 import {NextResponse,type NextRequest} from 'next/server';
-import {checkIdentityServer,checkSummary} from '../../../../../packages/shared/identity-check-server';
+import {checkIdentityServer} from '../../../../../packages/shared/identity-check-server';
 export const runtime='nodejs';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const origins=new Set(['https://www.landshopnigeria.com','https://landshopnigeria.com','http://localhost:3000','http://127.0.0.1:3000']);
@@ -44,6 +44,5 @@ export async function POST(req:NextRequest){
  console.error('landshop.inspection.failed',{code:error.code});
  return response(422,'The inspection request could not be recorded. Confirm the preferred date, property and availability, or contact Landshop.');}
  if(typeof data!=='string'||!uuid.test(data))return response(503,'Request reference could not be verified.');
- await db.rpc('landshop_attach_submission_check',{p_source:'inspection',p_id:data,p_summary:checkSummary(check)}).then(()=>undefined,()=>undefined);
  return response(201,'Inspection request recorded and awaiting staff confirmation.','LS-I-'+data.slice(0,8).toUpperCase());
 }

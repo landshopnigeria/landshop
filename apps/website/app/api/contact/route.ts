@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {createClient} from '@supabase/supabase-js';
 import {publicFormThrottle,publicEmailThrottle} from '../../../lib/public-abuse-guard';
 import {NextResponse,type NextRequest} from 'next/server';
-import {checkIdentityServer,checkSummary} from '../../../../../packages/shared/identity-check-server';
+import {checkIdentityServer} from '../../../../../packages/shared/identity-check-server';
 export const runtime='nodejs';
 const ALLOWED_ORIGINS=new Set(['https://www.landshopnigeria.com','https://landshopnigeria.com','http://localhost:3000','http://127.0.0.1:3000']);
 const TOPICS=new Set(['Develop','Incubate','Grow','Property Acquisition','Property Inspection','Mortgage Guidance','Customer Support','Property Updates','Other']);
@@ -49,6 +49,5 @@ export async function POST(request:NextRequest){
   return reply(503,'Your enquiry could not be recorded. Please try again or email care@landshopnigeria.com.');
  }
  if(typeof data!=='string'||!data)return reply(503,'Enquiry reference could not be generated. Please contact customer care.');
- await db.rpc('landshop_attach_submission_check',{p_source:'enquiry',p_id:data,p_summary:checkSummary(check)}).then(()=>undefined,()=>undefined);
  return reply(201,'Enquiry saved to the Landshop support queue.',true,'LS-C-'+data.slice(0,8).toUpperCase());
 }
