@@ -30,3 +30,5 @@
 .lsa-resend{display:block;margin:10px auto 0;padding:8px 12px;border:0;background:transparent;color:var(--gd);text-decoration:underline;text-underline-offset:3px;font-size:12px;font-weight:700;cursor:pointer}
 .lsa-resend:hover:not(:disabled){color:var(--deep)}
 .lsa-resend:disabled{opacity:.65;cursor:default;text-decoration:none}
+/* Form-only staff auth pages: no header/footer, so the card centres in the full viewport. */
+.lsa-form-only .lsa-main{min-height:100svh;padding-block:clamp(18px,4vh,40px)}
