@@ -7,6 +7,7 @@ import Link from 'next/link';
 import {browserSupabase} from '../../../lib/supabase-browser';
 import {formDefinitions, type Field} from '../../../lib/landshop-forms';
 import {assertLandshopPasswordSafe} from '../../../../../packages/shared/landshop-password-screen';
+import {checkName,checkEmail,checkPhone,firstBlockMessage} from '../../../../../packages/shared/identity-check';
 type Value=Record<string,string>;
 // Owner wording: the page title names the application and the product, e.g. "Land subscription application for Develop".
 const formHeadings:Record<string,string>={
@@ -104,6 +105,7 @@ export default function ApplicationForm({slug}:{slug:string}){
    const username=account.username.trim().toLowerCase(),email=account.email.trim().toLowerCase();
    if(!/^[a-zA-Z][a-zA-Z0-9_.]{2,29}$/.test(username))throw Error('Username must be 3 to 30 characters and start with a letter.');
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Enter a valid email address.');
+   const emailIssue=firstBlockMessage(checkEmail(email));if(emailIssue)throw Error(emailIssue);
    if(account.password.length<12||account.confirm!==account.password)throw Error('Use at least 12 password characters and confirm them correctly.');
    await assertLandshopPasswordSafe(account.password);
    const db=browserSupabase();
@@ -178,10 +180,15 @@ export default function ApplicationForm({slug}:{slug:string}){
    if(f.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){
     setMessage('Enter a valid email address for '+f.label+'.');return false;
    }
+   // Owner request 17 Dec 2026: refuse fake names, emails and phone numbers.
+   if(f.type==='email'){const issue=firstBlockMessage(checkEmail(value));if(issue){setMessage(f.label+': '+issue);return false}}
    if(f.type==='tel'){
     const digits=value.replace(/\D/g,'');
     if(digits.length<7||digits.length>15){setMessage('Enter a valid phone number for '+f.label+'.');return false}
+    const issue=firstBlockMessage(checkPhone(value));if(issue){setMessage(f.label+': '+issue);return false}
    }
+   if(f.key==='kin_name'||f.key==='full_name'){const issue=firstBlockMessage(checkName(value));if(issue){setMessage(f.label+': '+issue);return false}}
+   if(f.key==='last_name'&&answers.first_name){const issue=firstBlockMessage(checkName((answers.first_name||'')+' '+value));if(issue){setMessage('Name: '+issue);return false}}
    if(f.type==='number'){
     const number=Number(value);
     if(!Number.isFinite(number)||number<0||(positiveNumbers.has(f.key)&&number<=0)||
