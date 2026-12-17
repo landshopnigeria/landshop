@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../../packages/shared/session-user';
 import BrandedSelect from '../../../components/BrandedSelect';
 
 import {useState} from 'react';
@@ -46,7 +47,7 @@ export default function KycWizard({userId,existing}:{userId:string;existing:Exis
   const db=supabase();
   const metadata={fullName:name.trim(),phone:phone.trim(),address:address.trim(),state:state.trim(),city:city.trim(),companyName:company.trim(),rcNumber:rc.trim(),verificationConsent:consent};
   try{
-   const {data:{user},error:authError}=await db.auth.getUser();
+   const {data:{user},error:authError}=await sessionUser(db);
    if(authError||user?.id!==userId)throw Error('Your session has expired. Sign in again.');
    if(!name.trim()||!phone.trim()||!address.trim()||!state.trim()||!city.trim())
     throw Error('Complete all personal and residential-address fields.');

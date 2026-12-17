@@ -1,4 +1,5 @@
 'use client';
+import {cardImage} from '../lib/responsive-image';
 import Link from 'next/link';
 import {useState,type ReactNode} from 'react';
 import ApprovedArrow from './ApprovedArrow';
@@ -23,7 +24,7 @@ export default function ApprovedHomepageContent(_props:{featured:FeaturedPropert
   <section className="lsap-section ls-sh-solutions" id="solutions"><div className="lsap-container">
    <div className="lsap-head"><div><p className="lsap-kicker">SOCIAL HOUSING SOLUTIONS</p><h2>Three ways to own a home, <span>on the income you have today.</span></h2></div></div>
    <div className="ls-sh-solution-grid">{solutionCards.map(card=><Link href={card.href} className="ls-sh-solution" key={card.slug} aria-label={card.name+': '+card.usp}>
-    <div className="ls-sh-solution-image"><img src={card.image} alt="" loading="lazy" decoding="async"/></div>
+    <div className="ls-sh-solution-image"><img src={card.image} {...cardImage(card.image)} alt="" loading="lazy" decoding="async"/></div>
     <div className="ls-sh-solution-body">
      <img className="ls-sh-solution-logo" src={productLogos[card.slug]} alt={card.name} width={520} height={170} loading="lazy" decoding="async"/>
      <h3>{card.usp}</h3><p>{card.line}</p>
@@ -35,7 +36,7 @@ export default function ApprovedHomepageContent(_props:{featured:FeaturedPropert
   <section className="lsap-promise ls-sh-promise" id="promise"><div className="lsap-container lsap-promise-grid">
    <div><p className="lsap-kicker">OUR PROMISE</p><h2>{promise.headline.replace(' not a luxury.','')} <span>not a luxury.</span></h2><p>{promise.text}</p></div>
    <figure className="ls-sh-story" {...scenePlayback.handlers} aria-label="A home over a lifetime">
-    <img src="/owner/2026/estate-residential.webp" alt="Homes in a Nigerian residential estate" loading="lazy" decoding="async"/>
+    <img src="/owner/2026/estate-residential.webp" {...cardImage('/owner/2026/estate-residential.webp','(max-width: 900px) 92vw, 560px')} alt="Homes in a Nigerian residential estate" loading="lazy" decoding="async"/>
     <figcaption aria-live="polite"><small>{promise.scenes[scene][0]}</small><strong>{promise.scenes[scene][1]}</strong></figcaption>
     <div className="ls-sh-story-dots" aria-hidden="true">{promise.scenes.map((x,i)=><i key={x[0]} className={i===scene?'on':''}/>)}</div>
    </figure>

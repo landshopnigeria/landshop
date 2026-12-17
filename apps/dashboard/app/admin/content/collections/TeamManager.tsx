@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../../../packages/shared/session-user';
 import {useCallback,useEffect,useState} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
 
@@ -25,7 +26,7 @@ function Editor({initial,busy,onSave,onCancel,saveLabel}:{initial:Draft;busy:boo
   setErr('');if(!['image/jpeg','image/png','image/webp'].includes(f.type)){setErr('Use a JPG, PNG or WebP photo.');return}
   if(f.size>8*1024*1024){setErr('The photo must be under 8 MB.');return}
   setUploading(true);
-  try{const client=db();const {data:{user}}=await client.auth.getUser();if(!user)throw new Error('Please sign in again.');
+  try{const client=db();const {data:{user}}=await sessionUser(client);if(!user)throw new Error('Please sign in again.');
    const path=user.id+'/team-'+crypto.randomUUID()+'.'+f.type.split('/')[1].replace('jpeg','jpg');
    const up=await client.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false});if(up.error)throw up.error;
    setD(x=>({...x,photo_url:client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}));
