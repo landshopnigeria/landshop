@@ -15,6 +15,8 @@ ALLOW_ANONYMOUS = {
     "landshop_inspection_request",
     "landshop_newsletter_subscribe",
     "landshop_newsletter_unsubscribe",
+    "landshop_referral_invite_preview",  # Returns only the code and inviter first name for a referral link.
+    "landshop_staff_invite_preview",  # Token-gated; returns a masked email, role and access labels only.
 }
 DECLARATION = re.compile(
     r"\bCREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+"

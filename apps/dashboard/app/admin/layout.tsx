@@ -5,6 +5,9 @@ import CommandWorkspace from './CommandWorkspace';
 import './modern-command.css';
 import './admin-theme-2026.css';
 export default async function Layout({children}:{children:React.ReactNode}){
- const {user}=await requireLandshopStaff(['owner','ceo','founder','admin','technology_officer','technology_consultant']);
- return <CommandWorkspace email={user.email||'Management account'}>{children}</CommandWorkspace>;
+ const {db,user,delegated}=await requireLandshopStaff(['owner','ceo','founder','admin','technology_officer','technology_consultant']);
+ // Invited staff see only the sections their permissions open; management sees everything.
+ let allowed:string[]|null=null;
+ if(delegated){const {data}=await db.rpc('landshop_my_admin_routes');allowed=((data||[]) as {prefix:string}[]).map(r=>r.prefix)}
+ return <CommandWorkspace email={user.email||'Management account'} allowed={allowed}>{children}</CommandWorkspace>;
 }

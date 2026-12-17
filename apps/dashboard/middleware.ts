@@ -8,10 +8,12 @@ function privateRedirect(request:NextRequest,path:string){
 }
 
 export async function middleware(request: NextRequest) {
+ // Trusted path for server pages (delegated admin access). Always overwritten, never taken from the client.
+ request.headers.set('x-landshop-path',request.nextUrl.pathname);
  // Public staff sign-in, registration, legal pages and callback run their own
  // auth flow. Keep getUser() and authorization on every protected route.
  if(['/', '/staff/sign-in', '/staff/sign-up', '/staff/terms', '/staff/privacy',
-     '/auth/callback', '/account-unavailable', '/api/release-health'].includes(request.nextUrl.pathname))
+     '/auth/callback', '/account-unavailable', '/api/release-health', '/staff/invite'].includes(request.nextUrl.pathname))
   return NextResponse.next({request});
  // Reject anonymous browser requests before any RSC rendering or Auth RPC.
  // A cookie name only decides whether to perform deeper Auth validation; it
@@ -70,8 +72,13 @@ export async function middleware(request: NextRequest) {
  }
  if(request.nextUrl.pathname==='/admin'||request.nextUrl.pathname.startsWith('/admin/')){
   if(error||!user)return privateRedirect(request,'/staff/sign-in?next='+encodeURIComponent(request.nextUrl.pathname+request.nextUrl.search));
-  const {data:manager,error:accessError}=await supabase.rpc('landshop_is_management',{p_user:user.id});
-  if(accessError||manager!==true){
+  // Management passes everywhere; invited staff pass only on pages their permissions open.
+  // Falls back to the management check while the delegated-access database update is not live.
+  let allowed=false;
+  const routed=await supabase.rpc('landshop_admin_route_allowed',{p_path:request.nextUrl.pathname});
+  if(!routed.error)allowed=routed.data===true;
+  else{const {data:manager,error:accessError}=await supabase.rpc('landshop_is_management',{p_user:user.id});allowed=!accessError&&manager===true}
+  if(!allowed){
    // This evidence page separately authorizes verified staff uploads and manager reviews.
    if(request.nextUrl.pathname!=='/admin/properties/project-media')
     return privateRedirect(request,'/staff?access=management_required');

@@ -402,6 +402,7 @@ begin
  end if;
  raise exception 'Permanent upline cannot be changed';
 end $$;
+revoke all on function public.prevent_referral_reparenting() from public,anon,authenticated;
 
 -- Resolve LSP or legacy LANDSHOP codes (case-insensitive) to an active number.
 create or replace function landshop_internal.resolve_referral_code(p_code text)

@@ -6,10 +6,11 @@ import {commandNavigation} from './navigation';
 import AdminIcon from './AdminIcon';
 // Rebuilt admin shell (16 Dec 2026): Landshop deep green, orange, charcoal and mint.
 // Class names keep the cc- prefix so existing pages (editor, workflow canvas) still fit.
-export default function CommandWorkspace({children,email}:{children:React.ReactNode;email:string}){
+export default function CommandWorkspace({children,email,allowed=null}:{children:React.ReactNode;email:string;allowed?:string[]|null}){
  const [compact,setCompact]=useState(false),[mobile,setMobile]=useState(false),[focus,setFocus]=useState(false),[search,setSearch]=useState(''),[open,setOpen]=useState(false),[groups,setGroups]=useState<Record<string,boolean>>({}),[pending,setPending]=useState('');
  const path=usePathname(),router=useRouter(),input=useRef<HTMLInputElement>(null);
- const items=useMemo(()=>commandNavigation.flatMap(g=>g.items.map(([name,href,icon])=>({name,href,icon,group:g.group}))),[]);
+ const nav=useMemo(()=>allowed?commandNavigation.map(g=>({...g,items:g.items.filter(([,href])=>href==='/admin'||allowed.some(p=>href===p||href.startsWith(p+'/')))})).filter(g=>g.items.length):commandNavigation,[allowed]);
+ const items=useMemo(()=>nav.flatMap(g=>g.items.map(([name,href,icon])=>({name,href,icon,group:g.group}))),[nav]);
  const current=items.filter(x=>path===x.href||(x.href!=='/admin'&&path.startsWith(x.href+'/'))).sort((a,b)=>b.href.length-a.href.length)[0];
  const matches=items.filter(x=>!search.trim()||(x.name+' '+x.group).toLowerCase().includes(search.trim().toLowerCase())).slice(0,8);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setOpen(true);input.current?.focus()}if(e.key==='Escape'){setOpen(false);setMobile(false)}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
@@ -21,7 +22,7 @@ export default function CommandWorkspace({children,email}:{children:React.ReactN
  {mobile&&<button className="cc-scrim" onClick={()=>setMobile(false)} aria-label="Close navigation"/>}
  <aside className="cc-sidebar" aria-label="Admin navigation">
   <Link href="/admin" className="cc-brand" aria-label="Landshop admin dashboard"><img src="/media/logo-transparent.png" width="74" height="45" alt="Landshop"/><span>ADMIN<small>Landshop Nigeria</small></span></Link>
-  <nav aria-label="Admin sections">{commandNavigation.map(g=><section key={g.group}>
+  <nav aria-label="Admin sections">{nav.map(g=><section key={g.group}>
    <button type="button" className="cc-nav-group-toggle" aria-expanded={!groups[g.group]} onClick={()=>setGroups(v=>({...v,[g.group]:!v[g.group]}))}><span>{g.group}</span><span aria-hidden="true">{groups[g.group]?'+':'−'}</span></button>
    {!groups[g.group]&&g.items.map(([name,href,icon])=><Link prefetch={false} onClick={()=>{if(current?.href!==href)setPending(name)}} key={href} title={name} href={href} aria-current={current?.href===href?'page':undefined}><span className="cc-nav-icon" aria-hidden="true"><AdminIcon name={icon} size={18}/></span><span className="cc-nav-label">{name}</span></Link>)}
   </section>)}</nav>

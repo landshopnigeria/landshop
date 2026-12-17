@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import CommandDashboard from './CommandDashboard';
 import {requireLandshopStaff} from '../../lib/admin-access';
 import PlatformOverview from './platform/PlatformOverview';
@@ -6,7 +7,13 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Admin dashboard | Landshop'};
 const WEEKS=12;
 export default async function Admin(){
- const {db}=await requireLandshopStaff(['owner','ceo','founder','admin','technology_officer','technology_consultant']);
+ const {db,delegated}=await requireLandshopStaff(['owner','ceo','founder','admin','technology_officer','technology_consultant']);
+ if(delegated){
+  // Invited staff: a simple start page with only the areas they were given.
+  const {data}=await db.rpc('landshop_my_admin_routes');const routes=(data||[]) as {prefix:string;label:string}[];
+  return <main className="la-page"><header className="la-page-head"><div><small>Welcome</small><h1>Your Landshop workspace</h1><p>These are the areas you have been given access to. Ask your manager if you need more.</p></div></header>
+   <div className="la-kpis pf-kpis">{routes.map(r=><Link key={r.prefix} href={r.prefix} className="la-kpi"><small>Open</small><strong>{r.label}</strong></Link>)}</div></main>;
+ }
  const since=new Date(Date.now()-WEEKS*7*86400000).toISOString();
  const count=async(table:string,apply?:(q:any)=>any)=>{let q:any=db.from(table).select('*',{count:'exact',head:true});if(apply)q=apply(q);const r=await q;return r.error?null:(r.count as number)};
  const [platform,customers,newCustomers,enquiries,openEnquiries,kyc,referrals,properties,signups,apps,recentEnquiries,outbox,emailChannel,rules,recentCustomers]=await Promise.all([
