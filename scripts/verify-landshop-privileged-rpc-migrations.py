@@ -15,6 +15,11 @@ ALLOW_ANONYMOUS = {
     "landshop_inspection_request",
     "landshop_newsletter_subscribe",
     "landshop_newsletter_unsubscribe",
+    # Visual Studio public reads: published website content only (no drafts, no people data).
+    "studio_public_collection",
+    "studio_public_documents",
+    "studio_public_redirects",
+    "studio_public_routes",
 }
 DECLARATION = re.compile(
     r"\bCREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+"
