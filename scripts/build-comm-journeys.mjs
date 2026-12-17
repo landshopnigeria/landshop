@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { validateGraph, normaliseGraph } from '../packages/shared/comm/engine-core.mjs';
 import { variableIssues } from '../packages/shared/comm/variables.mjs';
 
-const OUT = new URL('../supabase/migrations/20261217090000_landshop_comm_engine_journeys.sql', import.meta.url);
+const OUT = new URL('../supabase/migrations/20261217091000_landshop_comm_engine_journeys.sql', import.meta.url);
 const DIAGRAM_XTRA = 'Mortgage Xtra diagram (owner upload, 17 Dec 2026)';
 const DIAGRAM_BETA = 'Beta Mortgage diagram (owner upload, 17 Dec 2026)';
 const rule = (label, value, source) => ({ label, value, confirmed: false, source });
