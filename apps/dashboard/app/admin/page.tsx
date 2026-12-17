@@ -1,5 +1,7 @@
 import CommandDashboard from './CommandDashboard';
 import {requireLandshopStaff} from '../../lib/admin-access';
+import PlatformOverview from './platform/PlatformOverview';
+import './platform/platform.css';
 export const dynamic='force-dynamic';
 export const metadata={title:'Admin dashboard | Landshop'};
 const WEEKS=12;
@@ -7,7 +9,8 @@ export default async function Admin(){
  const {db}=await requireLandshopStaff(['owner','ceo','founder','admin','technology_officer','technology_consultant']);
  const since=new Date(Date.now()-WEEKS*7*86400000).toISOString();
  const count=async(table:string,apply?:(q:any)=>any)=>{let q:any=db.from(table).select('*',{count:'exact',head:true});if(apply)q=apply(q);const r=await q;return r.error?null:(r.count as number)};
- const [customers,newCustomers,enquiries,openEnquiries,kyc,referrals,properties,signups,apps,recentEnquiries,outbox,emailChannel,rules,recentCustomers]=await Promise.all([
+ const [platform,customers,newCustomers,enquiries,openEnquiries,kyc,referrals,properties,signups,apps,recentEnquiries,outbox,emailChannel,rules,recentCustomers]=await Promise.all([
+  db.rpc('landshop_admin_platform_overview'),
   count('profiles'),
   count('profiles',q=>q.gte('created_at',new Date(Date.now()-7*86400000).toISOString())),
   count('contact_enquiries'),
@@ -33,11 +36,12 @@ export default async function Admin(){
  const byStatus:Record<string,number>={};const byKind:Record<string,number>={};
  for(const a of applications){byStatus[a.status]=(byStatus[a.status]||0)+1;if(a.status!=='draft')byKind[a.kind]=(byKind[a.kind]||0)+1}
  const messages:Record<string,number>={};for(const o of outbox.data||[])messages[o.status]=(messages[o.status]||0)+1;
- return <CommandDashboard
+ // Platform KPIs appear once the platform database update is live; the dashboard below works either way.
+ return <>{!platform.error&&platform.data?<PlatformOverview o={platform.data}/>:null}<CommandDashboard
   metrics={{customers,newCustomers,enquiries,openEnquiries,kyc,referrals,properties,applications:apps.error?null:applications.length,submitted:apps.error?null:applications.filter(a=>a.status!=='draft').length}}
   weeks={weeks} byStatus={byStatus} byKind={byKind}
   recentApplications={applications.filter(a=>a.status!=='draft').slice(0,6)}
   recentEnquiries={(recentEnquiries.data||[]) as any[]}
   recentCustomers={(recentCustomers.data||[]) as any[]}
-  automation={{emailOn:emailChannel.data?.enabled===true,rules:rules.count??0,messages,available:!outbox.error}}/>;
+  automation={{emailOn:emailChannel.data?.enabled===true,rules:rules.count??0,messages,available:!outbox.error}}/></>;
 }

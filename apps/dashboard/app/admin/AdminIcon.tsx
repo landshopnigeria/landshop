@@ -13,7 +13,9 @@ const extra={
  flow:'M6 3v12 M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M18 9a9 9 0 0 1-9 9',
  survey:'M9 11l3 3L22 4 M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
  bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.9 1.9 0 0 0 3.4 0',
- dot:'M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z'
+ dot:'M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
+ folder:'M3 6a1 1 0 0 1 1-1h6l2 2h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z',
+ download:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3'
 } as const;
 export type AdminIconName=SiteIconName|keyof typeof extra;
 export default function AdminIcon({name,size=19,className='',...props}:{name:AdminIconName,size?:number,className?:string}&Omit<SVGProps<SVGSVGElement>,'name'>){

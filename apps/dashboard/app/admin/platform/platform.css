@@ -1,0 +1,45 @@
+/* Platform admin pages (17 Dec 2026): referral network, investments, rewards, projections, permissions, documents, exports, Customer 360. Uses the admin theme colours. */
+.la-chips button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--la-line);color:var(--la-charcoal);font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.la-chips button[aria-pressed=true]{background:var(--la-deep);border-color:var(--la-deep);color:#fff}
+.la-chips button:hover{border-color:var(--la-green);color:var(--la-green-ink)}.la-chips button[aria-pressed=true]:hover{color:#fff}
+.pf-kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.pf-kpis .la-kpi strong{font-size:clamp(20px,2.2vw,26px)}.pf-kpis .la-kpi span{color:var(--la-muted);font-size:12.5px}
+.pf-split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:18px;align-items:start}
+.pf-trail{margin:4px 0 12px;font-size:13px;color:var(--la-muted)}
+.pf-trail button{border:0;background:none;padding:0;color:var(--la-orange-ink);font:inherit;font-weight:700;cursor:pointer}.pf-trail button:hover{color:var(--la-green-ink)}
+.pf-members{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pf-members li{display:flex;align-items:center;gap:8px;border:1px solid var(--la-line);border-radius:14px;padding:6px 8px;background:#fff}
+.pf-members li.on{border-color:var(--la-orange);box-shadow:0 0 0 3px #f26b1018}
+.pf-member{flex:1;display:flex;align-items:center;gap:12px;min-width:0;border:0;background:none;padding:4px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.pf-member span:nth-child(2){display:grid;min-width:0}.pf-member strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-member small{color:var(--la-muted);font-size:12px}
+.pf-open{min-height:34px;padding:6px 12px}
+.pf-form{display:grid;gap:12px}
+.pf-form-2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.pf-form label,.la-confirm label{display:grid;gap:5px;font-size:12.5px;font-weight:650;color:var(--la-deep)}
+.pf-form :is(input,select,textarea),.la-confirm :is(input,select,textarea),.pf-row-form input,.la-toolbar select{width:100%;min-height:40px;padding:8px 11px;border:1px solid var(--la-line);border-radius:10px;background:#fff;font:inherit;font-size:14px;color:var(--la-charcoal)}
+.pf-form :is(input,select,textarea):focus,.la-confirm :is(input,select,textarea):focus,.pf-row-form input:focus{outline:2px solid var(--la-green);outline-offset:1px}
+.pf-form .la-btn{justify-self:start}
+.pf-wide{grid-column:1/-1}
+.pf-check{display:flex!important;align-items:center;gap:8px!important;font-weight:600!important}
+.pf-check input{width:18px!important;min-height:18px!important;height:18px;accent-color:var(--la-orange)}
+.pf-row-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:240px}
+.pf-row-form input{flex:1 1 140px;min-height:36px}.pf-row-form .la-btn{min-height:36px;padding:6px 12px}
+.pf-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pf-list li{padding:10px 0;border-bottom:1px solid var(--la-line)}.pf-list li small{display:block;color:var(--la-muted)}
+.pf-struck>strong{text-decoration:line-through;color:var(--la-muted)}
+.pf-warn{color:var(--la-orange-ink)}
+.pf-expand>td{background:var(--la-mint)!important}
+.pf-expand-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:18px;padding:8px 0}
+.pf-expand-grid h3{margin:8px 0;font-size:14px;color:var(--la-deep)}
+.pf-matrix th,.pf-matrix td.pf-cell{text-align:center}.pf-matrix th:first-child{text-align:left}
+.pf-matrix td small{display:block;color:var(--la-muted);font-size:11.5px}
+.pf-yes{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--la-mint-2);color:var(--la-green-ink)}
+.pf-no{display:inline-block;width:6px;height:6px;border-radius:50%;background:#cfdcd5}
+.pf-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pf-cols small{color:var(--la-muted)}
+.pf-360{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:18px}
+.pf-360 h2{font-size:15px}
+.pf-360 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:13.5px}.pf-360 dt{color:var(--la-muted)}.pf-360 dd{margin:0;overflow-wrap:anywhere}
+.pf-tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--la-mint);color:var(--la-deep);font-size:12px;font-weight:700}
+@media(max-width:1000px){.pf-split,.pf-expand-grid{grid-template-columns:1fr}}

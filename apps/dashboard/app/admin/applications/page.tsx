@@ -4,7 +4,7 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Applications | Landshop admin'};
 type Search={status?:string;product?:string};
 const PLAN:Record<string,string>={develop_land:'Develop Land',develop_house:'Develop House',beta_mortgage:'Beta Mortgage',mortgage_xtra:'Mortgage Xtra',inspection:'Inspection',incubate:'Incubate',thrift:'Thrift'};
-const STATUS:Record<string,string>={'':'All',submitted:'New',review:'In review',approved:'Approved',rejected:'Declined',draft:'Drafts',withdrawn:'Withdrawn'};
+const STATUS:Record<string,string>={'':'All',submitted:'New',review:'In review',info_required:'More info requested',approved:'Approved',rejected:'Declined',cancelled:'Cancelled',completed:'Completed',draft:'Drafts',withdrawn:'Withdrawn'};
 export default async function ApplicationQueue({searchParams}:{searchParams:Promise<Search>}){
  const {status,product}=await searchParams;
  const current=Object.keys(STATUS).includes(status||'')?status||'':'';

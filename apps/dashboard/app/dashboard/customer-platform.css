@@ -33,7 +33,7 @@
 .cp-timeline,.cp-milestones{list-style:none;margin:10px 0;padding:0 0 0 14px;border-left:2px solid #e2ece6;display:grid;gap:8px}
 .cp-timeline li,.cp-milestones li{position:relative;display:grid;font-size:13px}
 .cp-timeline li::before,.cp-milestones li::before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--o)}
-.cp-milestones li.completed::before{background:var(--g)}.cp-milestones li.planned::before{background:#c6d3cc}
+.cp-milestones li.done::before{background:var(--g)}.cp-milestones li.planned::before{background:#c6d3cc}
 .cp-timeline small,.cp-milestones small{color:var(--mut)}
 .cp-app-actions{display:grid;gap:10px;margin-top:8px}
 .cp-app-actions>.cx-btn{justify-self:start}
