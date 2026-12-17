@@ -16,3 +16,22 @@ on conflict(id) do nothing;
 insert into public.landshop_comm_delivery_rules(event_type,product,template_id,channel,purpose,enabled)
 select 'staff_invitation',null,'A02','email','transactional',true
 where not exists(select 1 from public.landshop_comm_delivery_rules where event_type='staff_invitation' and template_id='A02');
+
+-- Correction request email (A03). The platform work records event
+-- 'correction_requested' (source landshop_correction_sends, stage correction)
+-- with metadata full_name, scope, application_ref, message, fields,
+-- correction_url and expires. Each resend is a new event.
+insert into public.landshop_comm_templates(id,subject,headline,body,sms,state,change_note,edited_at) values
+('A03','Please update your Landshop details','A few details need your attention.',
+ 'Hello {{full_name}},'||chr(10)||chr(10)||
+ 'Our team has reopened some of your details so you can correct them.'||chr(10)||chr(10)||
+ 'What to update: {{fields}}'||chr(10)||
+ 'Note from our team: {{message}}'||chr(10)||chr(10)||
+ 'Sign in to your secure dashboard to make the changes: {{correction_url}}'||chr(10)||chr(10)||
+ 'Please complete this by {{expires}}. If you have questions, reply to this email or contact care@landshopnigeria.com.',
+ 'Landshop: please sign in to your dashboard to update some details by {{expires}}.','approved','Correction request email (17 Dec 2026)',now())
+on conflict(id) do nothing;
+
+insert into public.landshop_comm_delivery_rules(event_type,product,template_id,channel,purpose,enabled)
+select 'correction_requested',null,'A03','email','transactional',true
+where not exists(select 1 from public.landshop_comm_delivery_rules where event_type='correction_requested' and template_id='A03');

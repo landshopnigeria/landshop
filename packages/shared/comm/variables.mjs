@@ -35,6 +35,11 @@ export const TEMPLATE_VARIABLES = [
   { key: 'role', label: 'Staff role', sample: 'Website editor' },
   { key: 'access', label: 'Staff access', sample: 'Website pages and media' },
   { key: 'expires', label: 'Link expires', sample: '24 Dec 2026' },
+  // Correction requests (platform work, migration 20261217150000).
+  { key: 'scope', label: 'What to correct', sample: 'application' },
+  { key: 'message', label: 'Staff note', sample: 'Please check your employer name.' },
+  { key: 'fields', label: 'Fields to correct', sample: 'Employer, Phone number' },
+  { key: 'correction_url', label: 'Correction link', sample: 'https://app.landshopnigeria.com/dashboard#applications' },
   { key: 'unsubscribe_link', label: 'Unsubscribe link', sample: 'https://www.landshopnigeria.com/newsletter/unsubscribe' },
 ];
 export const VARIABLE_KEYS = new Set(TEMPLATE_VARIABLES.map((v) => v.key));
