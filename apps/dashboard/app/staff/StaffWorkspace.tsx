@@ -314,7 +314,7 @@ export default function StaffWorkspace({userId,initialProfile,initialTasks,role,
     {activeTab==='performance'&&performanceCard}
     {activeTab==='tasks'&&<>{taskCard}{workPanel}</>}
     {activeTab==='daily'&&<>{dailyCard}{workPanel}{reportPanel}</>}
-    <footer className="ls25-footer">© {new Date().getFullYear()} Landshop · Staff workspace · Records are private and audit-controlled</footer>
+    
    </main>
   </div>
  </div>;
