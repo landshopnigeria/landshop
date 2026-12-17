@@ -1,5 +1,6 @@
 import {createClient} from '@supabase/supabase-js';
 import {createHmac,createHash,timingSafeEqual} from 'node:crypto';
+import {recordInbound,recordReceipt} from '../../../../../lib/comm-inbound';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -39,12 +40,14 @@ export async function POST(request:Request){
  const db=client();
  if(!db)return new Response(null,{status:503,headers});
  type ProviderStatus={id?:string;status?:string;timestamp?:string};
- type ProviderPayload={entry?:{changes?:{value?:{statuses?:ProviderStatus[]}}[]}[]};
+ type InboundMessage={id?:string;from?:string;timestamp?:string;type?:string;text?:{body?:string};button?:{text?:string};interactive?:{button_reply?:{title?:string}}};
+ type ProviderPayload={entry?:{changes?:{value?:{statuses?:ProviderStatus[];messages?:InboundMessage[]}}[]}[]};
  const root=body as ProviderPayload;
  if(root.entry!==undefined&&!Array.isArray(root.entry))return new Response(null,{status:400,headers});
  const entries=root.entry||[];
  if(entries.length>20)return new Response(null,{status:413,headers});
  const statuses:ProviderStatus[]=[];
+ const inbound:InboundMessage[]=[];
  for(const entry of entries){
   if(!entry||typeof entry!=='object'||!Array.isArray(entry.changes))
    return new Response(null,{status:400,headers});
@@ -52,6 +55,7 @@ export async function POST(request:Request){
   for(const change of entry.changes){
    const value=change?.value;
    if(!value||typeof value!=='object')continue;
+   if(Array.isArray(value.messages))inbound.push(...value.messages.slice(0,50));
    if(value.statuses===undefined)continue;
    if(!Array.isArray(value.statuses))return new Response(null,{status:400,headers});
    if(statuses.length+value.statuses.length>50)return new Response(null,{status:413,headers});
@@ -74,13 +78,16 @@ export async function POST(request:Request){
    ?new Date(seconds*1000):null;
   const when=moment&&!Number.isNaN(moment.valueOf())
    ?moment.toISOString():new Date().toISOString();
-  const event=status==='read'?'opened':status==='sent'?'accepted':status;
-  const eventName=event==='failed'?'failed':event;
+  // WhatsApp "read" is only reported when the customer allows read receipts.
+  const eventName=status==='sent'?'accepted':status;
   const eventId=createHash('sha256').update(id+':'+status+':'+(item.timestamp||'')).digest('hex');
   const {error:insertError}=await db.from('landshop_comm_delivery_events').upsert({
    outbox_id:outbox.id,event_name:eventName,provider_event_id:eventId,occurred_at:when
   },{onConflict:'outbox_id,event_name,provider_event_id',ignoreDuplicates:true});
   if(insertError)return new Response(null,{status:503,headers});
+  if(status==='read'){
+   await db.from('landshop_comm_outbox').update({read_at:when,updated_at:new Date().toISOString()}).eq('id',outbox.id).is('read_at',null);
+  }
   if(status==='delivered'||status==='read'){
    const {error:updateError}=await db.from('landshop_comm_outbox').update({
     status:'delivered',delivered_at:when,updated_at:new Date().toISOString()
@@ -92,6 +99,20 @@ export async function POST(request:Request){
    }).eq('id',outbox.id).eq('status','accepted');
    if(updateError)return new Response(null,{status:503,headers});
   }
+ }
+ // Customer replies: stored in the inbox; STOP opts the customer out.
+ for(const m of inbound){
+  if(!m||typeof m!=='object')continue;
+  const id=typeof m.id==='string'?m.id:'';
+  const from=typeof m.from==='string'?m.from.replace(/\D/g,''):'';
+  if(!/^wamid\.[A-Za-z0-9_=+/.-]{10,230}$/.test(id)||!/^[1-9][0-9]{7,14}$/.test(from))continue;
+  const text=String(m.text?.body??m.button?.text??m.interactive?.button_reply?.title??('['+(m.type||'message')+' received]')).slice(0,4000);
+  const seconds=typeof m.timestamp==='string'&&/^[0-9]{9,14}$/.test(m.timestamp)?Number(m.timestamp):NaN;
+  const at=Number.isSafeInteger(seconds)?new Date(seconds*1000).toISOString():new Date().toISOString();
+  const fresh=await recordReceipt(db,'meta_cloud',id,'inbound_message',raw);
+  if(!fresh)continue;
+  const ok=await recordInbound(db,{channel:'whatsapp',phone:from,text,providerMessageId:id,at});
+  if(!ok)return new Response(null,{status:503,headers});
  }
  return new Response(null,{status:200,headers});
 }
