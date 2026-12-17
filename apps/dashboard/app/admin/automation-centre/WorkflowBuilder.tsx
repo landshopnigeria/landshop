@@ -333,8 +333,8 @@ function Simulator({graph,onFocus}:{graph:Graph;onFocus:(id:string)=>void}){
   {waits.length>0&&<details style={{marginBottom:10}}><summary style={{cursor:'pointer',fontWeight:600,fontSize:14}}>Waiting steps ({waits.length})</summary>
    <div className="ac-fields two" style={{marginTop:8}}>{waits.map(w=><label key={w.id} className="ac-field">{w.label}<select className="ac-select" value={choices[w.id]||'event'} onChange={e=>setChoices({...choices,[w.id]:e.target.value})}>
     <option value="event">It happens</option><option value="timeout">It does not happen in time</option></select></label>)}</div></details>}
-  <ol style={{listStyle:'none',margin:0,padding:0,display:'grid',gap:6}}>
-   {result.steps.map((s:any,i:number)=><li key={i}><button className="ac-btn small" style={{justifyContent:'flex-start',width:'100%',height:'auto',minHeight:36,padding:'6px 12px',whiteSpace:'normal',textAlign:'left',borderRadius:10}} onClick={()=>onFocus(s.node)}>
+  <ol style={{listStyle:'none',margin:0,padding:0,display:'grid',gridTemplateColumns:'minmax(0,1fr)',gap:6}}>
+   {result.steps.map((s:any,i:number)=><li key={i}><button className="ac-btn small" style={{justifyContent:'flex-start',flexWrap:'wrap',rowGap:4,width:'100%',minWidth:0,height:'auto',minHeight:36,padding:'6px 12px',whiteSpace:'normal',textAlign:'left',borderRadius:10}} onClick={()=>onFocus(s.node)}>
     <span style={{minWidth:62,color:'#5a7367'}}>Day {s.day}</span><span className={`ac-pill ${s.type==='send'?'pending':s.type==='goal'?'approved':s.type==='task'?'test':''}`}>{icon[s.type]||s.type}</span><b style={{fontWeight:600}}>{s.label}</b><span style={{color:'#5a7367',fontWeight:400}}>{s.detail}</span></button></li>)}
   </ol>
   <p style={{margin:'10px 0 0',fontSize:13}}><b>Result:</b> {result.outcome} after about {result.days} days. Messages: {result.steps.filter((s:any)=>s.type==='send').length}. Staff tasks: {result.steps.filter((s:any)=>s.type==='task').length}.</p>

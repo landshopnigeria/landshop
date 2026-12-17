@@ -30,6 +30,11 @@ export const TEMPLATE_VARIABLES = [
   { key: 'reward_amount', label: 'Reward amount', sample: '₦0.00 (test)' },
   { key: 'referee_name', label: 'Referred person', sample: 'A new customer' },
   { key: 'account_officer', label: 'Account officer (legacy)', sample: 'Your Landshop adviser' },
+  // Staff invitations (staff invites work, migration 20261217130000).
+  { key: 'invite_url', label: 'Staff invitation link', sample: 'https://app.landshopnigeria.com/invite/TEST' },
+  { key: 'role', label: 'Staff role', sample: 'Website editor' },
+  { key: 'access', label: 'Staff access', sample: 'Website pages and media' },
+  { key: 'expires', label: 'Link expires', sample: '24 Dec 2026' },
   { key: 'unsubscribe_link', label: 'Unsubscribe link', sample: 'https://www.landshopnigeria.com/newsletter/unsubscribe' },
 ];
 export const VARIABLE_KEYS = new Set(TEMPLATE_VARIABLES.map((v) => v.key));
