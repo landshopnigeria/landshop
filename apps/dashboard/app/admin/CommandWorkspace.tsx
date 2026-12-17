@@ -25,7 +25,7 @@ export default function CommandWorkspace({children,email}:{children:React.ReactN
    <button type="button" className="cc-nav-group-toggle" aria-expanded={!groups[g.group]} onClick={()=>setGroups(v=>({...v,[g.group]:!v[g.group]}))}><span>{g.group}</span><span aria-hidden="true">{groups[g.group]?'+':'−'}</span></button>
    {!groups[g.group]&&g.items.map(([name,href,icon])=><Link prefetch={false} onClick={()=>{if(current?.href!==href)setPending(name)}} key={href} title={name} href={href} aria-current={current?.href===href?'page':undefined}><span className="cc-nav-icon" aria-hidden="true"><AdminIcon name={icon} size={18}/></span><span className="cc-nav-label">{name}</span></Link>)}
   </section>)}</nav>
-  <div className="cc-sidebar-foot"><Link href="/staff?workspace=personal">Personal staff workspace <AdminIcon name="arrow" size={15}/></Link><button type="button" className="la-collapse" onClick={()=>setCompact(v=>!v)} aria-label={compact?'Expand sidebar':'Collapse sidebar'}><AdminIcon name="chevron" size={16} style={{transform:compact?'rotate(-90deg)':'rotate(90deg)'}}/>{compact?'':' Collapse'}</button></div>
+  <div className="cc-sidebar-foot"><Link href="/staff?workspace=personal">Personal staff workspace →</Link><button type="button" className="la-collapse" onClick={()=>setCompact(v=>!v)} aria-label={compact?'Expand sidebar':'Collapse sidebar'}><AdminIcon name="chevron" size={16} style={{transform:compact?'rotate(-90deg)':'rotate(90deg)'}}/>{compact?'':' Collapse'}</button></div>
  </aside>
  <div className="cc-main">
   {pending&&<div role="status" className="la-progress" aria-label={'Opening '+pending}/>}
