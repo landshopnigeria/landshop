@@ -2,6 +2,7 @@
 import ApprovedArrow from './ApprovedArrow';
 
 import {useEffect,useState,useRef,type ReactNode,type CSSProperties} from 'react';
+import {preload} from 'react-dom';
 import Link from 'next/link';
 import ApprovedHomepageContent from './ApprovedHomepageContent';
 import {useCarouselPlayback} from './useCarouselPlayback';
@@ -13,6 +14,9 @@ const slides=heroSlides.map(x=>({...x,name:x.slug.toUpperCase(),title:x.first+' 
 
 export default function Homepage({featured,featuredSlot}:{featured:FeaturedProperty[];featuredSlot?:ReactNode}){
  const [slide,setSlide]=useState(0);
+ // The first hero photo is the Largest Contentful Paint: ask for it early, at high priority, per screen size.
+ preload(slides[0].mobileImage,{as:'image',fetchPriority:'high',media:'(max-width: 700px)'});
+ preload(slides[0].image,{as:'image',fetchPriority:'high',media:'(min-width: 701px)'});
  // Only the first visible 630 KB hero photograph is requested during initial HTML parsing.
  // Future slides are warmed after the initial paint and remain cached for smooth fades.
  const [readyBackgrounds,setReadyBackgrounds]=useState<number[]>([0]);

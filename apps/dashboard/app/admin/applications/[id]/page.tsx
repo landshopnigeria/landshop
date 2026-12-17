@@ -1,35 +1,52 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {requireLandshopStaff} from '../../../../lib/admin-access';
+import ApplicationDecision from './ApplicationDecision';
 export const dynamic='force-dynamic';
+export const metadata={title:'Application review | Landshop admin'};
+const PLAN:Record<string,string>={develop_land:'Develop Land',develop_house:'Develop House',beta_mortgage:'Beta Mortgage',mortgage_xtra:'Mortgage Xtra',inspection:'Inspection',incubate:'Incubate',thrift:'Thrift'};
+const STATUS:Record<string,string>={submitted:'New',review:'In review',approved:'Approved',rejected:'Declined',draft:'Draft',withdrawn:'Withdrawn'};
 export default async function ReviewApplication({params}:{params:Promise<{id:string}>}){
  const {id}=await params;
  if(!/^[0-9a-f]{8}-[0-9a-f-]{27,36}$/i.test(id))notFound();
- const {db}=await requireLandshopStaff(['owner','ceo','founder','technology_officer','technology_consultant','admin','operations','legal','finance']);
+ const {db,user}=await requireLandshopStaff(['owner','ceo','founder','technology_officer','technology_consultant','admin','operations','legal','finance']);
  const {data,error}=await db.from('applications').select('id,applicant_id,kind,status,created_at,answers').eq('id',id).maybeSingle();
  if(error||!data)notFound();
- const {data:documents}=await db.from('application_documents').select('id,document_type,created_at').eq('application_id',id);
+ const [{data:documents},{data:person},{data:manager},{data:history}]=await Promise.all([
+  db.from('application_documents').select('id,document_type,created_at').eq('application_id',id),
+  db.from('profiles').select('full_name,phone,kyc_status,created_at').eq('id',data.applicant_id).maybeSingle(),
+  db.rpc('landshop_is_management',{p_user:user.id}),
+  db.from('landshop_comm_events').select('id,event_type,occurred_at').eq('source_type','applications').eq('source_id',id).order('occurred_at',{ascending:true})
+ ]);
  const masked=(key:string,value:unknown)=>{
   const s=String(value??'');
-  if(/account_number|nhf_number/i.test(key))return s.length>4?'•••• '+s.slice(-4):'••••';
-  if(/declaration_accepted/i.test(key))return s==='true'?'Accepted':'Not accepted';
-  return s;
+  if(/account_number|nhf_number|bvn|nin/i.test(key))return s.length>4?'•••• '+s.slice(-4):'••••';
+  if(/declaration_accepted|terms/i.test(key))return s==='true'?'Accepted':s==='false'?'Not accepted':s;
+  return s||'—';
  };
- const fields=Object.entries((data.answers||{}) as Record<string,unknown>).filter(([key])=>key!=='form_slug');
- return <main style={{padding:'clamp(18px,5vw,62px)',background:'#f3f9f5',minHeight:'100vh',fontFamily:'Arial,sans-serif',color:'#173d33'}}>
-   <div style={{maxWidth:1150,margin:'auto'}}><Link href="/admin/applications" style={{color:'#068362'}}>← Application Queue</Link>
-   <h1>Application Review</h1><p>Reference: {data.id}</p>
-   <div style={{display:'flex',gap:20,flexWrap:'wrap',marginBottom:25}}><strong>Product: {data.kind.replaceAll('_',' ')}</strong><strong>Status: {data.status}</strong><span>Received {new Date(data.created_at).toLocaleDateString('en-NG')}</span></div>
-   <section style={{background:'white',border:'1px solid #d7e9dd',borderRadius:19,padding:24,marginBottom:20}}>
-    <h2>Submitted Application Information</h2><p style={{color:'#667f73'}}>Restricted reviewer view. Sensitive account identifiers are masked. Do not copy personal data into unapproved systems.</p>
-    <dl style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:15}}>
-     {fields.map(([key,value])=><div key={key} style={{padding:13,background:'#f4faf6',borderRadius:12,minWidth:0,overflowWrap:'anywhere'}}><dt style={{fontSize:12,color:'#57806b',textTransform:'capitalize'}}>{key.replaceAll('_',' ')}</dt><dd style={{fontWeight:700,margin:'6px 0 0'}}>{masked(key,value)}</dd></div>)}
-    </dl>
+ const fields=Object.entries((data.answers||{}) as Record<string,unknown>).filter(([key])=>!['form_slug','password','password_confirm'].includes(key));
+ const EVENT:Record<string,string>={application_received:'Received email',application_in_review:'Under review email',application_info_needed:'More information email',application_approved:'Approval email',application_declined:'Decline email'};
+ return <main className="la-page">
+  <Link href="/admin/applications" className="la-back">← Applications</Link>
+  <header className="la-page-head"><div><small>{PLAN[data.kind]||data.kind}</small><h1>Application LS-{data.id.slice(0,8).toUpperCase()}</h1>
+   <p><span className={'la-pill la-pill-'+data.status}>{STATUS[data.status]||data.status}</span> Received {new Date(data.created_at).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})}</p></div></header>
+  <div className="la-grid-2 la-detail">
+   <section className="la-card la-span-2"><div className="la-card-head"><h2>Form answers</h2></div>
+    <dl className="la-fields">{fields.map(([key,value])=><div key={key}><dt>{key.replaceAll('_',' ')}</dt><dd>{masked(key,value)}</dd></div>)}</dl>
+    <p className="la-note">Bank, NHF and identity numbers are masked. Do not copy personal data into other systems.</p>
    </section>
-   <section style={{background:'white',border:'1px solid #d7e9dd',borderRadius:19,padding:24}}>
-    <h2>Supporting Documents</h2>
-    {documents?.length?<ul>{documents.map(doc=><li key={doc.id}>{doc.document_type.replaceAll('_',' ')} — registered {new Date(doc.created_at).toLocaleDateString('en-NG')}</li>)}</ul>:<p>No securely registered documents are visible to this role.</p>}
-    <p>Document downloads remain private and require a separate audited access process. Application status cannot be changed from this read-only screen.</p>
-   </section></div>
-  </main>;
+   <aside className="la-stack">
+    <section className="la-card"><div className="la-card-head"><h2>Decision</h2></div>
+     {manager===true?<ApplicationDecision id={data.id} status={data.status}/>:<p className="la-note">Only management can change an application’s status.</p>}
+    </section>
+    <section className="la-card"><div className="la-card-head"><h2>Customer</h2><Link href={'/admin/users/'+data.applicant_id}>Profile →</Link></div>
+     <p><strong>{person?.full_name||'Name not given'}</strong><br/>{person?.phone||'No phone saved'}<br/><small>ID check: {(person?.kyc_status||'not started').replaceAll('_',' ')}</small></p></section>
+    <section className="la-card"><div className="la-card-head"><h2>Documents</h2></div>
+     {documents?.length?<ul className="la-plain">{documents.map(doc=><li key={doc.id}>{doc.document_type.replaceAll('_',' ')} <small>{new Date(doc.created_at).toLocaleDateString('en-NG')}</small></li>)}</ul>:<p className="la-note">No documents uploaded.</p>}
+     <p className="la-note">Documents stay private. Downloads go through the audited KYC review.</p></section>
+    <section className="la-card"><div className="la-card-head"><h2>Customer emails</h2><Link href="/admin/messages">Settings →</Link></div>
+     {history?.length?<ol className="la-timeline">{history.map(h=><li key={h.id}><strong>{EVENT[h.event_type]||h.event_type.replaceAll('_',' ')}</strong><small>{new Date(h.occurred_at).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})}</small></li>)}</ol>:<p className="la-note">No automatic emails recorded for this application yet.</p>}</section>
+   </aside>
+  </div>
+ </main>;
 }

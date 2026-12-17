@@ -25,7 +25,7 @@ export default function ApprovedHomepageContent(_props:{featured:FeaturedPropert
    <div className="ls-sh-solution-grid">{solutionCards.map(card=><Link href={card.href} className="ls-sh-solution" key={card.slug} aria-label={card.name+': '+card.usp}>
     <div className="ls-sh-solution-image"><img src={card.image} alt="" loading="lazy" decoding="async"/></div>
     <div className="ls-sh-solution-body">
-     <img className="ls-sh-solution-logo" src={productLogos[card.slug]} alt={card.name} loading="lazy" decoding="async"/>
+     <img className="ls-sh-solution-logo" src={productLogos[card.slug]} alt={card.name} width={520} height={170} loading="lazy" decoding="async"/>
      <h3>{card.usp}</h3><p>{card.line}</p>
      <span className="ls-sh-card-link">{card.button} <ApprovedArrow/></span>
     </div>

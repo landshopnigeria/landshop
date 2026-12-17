@@ -19,9 +19,23 @@ function fill(t,values){return String(t||'').replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\
   if(!Object.hasOwn(values,key))throw new Error('Template variable not verified: '+key);
   return String(values[key]);
 });}
-function contactValues(contact){return {first_name:first(contact.full_name),full_name:String(contact.full_name||'').trim()||'Landshop customer'};}
-function renderEmail(template,contact,purpose){
- const variables=contactValues(contact);
+// Event values (plan, application_ref, property, payment_amount, reward_amount...)
+// come from landshop_comm_events.metadata written by database triggers. Only
+// short plain strings are accepted; contact values always win.
+function eventValues(metadata){
+ const out={};
+ if(!metadata||typeof metadata!=='object'||Array.isArray(metadata))return out;
+ for(const [key,value] of Object.entries(metadata)){
+  if(!/^[a-z][a-z0-9_]{1,40}$/.test(key))continue;
+  if(typeof value!=='string'&&typeof value!=='number')continue;
+  const text=String(value).replace(/[\u0000-\u001f]/g,' ').trim();
+  if(text&&text.length<=200)out[key]=text;
+ }
+ return out;
+}
+function contactValues(contact,extra={}){return {...extra,first_name:first(contact.full_name),full_name:String(contact.full_name||'').trim()||'Landshop customer'};}
+function renderEmail(template,contact,purpose,extra={}){
+ const variables=contactValues(contact,extra);
  const subject=fill(template.subject,variables);
  const headline=fill(template.headline,variables);
  let body=fill(template.body,variables);
@@ -53,12 +67,12 @@ function renderEmail(template,contact,purpose){
 const readJSON=async(response)=>{
  const data=await response.text();try{return JSON.parse(data)}catch{return {}}
 };
-async function sendPostmark(item,contact,template){
+async function sendPostmark(item,contact,template,extra={}){
  const token=requireVar('LANDSHOP_POSTMARK_TRANSACTIONAL_TOKEN');
  if(token==='POSTMARK_API_TEST')throw new Error('Live mode refuses Postmark testing token');
  const sender=requireVar('LANDSHOP_POSTMARK_TRANSACTIONAL_FROM');
  if(!/^([^@\s<>]+@landshopnigeria\.com|[^<>]*<[^@\s<>]+@landshopnigeria\.com>)$/i.test(sender))throw new Error('Unverified sender domain');
- const msg=renderEmail(template,contact,item.purpose);
+ const msg=renderEmail(template,contact,item.purpose,extra);
  const resp=await fetch('https://api.postmarkapp.com/email',{
   method:'POST',headers:{'X-Postmark-Server-Token':token,'Content-Type':'application/json','Accept':'application/json'},
   body:JSON.stringify({From:sender,To:contact.email,Subject:msg.subject,
@@ -95,11 +109,11 @@ async function sendWhatsapp(item,contact,rule){
  if(!id)return {status:'uncertain',error:'Meta response lacks provider message ID'};
  return {status:'accepted',id:String(id)};
 }
-async function sendSMS(item,contact,template){
+async function sendSMS(item,contact,template,extra={}){
  const key=requireVar('LANDSHOP_TERMII_API_KEY'),sender=requireVar('LANDSHOP_TERMII_SENDER_ID');
  if(!/^[a-zA-Z0-9 ]{3,11}$/.test(sender))throw new Error('Invalid SMS sender ID');
  const number=ensurePhone(contact.phone);
- const sms=fill(template.sms,contactValues(contact));
+ const sms=fill(template.sms,contactValues(contact,extra));
  if(!sms||sms.length>480)throw new Error('SMS content missing or too long');
  const resp=await fetch('https://api.ng.termii.com/api/sms/send',{method:'POST',
    headers:{'Content-Type':'application/json'},
@@ -125,7 +139,11 @@ async function previewTest(){
  for(const n of ['2348031234567','447911123456'])if(ensurePhone(n)!==n)throw Error('Phone validation failed');
  const greeted=renderEmail({...template,body:'Hello {{first_name}},\n\nWe received your request.'},contact,'transactional');
  if(greeted.html.includes('Hello Amina,'))throw Error('Duplicate salutation found in rendered email');
- console.log('PASS: premium email, proper logo, original teal, escaped content, unverified placeholder stop and valid recipient checks');
+ const values=eventValues({plan:'Develop Land',application_ref:'LS-1A2B3C4D',property:'Famous Gardens',first_name:'Override','bad key':'x',nested:{a:1}});
+ if(values.nested||values['bad key'])throw Error('Unsafe event metadata accepted');
+ const app=renderEmail({...template,subject:'Your Landshop {{plan}} application has been received',body:'Reference {{application_ref}} for {{property}}.'},contact,'transactional',values);
+ if(!app.subject.includes('Develop Land')||!app.html.includes('LS-1A2B3C4D')||!app.html.includes('Famous Gardens')||!app.html.includes('Hello, Amina.'))throw Error('Event values not filled');
+ console.log('PASS: event values, premium email, proper logo, original teal, escaped content, unverified placeholder stop and valid recipient checks');
 }
 if(mode==='test'){await previewTest();process.exit(0)}
 if(mode==='preview'){await previewTest();console.log('PREVIEW: no database reads and no external messages sent');process.exit(0)}
@@ -150,21 +168,23 @@ for(const lease of leases||[]){
  let result={status:'suppressed',error:'Preflight did not pass'};
  try{
   // Re-check all settings immediately before provider call, including opt-out.
-  const [{data:contact,error:ce},{data:rule,error:re},{data:template,error:te},{data:channel,error:ch}]=await Promise.all([
+  const [{data:contact,error:ce},{data:rule,error:re},{data:template,error:te},{data:channel,error:ch},{data:event,error:ee}]=await Promise.all([
    db.from('landshop_comm_contacts').select('id,email,full_name,phone,status,marketing_consent,whatsapp_opt_in,sms_opt_in').eq('id',lease.contact_id).single(),
    db.from('landshop_comm_delivery_rules').select('id,enabled,whatsapp_template_name,whatsapp_language').eq('id',lease.rule_id).single(),
    db.from('landshop_comm_templates').select('id,subject,headline,body,whatsapp,sms,image_url,state').eq('id',lease.template_id).single(),
-   db.from('landshop_comm_channels').select('enabled').eq('channel',lease.channel).single()
+   db.from('landshop_comm_channels').select('enabled').eq('channel',lease.channel).single(),
+   db.from('landshop_comm_events').select('metadata').eq('id',lease.event_id).maybeSingle()
   ]);
-  if(ce||re||te||ch)throw new Error('Safe provider preflight DB read failed');
+  if(ce||re||te||ch||ee)throw new Error('Safe provider preflight DB read failed');
   const allowed=contact?.status==='active' && rule?.enabled===true && template?.state==='approved' && channel?.enabled===true &&
     (lease.purpose==='transactional'||contact.marketing_consent===true) &&
     (lease.channel!=='whatsapp'||contact.whatsapp_opt_in===true) &&
     (lease.channel!=='sms'||contact.sms_opt_in===true);
+  const extra=eventValues(event?.metadata);
   if(!allowed){result={status:'suppressed',error:'Contact, consent or approval no longer permits sending'}}
-  else if(lease.channel==='email')result=await sendPostmark(lease,contact,template);
+  else if(lease.channel==='email')result=await sendPostmark(lease,contact,template,extra);
   else if(lease.channel==='whatsapp')result=await sendWhatsapp(lease,contact,rule);
-  else if(lease.channel==='sms')result=await sendSMS(lease,contact,template);
+  else if(lease.channel==='sms')result=await sendSMS(lease,contact,template,extra);
  }catch(e){
   // Any transport ambiguity is non-retryable without human review. Do not
   // leak recipient details or provider headers into logs/ledger.

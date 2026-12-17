@@ -27,13 +27,6 @@ export async function middleware(request: NextRequest) {
   if(privateManagement)return privateRedirect(request,'/staff/sign-in?next='+encodeURIComponent(protectedPath+request.nextUrl.search));
   return privateRedirect(request,'/staff/sign-in');
  }
- // Owner decision (16 Dec 2026): the admin dashboard keeps only the website editor.
- // Anonymous visitors were already sent to sign-in above.
- // Every other admin page and admin API is closed; the editor keeps its own auth checks.
- const editorPath=protectedPath==='/admin/content'||protectedPath.startsWith('/admin/content/');
- if(privateManagement&&!editorPath)return privateRedirect(request,'/admin/content');
- if(protectedPath.startsWith('/api/admin/')&&!protectedPath.startsWith('/api/admin/content/'))
-  return new NextResponse(null,{status:404,headers:{'Cache-Control':'private, no-store'}});
  // Provider callbacks authenticate at their own handlers (Basic/HMAC). Do not
  // depend on an unrelated browser session or Supabase Auth network lookup.
  if(request.nextUrl.pathname.startsWith('/api/communications/webhooks/'))return NextResponse.next();

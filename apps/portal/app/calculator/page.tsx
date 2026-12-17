@@ -17,7 +17,7 @@ export default function MortgageCalculator(){
    fullMonthly:monthly+Math.max(0,Number(annualInsurance)||0)/12,
    ratio:Number(income)>0?monthly/Number(income)*100:null,rows};
  },[price,equity,rate,years,fees,annualInsurance,income]);
- const field=(name:string,value:string,set:(v:string)=>void,min=0,max?:number)=><label style={{display:'grid',gap:7,fontSize:12,fontWeight:700,color:'#173e32'}}>{name}<input type="number" min={min} max={max} step="any" inputMode="decimal" value={value} onChange={e=>set(e.target.value)} style={{padding:14,border:'1px solid #d3e7da',borderRadius:12,fontSize:15,color:'#123c30',background:'#fff'}}/></label>;
+ const field=(name:string,value:string,set:(v:string)=>void,min=0,max?:number)=><label style={{display:'grid',gap:7,fontSize:12,fontWeight:700,color:'#173e32',minWidth:0}}>{name}<input type="number" min={min} max={max} step="any" inputMode="decimal" value={value} onChange={e=>set(e.target.value)} style={{padding:14,border:'1px solid #d3e7da',borderRadius:12,fontSize:16,color:'#123c30',background:'#fff',width:'100%',minWidth:0,boxSizing:'border-box'}}/></label>;
  function download(){
   if(!data)return;
   const lines=['Month,Payment_NGN,Principal_NGN,Interest_NGN,Balance_NGN',...data.rows.map(x=>[x.month,x.payment.toFixed(2),x.principal.toFixed(2),x.interest.toFixed(2),x.balance.toFixed(2)].join(','))];
@@ -27,7 +27,7 @@ export default function MortgageCalculator(){
  <a href="/" style={{color:'#008c6e'}}>← Landshop Customer Portal</a><header style={{maxWidth:1150,margin:'25px auto 30px'}}><span style={{letterSpacing:3,fontSize:11,fontWeight:900,color:'#098e73'}}>LANDSHOP · GROW</span><h1 style={{fontSize:'clamp(34px,4.5vw,58px)',margin:'10px 0'}}>Mortgage & repayment calculator</h1><p>Calculate an illustrative repayment using a disclosed annual rate, equity contribution and term. This is not a credit decision or lender quote.</p></header>
  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,430px),1fr))',gap:24,maxWidth:1150,margin:'auto'}}>
   <section style={{background:'white',borderRadius:22,padding:'clamp(20px,4vw,32px)',border:'1px solid #deeee4',boxShadow:'0 20px 70px #073c2610'}}>
-   <h2>Financing assumptions</h2><div style={{display:'grid',gap:16,gridTemplateColumns:'repeat(2,minmax(0,1fr))'}}>
+   <h2>Financing assumptions</h2><div style={{display:'grid',gap:16,gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,190px),1fr))'}}>
     {field('Property value (₦)',price,setPrice)}
     {field('Equity contribution (%)',equity,setEquity,0,99)}
     {field('Annual rate (%) — enter verified APR',rate,setRate,0,100)}
@@ -41,7 +41,7 @@ export default function MortgageCalculator(){
   <section style={{background:'#063f35',color:'white',borderRadius:22,padding:'clamp(23px,4vw,38px)'}}>
    <span style={{textTransform:'uppercase',letterSpacing:2,fontSize:11}}>Illustrative monthly payment</span>
    <h2 style={{fontSize:'clamp(38px,5vw,64px)',margin:'12px 0 24px'}}>{data?fmt(data.fullMonthly):'Enter annual rate'}</h2>
-   <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:15}}>
+   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,150px),1fr))',gap:15}}>
     {data?[['Loan principal',fmt(data.loan)],['Equity deposit',fmt(data.deposit)],['Interest over term',fmt(data.interest)],['Upfront costs + equity',fmt(data.upfront)],['Total loan repayment',fmt(data.paymentTotal)],['Loan to income ratio',data.ratio===null?'—':data.ratio.toFixed(1)+'%']].map(([k,v])=><div key={k} style={{padding:'13px 0',borderBottom:'1px solid #396e60'}}><small style={{display:'block',color:'#afd2c5'}}>{k}</small><strong>{v}</strong></div>):<p style={{gridColumn:'1/-1'}}>A verified annual percentage rate is required to show a repayment estimate.</p>}
    </div>
    <p style={{fontSize:12,color:'#b2d4c8',lineHeight:1.7}}>Calculated with monthly amortization and fixed nominal APR, excluding variable lender charges unless entered. Annual insurance is allocated monthly. Not an offer of financing.</p>
