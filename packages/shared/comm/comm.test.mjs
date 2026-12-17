@@ -159,3 +159,21 @@ test('exports: CSV escaping and a valid XLSX zip', () => {
   const bytes = buildXlsx([{ name: 'Sheet', rows: [{ a: 1, b: 'two' }] }]);
   assert.equal(bytes[0], 0x50); assert.equal(bytes[1], 0x4b);
 });
+
+import { productForPath, isPrivatePath, cleanPath, scrollMarksReached, safeLabel, nextSession, timeBucket } from './tracking-rules.mjs';
+test('tracking: product detection, private paths and minimisation', () => {
+  assert.equal(productForPath('/develop/plans'), 'develop');
+  assert.equal(productForPath('/applications/grow'), 'grow');
+  assert.equal(productForPath('/mortgage-calculator'), 'mortgage');
+  assert.equal(productForPath('/estates/famous-gardens'), 'property');
+  assert.equal(productForPath('/about'), null);
+  assert.ok(isPrivatePath('/unsubscribe/abc') && isPrivatePath('/r/xyz') && isPrivatePath('/admin/automation-centre'));
+  assert.equal(cleanPath('/applications/3f2b6c1e-1111-4a2b-9c3d-1234567890ab?x=1'), '/applications/:id');
+  assert.deepEqual(scrollMarksReached(0.8, new Set([25])), [50, 75]);
+  assert.equal(safeLabel('Call 0803 123 4567'), null);
+  assert.equal(safeLabel('ada@example.com'), null);
+  assert.equal(safeLabel('  Apply   now '), 'Apply now');
+  assert.equal(nextSession({ id: 'abcdefghijklmnop', at: 0 }, 31 * 60 * 1000).fresh, true);
+  assert.equal(nextSession({ id: 'abcdefghijklmnop', at: 0 }, 60 * 1000).id, 'abcdefghijklmnop');
+  assert.equal(timeBucket(45), '30-60s');
+});

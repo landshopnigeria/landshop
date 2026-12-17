@@ -24,6 +24,8 @@ export const EVENT_TYPES = [
   'application_info_needed', 'application_approved', 'application_declined', 'payment_verified',
   'referral_joined', 'referral_reward_approved', 'referral_reward_paid', 'product_interest',
   'customer_inactive', 'customer_replied', 'opted_out', 'journey_signal', 'newsletter_subscribed',
+  // From the platform thread (migration 20261217120000, not applied yet).
+  'kyc_approved', 'kyc_rejected', 'payment_confirmed', 'reward_approved',
 ];
 export const STAGES = ['explored', 'engaged', 'started', 'submitted', 'stalled', 'converted', 'closed'];
 const UNIT_MS = { minutes: 60e3, hours: 3600e3, days: 86400e3 };

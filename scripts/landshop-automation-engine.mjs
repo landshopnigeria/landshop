@@ -253,7 +253,7 @@ async function dispatch(sb, { test }) {
         const html = linkify(msg.html, o.id, links);
         if (links.length) must(await sb.from('landshop_comm_links').insert(links), 'links');
         rendered = { subject: msg.subject, preview: msg.preview, text: msg.text.slice(0, 6000) };
-        result = await providers.email.send({ to: recipient, subject: (test ? '[TEST] ' : '') + msg.subject, html, text: msg.text, purpose: o.purpose, metadata: { outbox: o.id } });
+        result = await providers.email.send({ to: recipient, subject: (test ? '[TEST] ' : '') + msg.subject, html, text: msg.text, purpose: o.purpose, metadata: { outbox: o.id }, unsubscribeUrl: `${SITE}/api/comm/unsubscribe?token=${contact.unsubscribe_token}&channel=email` });
       } else if (o.channel === 'whatsapp') {
         recipient = contact.whatsapp_phone || contact.phone;
         const name = rule?.whatsapp_template_name || template.whatsapp_template_name;

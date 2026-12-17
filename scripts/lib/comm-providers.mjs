@@ -19,7 +19,7 @@ const outcome = (resp, data, idOf, name) => {
 export const postmark = {
   name: 'postmark', channel: 'email',
   configured: () => Boolean(v('LANDSHOP_POSTMARK_TRANSACTIONAL_TOKEN') && v('LANDSHOP_POSTMARK_TRANSACTIONAL_FROM')),
-  async send({ to, subject, html, text, purpose, tag, metadata }) {
+  async send({ to, subject, html, text, purpose, tag, metadata, unsubscribeUrl }) {
     const token = v('LANDSHOP_POSTMARK_TRANSACTIONAL_TOKEN');
     const from = v('LANDSHOP_POSTMARK_TRANSACTIONAL_FROM');
     if (!token || !from) return { status: 'failed', error: 'Email provider is not configured' };
@@ -32,6 +32,11 @@ export const postmark = {
         From: from, To: to, Subject: subject, HtmlBody: html, TextBody: text,
         MessageStream: purpose === 'marketing' ? (v('LANDSHOP_POSTMARK_BROADCAST_STREAM') || 'broadcast') : 'outbound',
         Tag: tag || 'LandshopAutomation', TrackOpens: true, TrackLinks: 'None', Metadata: metadata || {},
+        // One-click unsubscribe (RFC 8058) for marketing mail.
+        Headers: purpose === 'marketing' && unsubscribeUrl ? [
+          { Name: 'List-Unsubscribe', Value: `<${unsubscribeUrl}>` },
+          { Name: 'List-Unsubscribe-Post', Value: 'List-Unsubscribe=One-Click' },
+        ] : [],
       }),
     });
     const data = await json(resp);
