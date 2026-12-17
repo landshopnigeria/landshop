@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {requireLandshopStaff} from '../../../lib/admin-access';
 import CustomerExport from './CustomerExport';
+import AdminIcon from '../AdminIcon';
 export const dynamic='force-dynamic';
 export const metadata={title:'Customers | Landshop admin'};
 type Customer={id:string;full_name:string|null;email:string|null;phone:string|null;username:string|null;kyc_status:string|null;created_at:string;last_sign_in_at:string|null;applications:number;submitted:number;referrals:number};
@@ -30,7 +31,7 @@ export default async function Customers({searchParams}:{searchParams:Promise<{q?
     <td data-label="Applications">{c.submitted} submitted{c.applications>c.submitted?<small>{c.applications-c.submitted} draft</small>:null}</td>
     <td data-label="Referrals">{c.referrals}</td>
     <td data-label="ID check"><span className={'la-pill la-pill-'+(c.kyc_status||'none')}>{(c.kyc_status||'not started').replaceAll('_',' ')}</span></td>
-    <td><Link href={'/admin/users/'+c.id} className="la-row-link">Open →</Link></td>
+    <td><Link href={'/admin/customers/'+c.id} className="la-row-link">Open <AdminIcon name="arrow" size={14}/></Link></td>
    </tr>)}</tbody></table></div>}
   <p className="la-note">Showing {rows.length} of {all.length} records. Personal data is for Landshop customer service only.</p>
  </main>;

@@ -3,6 +3,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import Link from 'next/link';
 import {usePathname,useRouter} from 'next/navigation';
 import {commandNavigation} from './navigation';
+import AdminIcon from './AdminIcon';
 // Rebuilt admin shell (16 Dec 2026): Landshop deep green, orange, charcoal and mint.
 // Class names keep the cc- prefix so existing pages (editor, workflow canvas) still fit.
 export default function CommandWorkspace({children,email}:{children:React.ReactNode;email:string}){
@@ -22,21 +23,21 @@ export default function CommandWorkspace({children,email}:{children:React.ReactN
   <Link href="/admin" className="cc-brand" aria-label="Landshop admin dashboard"><img src="/media/logo-transparent.png" width="74" height="45" alt="Landshop"/><span>ADMIN<small>Landshop Nigeria</small></span></Link>
   <nav aria-label="Admin sections">{commandNavigation.map(g=><section key={g.group}>
    <button type="button" className="cc-nav-group-toggle" aria-expanded={!groups[g.group]} onClick={()=>setGroups(v=>({...v,[g.group]:!v[g.group]}))}><span>{g.group}</span><span aria-hidden="true">{groups[g.group]?'+':'−'}</span></button>
-   {!groups[g.group]&&g.items.map(([name,href,icon])=><Link prefetch={false} onClick={()=>{if(current?.href!==href)setPending(name)}} key={href} title={name} href={href} aria-current={current?.href===href?'page':undefined}><span className="cc-nav-icon" aria-hidden="true">{icon}</span><span className="cc-nav-label">{name}</span></Link>)}
+   {!groups[g.group]&&g.items.map(([name,href,icon])=><Link prefetch={false} onClick={()=>{if(current?.href!==href)setPending(name)}} key={href} title={name} href={href} aria-current={current?.href===href?'page':undefined}><span className="cc-nav-icon" aria-hidden="true"><AdminIcon name={icon} size={18}/></span><span className="cc-nav-label">{name}</span></Link>)}
   </section>)}</nav>
-  <div className="cc-sidebar-foot"><Link href="/staff?workspace=personal">Personal staff workspace →</Link><button type="button" className="la-collapse" onClick={()=>setCompact(v=>!v)} aria-label={compact?'Expand sidebar':'Collapse sidebar'}>{compact?'»':'« Collapse'}</button></div>
+  <div className="cc-sidebar-foot"><Link href="/staff?workspace=personal">Personal staff workspace <AdminIcon name="arrow" size={15}/></Link><button type="button" className="la-collapse" onClick={()=>setCompact(v=>!v)} aria-label={compact?'Expand sidebar':'Collapse sidebar'}><AdminIcon name="chevron" size={16} style={{transform:compact?'rotate(-90deg)':'rotate(90deg)'}}/>{compact?'':' Collapse'}</button></div>
  </aside>
  <div className="cc-main">
   {pending&&<div role="status" className="la-progress" aria-label={'Opening '+pending}/>}
   <header className="cc-topbar">
-   <button className="cc-menu" onClick={()=>setMobile(v=>!v)} aria-label="Open navigation" aria-expanded={mobile}>☰</button>
-   <button className="cc-desktop-collapse" aria-label={compact?'Expand navigation':'Collapse navigation'} onClick={()=>setCompact(v=>!v)}>{compact?'»':'«'}</button>
+   <button className="cc-menu" onClick={()=>setMobile(v=>!v)} aria-label="Open navigation" aria-expanded={mobile}><AdminIcon name="menu" size={20}/></button>
+   <button className="cc-desktop-collapse" aria-label={compact?'Expand navigation':'Collapse navigation'} onClick={()=>setCompact(v=>!v)}><AdminIcon name="chevron" size={18} style={{transform:compact?'rotate(-90deg)':'rotate(90deg)'}}/></button>
    <span className="cc-crumb">{current?.group||'Admin'} <span aria-hidden="true">/</span> <strong>{current?.name||'Record details'}</strong></span>
    <div className="cc-search" role="search">
-    <input ref={input} aria-label="Search admin pages" placeholder="Search pages…" value={search} onFocus={()=>setOpen(true)} onBlur={()=>setTimeout(()=>setOpen(false),150)} onChange={e=>{setSearch(e.target.value);setOpen(true)}} onKeyDown={e=>{if(e.key==='Enter'&&matches[0]){router.push(matches[0].href);setOpen(false);setSearch('')}}}/><kbd>Ctrl K</kbd>
+    <AdminIcon name="search" size={17} className="la-search-icon"/><input ref={input} aria-label="Search admin pages" placeholder="Search pages…" value={search} onFocus={()=>setOpen(true)} onBlur={()=>setTimeout(()=>setOpen(false),150)} onChange={e=>{setSearch(e.target.value);setOpen(true)}} onKeyDown={e=>{if(e.key==='Enter'&&matches[0]){router.push(matches[0].href);setOpen(false);setSearch('')}}}/><kbd>Ctrl K</kbd>
     {open&&<div className="cc-search-results">{matches.length?matches.map(x=><Link href={x.href} key={x.href} onClick={()=>{setOpen(false);setSearch('')}}>{x.name}<small>{x.group}</small></Link>):<p>No page matches “{search}”.</p>}</div>}
    </div>
-   <div className="cc-account"><a className="la-site-link" href="https://www.landshopnigeria.com/" target="_blank" rel="noreferrer">View website ↗</a><span className="cc-avatar" title={email} aria-label={'Signed in as '+email}>{initials}</span></div>
+   <div className="cc-account"><a className="la-site-link" href="https://www.landshopnigeria.com/" target="_blank" rel="noreferrer">View website <AdminIcon name="external" size={15}/></a><span className="cc-avatar" title={email} aria-label={'Signed in as '+email}>{initials}</span></div>
   </header>
   {focus&&<button className="cc-exit-focus" onClick={()=>{setFocus(false);window.dispatchEvent(new CustomEvent('landshop-canvas-restore'))}}>↙ Exit full canvas</button>}
   <div className="cc-page" key={path}>{children}</div>

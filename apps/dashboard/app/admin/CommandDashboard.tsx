@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AdminIcon from './AdminIcon';
 type Week={label:string;signups:number;applications:number};
 type Props={
  metrics:Record<string,number|null>;weeks:Week[];byStatus:Record<string,number>;byKind:Record<string,number>;
@@ -42,17 +43,17 @@ export default function CommandDashboard({metrics:m,weeks,byStatus,byKind,recent
  const queued=(automation.messages.queued||0)+(automation.messages.retry||0)+(automation.messages.leased||0);
  const failed=(automation.messages.failed||0)+(automation.messages.uncertain||0);
  const kpis=[
-  {label:'Customers',value:m.customers,note:num(m.newCustomers)+' new this week',href:'/admin/customers',icon:'◉'},
-  {label:'Applications submitted',value:m.submitted,note:num(byStatus.submitted||0)+' waiting for review',href:'/admin/applications?status=submitted',icon:'▤'},
-  {label:'Website enquiries',value:m.enquiries,note:num(m.openEnquiries)+' still open',href:'/admin/enquiries',icon:'✉'},
-  {label:'Referral sign-ups',value:m.referrals,note:'Customers who joined with a link',href:'/admin/reports/referrals',icon:'⇄'}
+  {label:'Customers',value:m.customers,note:num(m.newCustomers)+' new this week',href:'/admin/customers',icon:'users' as const},
+  {label:'Applications submitted',value:m.submitted,note:num(byStatus.submitted||0)+' waiting for review',href:'/admin/applications?status=submitted',icon:'document' as const},
+  {label:'Website enquiries',value:m.enquiries,note:num(m.openEnquiries)+' still open',href:'/admin/enquiries',icon:'mail' as const},
+  {label:'Referral sign-ups',value:m.referrals,note:'Customers who joined with a link',href:'/admin/reports/referrals',icon:'share' as const}
  ];
  return <main className="la-overview">
   <header className="la-hero">
    <div><small>Landshop admin</small><h1>Good to see you. Here is <em>today at a glance.</em></h1><p>Customers, applications, enquiries and automatic messages in one place.</p></div>
    <div className="la-hero-actions"><Link href="/admin/customers" className="la-btn la-btn-orange">View customers</Link><Link href="/admin/reports" className="la-btn la-btn-ghost">Export records</Link></div>
   </header>
-  <section className="la-kpis" aria-label="Key figures">{kpis.map(k=><Link key={k.label} href={k.href} className="la-kpi"><span className="la-kpi-icon" aria-hidden="true">{k.icon}</span><small>{k.label}</small><strong>{num(k.value)}</strong><em>{k.note}</em></Link>)}</section>
+  <section className="la-kpis" aria-label="Key figures">{kpis.map(k=><Link key={k.label} href={k.href} className="la-kpi"><span className="la-kpi-icon" aria-hidden="true"><AdminIcon name={k.icon} size={20}/></span><small>{k.label}</small><strong>{num(k.value)}</strong><em>{k.note}</em></Link>)}</section>
   <div className="la-grid-2">
    <section className="la-card la-span-2"><div className="la-card-head"><h2>Growth over the last 12 weeks</h2><Link href="/admin/reports">Reports →</Link></div><TrendChart weeks={weeks}/></section>
    <section className="la-card"><div className="la-card-head"><h2>Application pipeline</h2><Link href="/admin/applications">Open queue →</Link></div>
@@ -69,10 +70,10 @@ export default function CommandDashboard({metrics:m,weeks,byStatus,byKind,recent
     {recentCustomers.length?<ul className="la-list">{recentCustomers.map(c=><li key={c.id}><Link href={'/admin/users/'+c.id}><span className="la-initial" aria-hidden="true">{(c.full_name||c.email||'?').slice(0,1).toUpperCase()}</span><span><strong>{c.full_name||'Name not given'}</strong><small>{c.email||'No email'} · joined {date(c.created_at)}</small></span><em>{c.submitted?c.submitted+' app'+(c.submitted>1?'s':''):'No apps'}</em></Link></li>)}</ul>:<p className="la-empty">No customers yet.</p>}
    </section>
    <section className="la-card"><div className="la-card-head"><h2>Latest applications</h2><Link href="/admin/applications">View all →</Link></div>
-    {recentApplications.length?<ul className="la-list">{recentApplications.map(a=><li key={a.id}><Link href={'/admin/applications/'+a.id}><span className="la-initial" aria-hidden="true">▤</span><span><strong>{PLAN[a.kind]||label(a.kind)}</strong><small>LS-{a.id.slice(0,8).toUpperCase()} · {date(a.created_at)}</small></span><em className={'la-pill la-pill-'+a.status}>{a.status==='review'?'In review':label(a.status)}</em></Link></li>)}</ul>:<p className="la-empty">No submitted applications yet.</p>}
+    {recentApplications.length?<ul className="la-list">{recentApplications.map(a=><li key={a.id}><Link href={'/admin/applications/'+a.id}><span className="la-initial" aria-hidden="true"><AdminIcon name="document" size={17}/></span><span><strong>{PLAN[a.kind]||label(a.kind)}</strong><small>LS-{a.id.slice(0,8).toUpperCase()} · {date(a.created_at)}</small></span><em className={'la-pill la-pill-'+a.status}>{a.status==='review'?'In review':label(a.status)}</em></Link></li>)}</ul>:<p className="la-empty">No submitted applications yet.</p>}
    </section>
    <section className="la-card"><div className="la-card-head"><h2>Latest enquiries</h2><Link href="/admin/enquiries">View all →</Link></div>
-    {recentEnquiries.length?<ul className="la-list">{recentEnquiries.map(e=><li key={e.id}><Link href="/admin/enquiries"><span className="la-initial" aria-hidden="true">✉</span><span><strong>{e.full_name||'Website visitor'}</strong><small>{e.topic||'General enquiry'} · {date(e.created_at)}</small></span><em className="la-pill">{label(e.status||'new')}</em></Link></li>)}</ul>:<p className="la-empty">No enquiries yet.</p>}
+    {recentEnquiries.length?<ul className="la-list">{recentEnquiries.map(e=><li key={e.id}><Link href="/admin/enquiries"><span className="la-initial" aria-hidden="true"><AdminIcon name="mail" size={17}/></span><span><strong>{e.full_name||'Website visitor'}</strong><small>{e.topic||'General enquiry'} · {date(e.created_at)}</small></span><em className="la-pill">{label(e.status||'new')}</em></Link></li>)}</ul>:<p className="la-empty">No enquiries yet.</p>}
    </section>
   </div>
  </main>;

@@ -18,7 +18,7 @@ assert(screen.includes('/admin/properties/readiness'),'Property checklist must r
 assert(screen.includes('/admin/automation'),'Draft workflow authoring must remain accessible');
 assert(screen.includes('https://portal.landshopnigeria.com/applications'),'Genuine customer application intake must remain accessible');
 // 16 Dec 2026 (later): owner brought the full admin dashboard back.
-assert(nav.includes("['Operational readiness','/admin/operations/readiness','✓']")&&nav.includes("['Website editor','/admin/content','✎']")&&nav.includes("['Automatic messages','/admin/messages','⟳']"),'Admin navigation must reach readiness, the website editor and automatic messages');
+assert(nav.includes("['Operational readiness','/admin/operations/readiness','check']")&&nav.includes("['Website editor','/admin/content','settings']")&&nav.includes("['Automatic messages','/admin/messages','refresh']"),'Admin navigation must reach readiness, the website editor and automatic messages');
 assert(!/supabaseServiceRole|SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY/.test(screen),'Do not expose privileged credentials in the dashboard');
 assert(!/\.insert\(|\.update\(|\.delete\(|\.rpc\(/.test(screen),'Readiness screen must be read-only');
 
