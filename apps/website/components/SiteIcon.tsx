@@ -1,7 +1,10 @@
 import type {SVGProps} from 'react';
-export type SiteIconName='home'|'building'|'land'|'chart'|'briefcase'|'users'|'shield'|'document'|'wallet'|'key'|'compass'|'calendar'|'help'|'mail'|'phone'|'pin'|'search'|'menu'|'close'|'chevron'|'arrow'|'external'|'book'|'heart'|'sparkles'|'clock'|'grid'|'list'|'camera'|'check'|'calculator'|'settings'|'share'|'copy';
+export type SiteIconName='bars'|'user'|'headset'|'home'|'building'|'land'|'chart'|'briefcase'|'users'|'shield'|'document'|'wallet'|'key'|'compass'|'calendar'|'help'|'mail'|'phone'|'pin'|'search'|'menu'|'close'|'chevron'|'arrow'|'external'|'book'|'heart'|'sparkles'|'clock'|'grid'|'list'|'camera'|'check'|'calculator'|'settings'|'share'|'copy';
 const paths:Record<SiteIconName,string>={
  home:'m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
+ bars:'M5 20v-6 M12 20V9 M19 20V4',
+ user:'M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5',
+ headset:'M4 15v-3a8 8 0 0 1 16 0v3 M4 14h3v6H5a1 1 0 0 1-1-1z M20 14h-3v6h2a1 1 0 0 0 1-1z M17 20c0 1.5-2 2-5 2',
  building:'M3 21h18 M5 21V7l7-4 7 4v14 M9 10h.01 M15 10h.01 M9 14h.01 M15 14h.01 M10 21v-4h4v4',
  land:'M3 17l6-7 4 4 7-9 M3 21h18 M17 5h3v3',
  chart:'M3 3v18h18 M7 16l5-5 4 3 4-7 M17 7h3v3',

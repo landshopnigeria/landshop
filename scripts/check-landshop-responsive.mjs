@@ -96,7 +96,8 @@ try{
      const navChevrons=allIcons.filter(icon=>icon.matches('.ls-site-chrome .ls-primary-nav .ls-nav-toggle .ls-icon-chevron'));
      // Approved: 19px icons and search, 18.5px short arrows and V carets.
      // The scroll button's arrow is a little larger, as the owner asked (16 Dec 2026).
-     const actionIcons=icons.filter(icon=>!navChevrons.includes(icon)&&!icon.closest('.ls-scroll-dir'));
+     // Owner round 8 (17 Dec 2026): the mobile menu rows use the larger orange icons of the owner's reference.
+     const actionIcons=icons.filter(icon=>!navChevrons.includes(icon)&&!icon.closest('.ls-scroll-dir')&&!icon.matches('.ls-m-icon')&&!icon.closest('.ls-mobile-bottom'));
      // Classify search separately so its intentional compact sizing is validated.
      const directionalIcons=actionIcons.filter(icon=>icon.classList.contains('ls-icon-directional'));
      const searchPath='M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z m6-2 5 5';
@@ -169,8 +170,8 @@ try{
       layout.navBottom>=layout.heroBottom||
       layout.headlineTop<layout.navBottom+15)
     errors.push('V31 overlay '+width+'px: header must be on hero with separate headline: '+JSON.stringify(layout));
-   // Owner round 7 (16 Dec 2026): bigger typed titles, about two lines: 64px desktop, 38px phone.
-   const expectedTitle=width>700?'64px':'38px';
+   // Owner round 8 (17 Dec 2026): larger titles again: 72px desktop, 60px tablet, 44px phone, 38px small phone.
+   const expectedTitle=width>1100?'72px':width>700?'60px':width>360?'44px':'38px';
    if(layout.titleSize!==expectedTitle)
     errors.push('Hero title at '+width+'px must be '+expectedTitle+', got '+layout.titleSize);
    const heroPresentation=await motionPage.evaluate(()=>{
