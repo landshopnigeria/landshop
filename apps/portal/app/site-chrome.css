@@ -801,3 +801,15 @@ html body button.ls-scroll-dir svg.ls-icon.ls-icon-directional{width:24px!import
 .ls-scroll-dir.is-down svg{transform:rotate(90deg)}
 @media (max-width:640px){.ls-scroll-dir{width:46px;height:46px;right:12px;bottom:14px}}
 @media (prefers-reduced-motion:reduce){.ls-scroll-dir,.ls-scroll-dir svg{transition:none}}
+@media (max-width:1050px){
+ html body .ls24-footer-main>*{min-width:0}}
+@media (max-width:1050px){
+ html body .ls24-footer-main a,html body .ls24-footer-main p,html body .ls24-footer-main li{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:720px){
+ html body .ls24-footer-main{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:720px){
+ html body .ls24-footer-main .ls24-brand-col,html body .ls24-footer-main .ls24-footer-media{grid-column:1/-1;max-width:100%}}
+@media (max-width:720px){
+ html body .ls24-footer-main .ls24-footer-col:last-of-type{grid-column:1/-1}}
+@media (max-width:720px){
+ html body .ls24-footer-main a,html body .ls24-footer-main p,html body .ls24-footer-main li{overflow-wrap:break-word}}
