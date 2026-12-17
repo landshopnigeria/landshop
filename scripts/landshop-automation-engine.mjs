@@ -148,6 +148,11 @@ async function executeActions(sb, cfg, run, workflow, actions, event) {
 
 async function step(sb, cfg, run, workflow, ctx, resume) {
   const graph = workflow.active_graph || workflow.draft_graph;
+  // Conditions may check consent flags; load them (never names or addresses) once.
+  if (!ctx.contact && run.contact_id) {
+    const c = await sb.from('landshop_comm_contacts').select('marketing_consent,whatsapp_opt_in,sms_opt_in,status,timezone').eq('id', run.contact_id).maybeSingle();
+    ctx = { ...ctx, contact: c.data || {} };
+  }
   const { actions, state } = advance(run, graph, ctx, new Date(), resume);
   await executeActions(sb, cfg, run, workflow, actions, ctx.event);
   const patch = { status: state.status, current_node: state.current_node, waiting_until: state.waiting_until, context: state.context, updated_at: new Date().toISOString(), error_code: state.error || null };

@@ -64,6 +64,7 @@ jobs:
         run: |
           node scripts/landshop-communication-dispatch.mjs --self-test
           node scripts/landshop-automation-engine.mjs --self-test
+          node scripts/build-comm-journeys.mjs --check
       - name: Automation engine (journeys run in test mode unless explicitly live)
         if: github.event_name == 'schedule' && vars.LANDSHOP_AUTOMATION_ENGINE_ENABLED == 'true'
         env:
