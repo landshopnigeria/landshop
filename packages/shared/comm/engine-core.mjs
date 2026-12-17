@@ -52,6 +52,7 @@ export function durationMs(d) {
 }
 
 /** Problems that block saving/activation. Returns an array of plain-English strings. */
+/** @param {any} input @param {{templates?: Set<string>|null}} [opts] @returns {string[]} */
 export function validateGraph(input, { templates = null } = {}) {
   const g = normaliseGraph(input);
   const issues = [];
