@@ -27,15 +27,15 @@ export const productLogos:Record<SolutionSlug,string>={
 export const heroSlides=[
  {slug:'develop' as const,first:'Own Land or a Home,',second:'1% Down',
   line:'Start with 1% and spread the rest over up to 10 years. Verified estates, full documents.',
-  button:'Explore Develop',href:'/develop',
+  button:'Get Started',href:'/develop',
   image:'/estates/green-island/residential-concept.webp',mobileImage:'/estates/green-island/residential-concept.webp'},
  {slug:'incubate' as const,first:'Own Property',second:'Together',
   line:'Shared ownership. Buy a slot with others and keep 70% of the value your property earns.',
-  button:'Explore Incubate',href:'/incubate',
+  button:'Get Started',href:'/incubate',
   image:'/owner/2026/famous-gardens-homepage-2026-11-desktop.jpg',mobileImage:'/owner/2026/famous-gardens-homepage-2026-11-mobile.jpg'},
  {slug:'grow' as const,first:'Own Your Home',second:'With 20% Down',
   line:'Mortgages from 20% down, with up to 30 years to pay.',
-  button:'Explore Grow',href:'/grow',secondary:'Calculate my loan',secondaryHref:'/loan-calculator',
+  button:'Get Started',href:'/grow',secondary:'Calculate my loan',secondaryHref:'/loan-calculator',
   image:'/estates/maiyegun-beach-estate/coastal-site.webp',mobileImage:'/estates/maiyegun-beach-estate/coastal-site.webp'}
 ];
 
