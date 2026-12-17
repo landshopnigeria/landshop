@@ -203,7 +203,7 @@ def check(kind: str, route: str, expected: str | None):
         for removed in ('lsap-location-track', 'lsap-product-track'):
             if removed in html:
                 raise AssertionError("Section removed by the owner has returned: " + removed)
-        for label in ("Company", "Insights", "Contact Us", "Partner with us", "Explore Develop"):
+        for label in ("Company", "Insights", "Contact Us", "Partner with us", "Get Started"):
             if label not in visible:
                 raise AssertionError("Owner-approved homepage text missing: " + label)
         for label in ("Previous slide","Next slide"):
@@ -322,7 +322,7 @@ def verify_source() -> None:
     if "Realtor Portal" in nav:
         raise AssertionError("Realtor Portal link was removed by the owner and has returned")
     for marker in ("{label:'Company'", 'href="/insights"', 'href="/contact"', ">Contact Us<", ">Partner with us<",
-                   "const partnerWithUs='/contact'", '>Become a realtor<', 'ls-company-drop', 'className="ls-global-search"'):
+                   "const partnerWithUs='/contact'", '>Become a realtor<', 'ls-company-drop', 'className="ls-global-search ls-search-icon-only"'):
         if marker not in nav:
             raise AssertionError("Owner-approved navigation item missing: " + marker)
     for label in ("Insights", "Contact Us"):
@@ -341,11 +341,11 @@ def verify_source() -> None:
     required = (
         # 16 Dec 2026 owner document: slide words change, slide photos stay as approved.
         "first:'Own Land or a Home,',second:'1% Down'",
-        "button:'Explore Develop',href:'/develop'",
+        "button:'Get Started',href:'/develop'",
         "first:'Own Property',second:'Together'",
-        "button:'Explore Incubate',href:'/incubate'",
+        "button:'Get Started',href:'/incubate'",
         "first:'Own Your Home',second:'With 20% Down'",
-        "button:'Explore Grow',href:'/grow',secondary:'Calculate my loan',secondaryHref:'/loan-calculator'",
+        "button:'Get Started',href:'/grow',secondary:'Calculate my loan',secondaryHref:'/loan-calculator'",
         "image:'/owner/2026/famous-gardens-homepage-2026-11-desktop.jpg',mobileImage:'/owner/2026/famous-gardens-homepage-2026-11-mobile.jpg'",
     )
     for marker in required:

@@ -37,7 +37,10 @@ if set(paths) != {"arrow", "external", "chevron"} or paths["arrow"] != paths["ex
 if paths.get("chevron") != "M5.5 9l6.5 6.5L18.5 9":
     violations.append("Navbar dropdown indicators must use the approved V-shaped chevron")
 header = (site / "components/SiteHeader.tsx").read_text(encoding="utf-8")
-if '<SiteIcon name="search" size={19}/>' not in header or '<SiteIcon name="arrow" size={18.5}/></button>' not in header:
+# Owner round 8 (17 Dec 2026): the header search is a 19px magnifier icon that opens a pop-up;
+# the pop-up's "See all results" link carries the approved 18.5px arrow.
+search_popup = (site / "components/SiteSearch.tsx").read_text(encoding="utf-8")
+if '<SiteIcon name="search" size={19}/>' not in header or '<SiteIcon name="arrow" size={18.5}/>' not in search_popup:
     violations.append("Search must use a 19px magnifier and an 18.5px arrow")
 if "Clear choices. More room to explore." in header or "No internal scrolling" in header:
     violations.append("Preview-only footer text must not ship in navigation")
