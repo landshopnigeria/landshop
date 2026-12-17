@@ -3,6 +3,7 @@ import {useEffect,useMemo,useRef,useState,type FormEvent,type ReactNode} from 'r
 import {browserSupabase} from '../../lib/supabase-browser';
 import {accountHome} from '../../../../packages/shared/account-home';
 import {assertLandshopPasswordSafe} from '../../../../packages/shared/landshop-password-screen';
+import {checkIdentity,firstBlockMessage} from '../../../../packages/shared/identity-check';
 import {MobileReferralPanel,MobileActivityPanel} from './MobileMemberPanels';
 
 export type Screen='splash'|'onboarding'|'signup'|'signin'|'verify'|'reset'|'home'|'explore'|'property'|'inspection'|'mortgage'|'saved'|'referrals'|'notices'|'profile';
@@ -115,6 +116,7 @@ export default function MobileApp({initialScreen='onboarding'}:{initialScreen?:S
   e.preventDefault();if(busy)return;setFeedback('');
   if(signupStep===1){
    if(!first.trim()||!last.trim()||!validEmail(email)||!(/^\+?[0-9 ()-]{8,20}$/.test(phone)))return setFeedback('Enter your name, valid email and telephone number.');
+   const issue=firstBlockMessage(checkIdentity({name:first.trim()+' '+last.trim(),email,phone,phoneRequired:true}));if(issue)return setFeedback(issue);
    setSignupStep(2);return;
   }
   setBusy(true);
