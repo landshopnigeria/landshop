@@ -10,11 +10,14 @@ on:
         options:
           - preview
           - send
+          - test-sends
+          - check-providers
         default: preview
   push:
     branches: [main]
     paths:
       - 'scripts/landshop-communication-dispatch.mjs'
+      - 'scripts/landshop-automation-engine.mjs'
       - 'scripts/landshop-communications-readiness.mjs'
       - '.github/workflows/landshop-communication-outbound.yml'
 permissions:
@@ -24,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   dispatch:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.LANDSHOP_COMM_LIVE_ENABLED == 'true')
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.LANDSHOP_COMM_LIVE_ENABLED == 'true' || vars.LANDSHOP_AUTOMATION_ENGINE_ENABLED == 'true')
     runs-on: ubuntu-latest
     environment: landshop-production
     timeout-minutes: 15
@@ -57,24 +60,57 @@ jobs:
           LANDSHOP_TERMII_API_KEY: ${{ secrets.LANDSHOP_TERMII_API_KEY }}
           LANDSHOP_TERMII_SENDER_ID: ${{ vars.LANDSHOP_TERMII_SENDER_ID }}
         run: node scripts/landshop-communications-readiness.mjs
-      - name: Validate dispatch logic without sending
-        run: node scripts/landshop-communication-dispatch.mjs --self-test
-      - name: Run scheduled outbound dispatcher with strict authorization
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'send')
+      - name: Validate dispatch and automation logic without sending
+        run: |
+          node scripts/landshop-communication-dispatch.mjs --self-test
+          node scripts/landshop-automation-engine.mjs --self-test
+      - name: Automation engine (journeys run in test mode unless explicitly live)
+        if: github.event_name == 'schedule' && vars.LANDSHOP_AUTOMATION_ENGINE_ENABLED == 'true'
         env:
+          LANDSHOP_AUTOMATION_LIVE: ${{ vars.LANDSHOP_AUTOMATION_LIVE || 'false' }}
+          LANDSHOP_SUPABASE_URL: ${{ vars.LANDSHOP_SUPABASE_URL || 'https://iwkfagzkogzidrbbezds.supabase.co' }}
+          LANDSHOP_SUPABASE_SECRET_KEY: ${{ secrets.LANDSHOP_SUPABASE_SECRET_KEY }}
+          LANDSHOP_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.LANDSHOP_SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/landshop-automation-engine.mjs --engine
+      - name: Provider connection check or controlled test sends
+        if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'test-sends' || inputs.mode == 'check-providers')
+        env:
+          LANDSHOP_COMM_TEST_ENABLED: ${{ vars.LANDSHOP_COMM_TEST_ENABLED || 'false' }}
           LANDSHOP_COMM_LIVE_ENABLED: ${{ vars.LANDSHOP_COMM_LIVE_ENABLED || 'false' }}
           LANDSHOP_COMM_ROTATION_CONFIRMED: ${{ vars.LANDSHOP_COMM_ROTATION_CONFIRMED || 'false' }}
           LANDSHOP_COMM_EMAIL_LIVE: ${{ vars.LANDSHOP_COMM_EMAIL_LIVE || 'false' }}
           LANDSHOP_COMM_WHATSAPP_LIVE: ${{ vars.LANDSHOP_COMM_WHATSAPP_LIVE || 'false' }}
           LANDSHOP_COMM_SMS_LIVE: ${{ vars.LANDSHOP_COMM_SMS_LIVE || 'false' }}
-          LANDSHOP_COMM_BATCH_SIZE: ${{ vars.LANDSHOP_COMM_BATCH_SIZE || '5' }}
+          LANDSHOP_COMM_BATCH_SIZE: ${{ vars.LANDSHOP_COMM_BATCH_SIZE || '10' }}
           LANDSHOP_SUPABASE_URL: ${{ vars.LANDSHOP_SUPABASE_URL || 'https://iwkfagzkogzidrbbezds.supabase.co' }}
           LANDSHOP_SUPABASE_SECRET_KEY: ${{ secrets.LANDSHOP_SUPABASE_SECRET_KEY }}
           LANDSHOP_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.LANDSHOP_SUPABASE_SERVICE_ROLE_KEY }}
-          LANDSHOP_POSTMARK_TRANSACTIONAL_TOKEN: ${{ secrets.LANDSHOP_POSTMARK_TRANSACTIONAL_TOKEN || secrets.LANDSHOP_POSTMARK_BROADCAST_TOKEN }}
-          LANDSHOP_POSTMARK_TRANSACTIONAL_FROM: ${{ vars.LANDSHOP_POSTMARK_TRANSACTIONAL_FROM || vars.LANDSHOP_NEWSLETTER_FROM }}
+          LANDSHOP_POSTMARK_TRANSACTIONAL_TOKEN: ${{ secrets.LANDSHOP_POSTMARK_TRANSACTIONAL_TOKEN }}
+          LANDSHOP_POSTMARK_TRANSACTIONAL_FROM: ${{ vars.LANDSHOP_POSTMARK_TRANSACTIONAL_FROM }}
+          LANDSHOP_POSTMARK_BROADCAST_STREAM: ${{ vars.LANDSHOP_POSTMARK_BROADCAST_STREAM || 'broadcast' }}
           LANDSHOP_WHATSAPP_ACCESS_TOKEN: ${{ secrets.LANDSHOP_WHATSAPP_ACCESS_TOKEN }}
           LANDSHOP_WHATSAPP_PHONE_NUMBER_ID: ${{ vars.LANDSHOP_WHATSAPP_PHONE_NUMBER_ID }}
           LANDSHOP_TERMII_API_KEY: ${{ secrets.LANDSHOP_TERMII_API_KEY }}
           LANDSHOP_TERMII_SENDER_ID: ${{ vars.LANDSHOP_TERMII_SENDER_ID }}
-        run: node scripts/landshop-communication-dispatch.mjs --send
+        run: node scripts/landshop-automation-engine.mjs ${{ inputs.mode == 'test-sends' && '--test-sends' || '--check' }}
+      - name: Send queued messages with strict authorization (rules, journeys and inbox replies)
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'send')
+        env:
+          LANDSHOP_COMM_TEST_ENABLED: ${{ vars.LANDSHOP_COMM_TEST_ENABLED || 'false' }}
+          LANDSHOP_COMM_LIVE_ENABLED: ${{ vars.LANDSHOP_COMM_LIVE_ENABLED || 'false' }}
+          LANDSHOP_COMM_ROTATION_CONFIRMED: ${{ vars.LANDSHOP_COMM_ROTATION_CONFIRMED || 'false' }}
+          LANDSHOP_COMM_EMAIL_LIVE: ${{ vars.LANDSHOP_COMM_EMAIL_LIVE || 'false' }}
+          LANDSHOP_COMM_WHATSAPP_LIVE: ${{ vars.LANDSHOP_COMM_WHATSAPP_LIVE || 'false' }}
+          LANDSHOP_COMM_SMS_LIVE: ${{ vars.LANDSHOP_COMM_SMS_LIVE || 'false' }}
+          LANDSHOP_COMM_BATCH_SIZE: ${{ vars.LANDSHOP_COMM_BATCH_SIZE || '10' }}
+          LANDSHOP_SUPABASE_URL: ${{ vars.LANDSHOP_SUPABASE_URL || 'https://iwkfagzkogzidrbbezds.supabase.co' }}
+          LANDSHOP_SUPABASE_SECRET_KEY: ${{ secrets.LANDSHOP_SUPABASE_SECRET_KEY }}
+          LANDSHOP_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.LANDSHOP_SUPABASE_SERVICE_ROLE_KEY }}
+          LANDSHOP_POSTMARK_TRANSACTIONAL_TOKEN: ${{ secrets.LANDSHOP_POSTMARK_TRANSACTIONAL_TOKEN }}
+          LANDSHOP_POSTMARK_TRANSACTIONAL_FROM: ${{ vars.LANDSHOP_POSTMARK_TRANSACTIONAL_FROM }}
+          LANDSHOP_POSTMARK_BROADCAST_STREAM: ${{ vars.LANDSHOP_POSTMARK_BROADCAST_STREAM || 'broadcast' }}
+          LANDSHOP_WHATSAPP_ACCESS_TOKEN: ${{ secrets.LANDSHOP_WHATSAPP_ACCESS_TOKEN }}
+          LANDSHOP_WHATSAPP_PHONE_NUMBER_ID: ${{ vars.LANDSHOP_WHATSAPP_PHONE_NUMBER_ID }}
+          LANDSHOP_TERMII_API_KEY: ${{ secrets.LANDSHOP_TERMII_API_KEY }}
+          LANDSHOP_TERMII_SENDER_ID: ${{ vars.LANDSHOP_TERMII_SENDER_ID }}
+        run: node scripts/landshop-automation-engine.mjs --dispatch

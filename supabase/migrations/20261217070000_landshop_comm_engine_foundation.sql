@@ -221,7 +221,7 @@ alter table public.landshop_comm_outbox
  add column if not exists is_test boolean not null default false;
 do $$ begin
  alter table public.landshop_comm_outbox add constraint landshop_comm_outbox_source_ck
-  check (rule_id is not null or run_id is not null);
+  check (rule_id is not null or run_id is not null or is_test);
  alter table public.landshop_comm_outbox add constraint landshop_comm_outbox_idem_ck
   check (idempotency_key is null or char_length(idempotency_key) between 8 and 200);
  alter table public.landshop_comm_outbox add constraint landshop_comm_outbox_node_ck
@@ -456,7 +456,7 @@ create table if not exists public.landshop_comm_messages(
  attachments jsonb not null default '[]'::jsonb check (jsonb_typeof(attachments)='array' and pg_column_size(attachments)<=4096),
  call_outcome text check (call_outcome is null or call_outcome in ('answered','no_answer','busy','voicemail','wrong_number','callback_requested')),
  call_duration_seconds integer check (call_duration_seconds is null or call_duration_seconds between 0 and 86400),
- status text not null default 'recorded' check (status in ('recorded','queued','sent','delivered','read','failed')),
+ status text not null default 'recorded' check (status in ('recorded','queued','sending','sent','delivered','read','failed')),
  author_id uuid references auth.users(id) on delete set null,
  handled_at timestamptz,
  occurred_at timestamptz not null default now(),
@@ -560,7 +560,11 @@ insert into public.landshop_comm_settings(key,value,description) values
  ('reply_pauses_marketing','{"enabled":true,"days":14}',
   'When a customer replies, promotional follow-ups pause and the conversation goes to customer service.'),
  ('event_retention','{"raw_event_months":13}',
-  'Raw behavioural events are kept 13 months, then only aggregates remain.')
+  'Raw behavioural events are kept 13 months, then only aggregates remain.'),
+ ('abandon_after_hours','{"hours":24}',
+  'An application draft untouched for this long counts as abandoned and can start a reminder journey.'),
+ ('inactive_after_days','{"days":30}',
+  'A customer interest with no activity for this long is marked stalled and can start a re-engagement journey.')
 on conflict(key) do nothing;
 
 -- ---------------------------------------------------------------------------
