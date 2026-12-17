@@ -1,4 +1,5 @@
 'use client';
+import {cardImage} from '../lib/responsive-image';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import ApprovedArrow from './ApprovedArrow';
@@ -81,7 +82,7 @@ function ShowcaseRail({items,label}:{items:Item[];label:string}){
    {items.map(item=><article className="ls-about-carousel-card" key={item.href}>
     {isService?<span className="ls-about-service-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={serviceIcons[item.icon||'advisory']}/></svg></span>
     :<Link href={item.href} className="ls-about-carousel-image" aria-label={'Explore '+item.title}>
-     <img src={item.image} alt={item.alt} loading="lazy" decoding="async"/>
+     <img src={item.image} {...cardImage(item.image)} alt={item.alt} loading="lazy" decoding="async"/>
     </Link>}
     <div className="ls-about-carousel-copy">
      {item.logo&&<img className="ls-about-product-logo" src={item.logo} alt={item.title+' brand mark'} loading="lazy" decoding="async"/>}

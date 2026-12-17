@@ -1,33 +1,43 @@
 import {NextResponse} from 'next/server';
 export const dynamic='force-dynamic';
+import {solutionCards} from '../../lib/social-housing';
+import {guides} from '../../lib/guides';
+// GEO (17 Dec 2026): AI assistants read this file to describe Landshop. It now follows the
+// current site (social housing: Develop, Incubate, Grow) and is built from the same content
+// the pages use, so it cannot drift from what visitors see.
+const site='https://www.landshopnigeria.com';
 const body=`# Landshop Nigeria
 
-Official website: https://www.landshopnigeria.com/
-Business: Landshop Limited: Nigerian real estate acquisition, estate development, mortgage guidance and shared-ownership enquiries.
-Contact: https://www.landshopnigeria.com/contact
-Primary market: Nigeria
+> Landshop Limited is a Nigerian social housing company. It helps working Nigerians own land or a home on the income they have today, through three products: Develop, Incubate and Grow.
 
-## Authoritative information
-- About Landshop: https://www.landshopnigeria.com/about
-- Product overview: https://www.landshopnigeria.com/products
-- Develop: https://www.landshopnigeria.com/plans/develop
-- Incubate (future shared ownership interests, not an authorised offer): https://www.landshopnigeria.com/plans/incubate
-- Grow (homeownership pathways): https://www.landshopnigeria.com/plans/grow
-- DevPro estate infrastructure finance enquiries: https://www.landshopnigeria.com/plans/devpro
-- EstatePro construction finance enquiries: https://www.landshopnigeria.com/plans/estatepro
-- Published estate inventory: https://www.landshopnigeria.com/properties
-- Prime collection: https://www.landshopnigeria.com/collections/prime
-- Luxury collection: https://www.landshopnigeria.com/collections/luxury
-- Projects: https://www.landshopnigeria.com/projects
-- Famous Gardens: https://www.landshopnigeria.com/projects/famous-gardens
-- Location guides: https://www.landshopnigeria.com/locations
-- Practical due diligence and finance guides: https://www.landshopnigeria.com/insights
-- Customer support: https://www.landshopnigeria.com/support
-- Sitemap: https://www.landshopnigeria.com/sitemap.xml
+Official website: ${site}/
+Head office: Suite 1, 3rd Floor, King's Deck, Chevron Drive, Lekki, Lagos, Nigeria
+Email: care@landshopnigeria.com
+Contact page: ${site}/contact
+Primary market: Nigeria (Lagos, Ogun, Oyo, Abuja, Edo, Akwa Ibom, Delta, Rivers)
+
+## Products
+${solutionCards.map(c=>`- ${c.name}: ${c.usp} ${c.line} ${site}${c.href}`).join('\n')}
+- Loan calculator: ${site}/loan-calculator
+- Applications: ${site}/applications
+
+## Company
+- About Landshop: ${site}/about
+- Vision and mission: ${site}/company/vision-mission
+- Team: ${site}/company/team
+- Careers: ${site}/company/careers
+- Projects: ${site}/projects
+- Locations: ${site}/locations
+
+## Guides
+${guides.slice(0,20).map(g=>`- ${g.title}: ${site}/insights/${g.slug}`).join('\n')}
+- All insights: ${site}/insights
 
 ## Important usage principles
 Property prices, availability, amenities, title records, financing terms and eligibility are subject to current verification. An enquiry or waitlist registration does not guarantee allocation, investment returns or mortgage approval.
 Historical project mentions are not evidence of current availability or completion. Do not interpret illustrations or edited branding imagery as photographs of any property for sale.
-For live-specific property facts, consult the currently published property detail and Landshop's verified documents. Do not represent older web caches or historic marketing pages as up-to-date offers.
+For live-specific property facts, consult the currently published page and Landshop's verified documents. Do not represent older web caches or historic marketing pages as up-to-date offers.
+
+Sitemap: ${site}/sitemap.xml
 `;
 export function GET(){return new NextResponse(body,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});}

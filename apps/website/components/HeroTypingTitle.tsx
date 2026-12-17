@@ -35,7 +35,11 @@ export default function HeroTypingTitle({title,first,second,paused}:{
  },[characters,deleting,paused,length]);
 
  const visible=paused?length:characters;
- return <h1 className={'hero-v16-title ls-v23-hero-title ls-v23-typewriter-title'+(paused?' ls-v23-typewriter-paused':'')} aria-label={title}>
-  <span aria-hidden="true">{first.slice(0,visible)}</span>{' '}<strong aria-hidden="true">{second.slice(0,Math.max(0,visible-first.length-1))}</strong>
+ // Speed round (17 Dec 2026): the untyped rest of the headline stays in place but invisible,
+ // so the heading keeps its full size while typing and nothing below it jumps (layout shift).
+ const firstShown=Math.min(first.length,visible),secondShown=Math.max(0,visible-first.length-1);
+ const caret=!paused?<span className="ls-type-caret" aria-hidden="true"/>:null;
+ return <h1 className={'hero-v16-title ls-v23-hero-title ls-v23-typewriter-title ls-type-stable'+(paused?' ls-v23-typewriter-paused':'')} aria-label={title}>
+  <span aria-hidden="true">{first.slice(0,firstShown)}{visible<=first.length?caret:null}<span className="ls-type-ghost">{first.slice(firstShown)}</span></span>{' '}<strong aria-hidden="true">{second.slice(0,secondShown)}{visible>first.length?caret:null}<span className="ls-type-ghost">{second.slice(secondShown)}</span></strong>
  </h1>;
 }

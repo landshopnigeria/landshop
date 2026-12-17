@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../../packages/shared/session-user';
 import BrandedSelect from '../../../components/BrandedSelect';
 
 import {useEffect,useRef,useState} from 'react';
@@ -55,7 +56,7 @@ export default function ApplicationForm({slug}:{slug:string}){
    if(!definition){setLoading(false);return}
    try{
     const db=browserSupabase();
-    const {data:{user}}=await db.auth.getUser();
+    const {data:{user}}=await sessionUser(db);
     if(!user){if(active)setAuthenticated(false);return}
     if(active){setAuthenticated(true);if(user.email)setAnswers(previous=>previous.email?previous:{...previous,email:user.email!})}
     const {data,error}=await db.from('applications').select('id,answers').eq('applicant_id',user.id).eq('kind',definition.kind)
@@ -86,7 +87,7 @@ export default function ApplicationForm({slug}:{slug:string}){
    autoSaving.current=true;
    try{
     const db=browserSupabase();
-    const {data:{user}}=await db.auth.getUser();
+    const {data:{user}}=await sessionUser(db);
     if(!user)throw Error('Authentication required');
     const {data:saved,error}=await db.from('applications').update({answers:{...answers,form_slug:slug}})
       .eq('id',draftId).eq('applicant_id',user.id).eq('status','draft').select('id').maybeSingle();
@@ -122,7 +123,7 @@ export default function ApplicationForm({slug}:{slug:string}){
  const fields=definition.steps[step].fields;const set=(key:string,val:string)=>setAnswers(previous=>({...previous,[key]:val}));
  async function ensureDraft(){
   const db=browserSupabase();
-  const {data:{user},error:authError}=await db.auth.getUser();
+  const {data:{user},error:authError}=await sessionUser(db);
   if(authError||!user)throw Error('Sign in to your secure Landshop account before saving.');
   if(draftId)return {db,user,id:draftId};
   const {data,error}=await db.from('applications').insert({applicant_id:user.id,kind:definition.kind,status:'draft',answers:{...answers,form_slug:slug}}).select('id').single();

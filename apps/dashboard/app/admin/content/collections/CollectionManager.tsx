@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../../../packages/shared/session-user';
 import {useCallback,useEffect,useState} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
 
@@ -19,7 +20,7 @@ export default function CollectionManager({collection,title,hint}:{collection:'a
  useEffect(()=>{void load()},[load]);
  const nextPos=()=>rows.reduce((m,r)=>Math.max(m,r.position),0)+10;
  async function run(task:()=>Promise<string|void>){setBusy(true);setMessage('');try{const done=await task();if(done)setMessage(done);await load()}catch(e){setMessage(e instanceof Error?e.message:'Something went wrong. Please try again.')}finally{setBusy(false)}}
- const upload=(files:FileList)=>run(async()=>{const client=db();const {data:{user}}=await client.auth.getUser();if(!user)throw new Error('Please sign in again.');
+ const upload=(files:FileList)=>run(async()=>{const client=db();const {data:{user}}=await sessionUser(client);if(!user)throw new Error('Please sign in again.');
   let pos=nextPos();let added=0;
   for(const f of Array.from(files)){
    const video=f.type.startsWith('video/');

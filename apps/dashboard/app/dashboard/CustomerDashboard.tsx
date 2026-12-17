@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../packages/shared/session-user';
 import {useEffect,useMemo,useRef,useState,type ChangeEvent,type PointerEvent} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
 import ReferralToolkit from './ReferralToolkit';
@@ -101,7 +102,7 @@ export default function CustomerDashboard({brand,user,applications,payments,wall
   if(!draft){setPhotoMsg('Your passport photo is added in your application form.');return}
   try{
    const db=createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{cookieOptions:{domain:'.landshopnigeria.com',path:'/',secure:true,sameSite:'lax'}});
-   const {data:{user:me}}=await db.auth.getUser();if(!me)throw Error('Please sign in again.');
+   const {data:{user:me}}=await sessionUser(db);if(!me)throw Error('Please sign in again.');
    const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
    const path=me.id+'/'+draft.id+'/passport_photo-'+crypto.randomUUID()+'.'+ext;
    const up=await db.storage.from('landshop-applications').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;
