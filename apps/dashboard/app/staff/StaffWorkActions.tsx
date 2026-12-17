@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../packages/shared/session-user';
 import {useState,type FormEvent} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
 
@@ -15,7 +16,7 @@ export default function StaffWorkActions({active,initialTasks}:{active:boolean;i
  const [title,setTitle]=useState(''),[details,setDetails]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const [notes,setNotes]=useState<Record<string,string>>({});
  async function refresh(){
-  const db=client();const {data:{user}}=await db.auth.getUser();if(!user)throw Error('Please sign in again');
+  const db=client();const {data:{user}}=await sessionUser(db);if(!user)throw Error('Please sign in again');
   const {data,error}=await db.from('staff_tasks').select('id,title,status,due_at,details').eq('assignee_id',user.id).order('created_at',{ascending:false}).limit(100);
   if(error)throw error;setTasks(data||[]);
  }

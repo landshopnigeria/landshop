@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../../../packages/shared/session-user';
 import BrandedSelect from '../../../../components/BrandedSelect';
 
 import { useState } from 'react';
@@ -29,7 +30,7 @@ export default function ApplicationWizard(){
   setBusy(true);setMessage('');
   try{
    const supabase=client();
-   const {data:{user},error:authError}=await supabase.auth.getUser();
+   const {data:{user},error:authError}=await sessionUser(supabase);
    if(authError||!user)throw Error('Your session has expired. Please sign in again.');
    const kind=data.product as Kind;
    const answers={

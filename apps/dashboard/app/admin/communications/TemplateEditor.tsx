@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../../packages/shared/session-user';
 import {useEffect,useState} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
 import type {PremiumOverride,Scenario} from './PremiumMessagePreview';
@@ -33,7 +34,7 @@ export default function TemplateEditor({scenario,override,onSaved}:Props){
   if(image.trim()&&!allowedPhoto.test(image.trim())){setNotice('Image must be an approved /media/*.webp Landshop archive path.');return}
   setWorking(true);setNotice('');
   try{
-   const db=supabase();const {data:{user},error:authError}=await db.auth.getUser();
+   const db=supabase();const {data:{user},error:authError}=await sessionUser(db);
    if(authError||!user)throw Error('Management sign-in has expired.');
    const row={id:scenario.id,subject:subject.trim().slice(0,300),headline:headline.trim().slice(0,180),body:body.trim().slice(0,4000),whatsapp:wa.slice(0,4000),
     sms:sms.slice(0,1500),image_url:image.trim()||null,state:nextState||state,

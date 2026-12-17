@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../../packages/shared/session-user';
 import {useState} from 'react';
 import Link from 'next/link';
 import {createBrowserClient} from '@supabase/ssr';
@@ -21,7 +22,7 @@ function parseCSV(input:string){
 export default function CommunicationImports({onChange}:{onChange:(message:string)=>void}){
  const [busy,setBusy]=useState(false);
  async function audit(db:ReturnType<typeof client>,category:ImportType,num:number){
-  const {data:{user}}=await db.auth.getUser();
+  const {data:{user}}=await sessionUser(db);
   if(user)await db.from('landshop_comm_import_audit').insert({actor_id:user.id,category,action:'import',record_count:num});
  }
  async function ingest(file:File|null,category:ImportType){

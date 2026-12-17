@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../../packages/shared/session-user';
 import {useMemo,useState} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
 import {excelWorkbook,wordDocument} from '../reports/export-openxml';
@@ -26,7 +27,7 @@ export default function OperationsCenter({contacts:initial,events,tasks:original
  },[group,events,contacts,tasks,names]);
  const rows=data.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(query.toLowerCase())));
  const chosen=scope==='one'?rows.slice(0,1):scope==='selected'?rows.filter(r=>marked.includes(r.id)):rows;
- async function auditExport(num:number){try{const client=db();const {data:{user}}=await client.auth.getUser();if(user)await client.from('landshop_comm_import_audit').insert({actor_id:user.id,category:'exports',action:group+'_'+format,record_count:num})}catch{}}
+ async function auditExport(num:number){try{const client=db();const {data:{user}}=await sessionUser(client);if(user)await client.from('landshop_comm_import_audit').insert({actor_id:user.id,category:'exports',action:group+'_'+format,record_count:num})}catch{}}
  function exportData(){
   if(!chosen.length){setNotice('Select at least one record.');return}
   const headers=Object.keys(chosen[0]) as Array<keyof typeof chosen[number]>;const name='landshop-'+group+'-'+new Date().toISOString().slice(0,10);
@@ -51,7 +52,7 @@ export default function OperationsCenter({contacts:initial,events,tasks:original
   catch(e){setNotice(e instanceof Error?e.message:'Removal failed.')}finally{setBusy(false)}
  }
  async function setTask(id:string,status:string){
-  setBusy(true);try{const client=db(),{data:{user}}=await client.auth.getUser();if(!user)throw Error('Sign-in required');
+  setBusy(true);try{const client=db(),{data:{user}}=await sessionUser(client);if(!user)throw Error('Sign-in required');
    const {data,error}=await client.from('landshop_comm_tasks').update({status,updated_at:new Date().toISOString(),updated_by:user.id}).eq('id',id).select('*').single();
    if(error||!data)throw Error(error?.message||'Task update failed');setTasks(old=>old.map(t=>t.id===id?data as Task:t));setNotice('Follow-up task updated.')}
   catch(e){setNotice(e instanceof Error?e.message:'Task update failed.')}finally{setBusy(false)}

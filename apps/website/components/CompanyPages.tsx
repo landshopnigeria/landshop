@@ -1,3 +1,4 @@
+import {cardImage} from '../lib/responsive-image';
 import Link from 'next/link';
 import type {ReactNode} from 'react';
 import ApprovedArrow from './ApprovedArrow';
@@ -55,7 +56,7 @@ export function AboutPage(){
   </div></section>
   <section className="r3-band" id="about-products"><div className="r3-wrap">
    <div className="r3-band-head"><p className="r3-kicker">PRODUCTS</p><h2>Three ways to own a home.</h2></div>
-   <div className="r4-products">{solutionCards.map(c=><Link key={c.slug} href={c.href}><span className="r4-product-photo"><img src={c.image} alt="" loading="lazy" decoding="async"/></span><span className="r4-product-text"><small>{c.name}</small><strong>{c.usp}</strong><span>{c.line}</span><em>Explore {c.name} <ApprovedArrow/></em></span></Link>)}</div>
+   <div className="r4-products">{solutionCards.map(c=><Link key={c.slug} href={c.href}><span className="r4-product-photo"><img src={c.image} {...cardImage(c.image)} alt="" loading="lazy" decoding="async"/></span><span className="r4-product-text"><small>{c.name}</small><strong>{c.usp}</strong><span>{c.line}</span><em>Explore {c.name} <ApprovedArrow/></em></span></Link>)}</div>
   </div></section>
   <section className="r3-band r3-band-mint" id="about-solutions"><div className="r3-wrap">
    <div className="r3-band-head"><p className="r3-kicker">SOCIAL HOUSING SOLUTIONS</p><h2>A home is a right, not a luxury.</h2><p>Here is how we make home ownership possible on the income you have today.</p></div>

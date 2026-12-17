@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../../packages/shared/session-user';
 import {useCallback,useEffect,useMemo,useState,type DragEvent} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
 import {websiteMediaLibrary} from '../../../../../packages/shared/website-media-library';
@@ -36,7 +37,7 @@ export default function MediaLibrary({onClose,onPick,pickable,demo,origin}:{onCl
   setBusy(true);setMessage('Uploading '+list.length+' photo'+(list.length>1?'s':'')+'…');
   try{
    if(demo){setUploads(u=>[...list.map(f=>({key:crypto.randomUUID(),url:URL.createObjectURL(f),name:f.name,folder:'uploads',deletable:true})),...u])}
-   else{const client=db();const {data:{user}}=await client.auth.getUser();if(!user)throw Error('Sign in again.');
+   else{const client=db();const {data:{user}}=await sessionUser(client);if(!user)throw Error('Sign in again.');
     for(const f of list){const ext=f.type.split('/')[1].replace('jpeg','jpg');const path=user.id+'/'+crypto.randomUUID()+'.'+ext;const {error}=await client.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false});if(error)throw error}
     await refresh()}
    setTab('uploads');setMessage(list.length+' photo'+(list.length>1?'s':'')+' uploaded.'+(skipped?' '+skipped+' file'+(skipped>1?'s were':' was')+' skipped (not a photo or over 12 MB).':''));

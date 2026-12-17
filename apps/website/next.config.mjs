@@ -3,6 +3,10 @@ import {fileURLToPath} from 'node:url';
 const dir=path.dirname(fileURLToPath(import.meta.url));
 export default {
  output:'standalone',outputFileTracingRoot:path.resolve(dir,'../..'),reactStrictMode:true,poweredByHeader:false,
+ // SEO/GEO (17 Dec 2026): always write the title, description, canonical and social tags inside
+ // <head> for every visitor and crawler (search engines and AI assistants alike), instead of
+ // streaming them into the page body later. Lighthouse flagged the missing description for this.
+ htmlLimitedBots:/.*/,
  async headers(){return [
   {source:'/:path*',headers:[
    {key:'Strict-Transport-Security',value:'max-age=31536000; includeSubDomains'},
@@ -17,6 +21,7 @@ export default {
   // Versioned property/editorial media are browser-cacheable, but HTML and
   // release-health endpoints must remain fresh. New photos use new filenames.
   {source:'/owner/:path*',headers:[{key:'Cache-Control',value:'public, max-age=86400, stale-while-revalidate=604800'}]},
+  {source:'/r800/:path*',headers:[{key:'Cache-Control',value:'public, max-age=2592000, stale-while-revalidate=604800'}]},
   {source:'/estates/:path*',headers:[{key:'Cache-Control',value:'public, max-age=86400, stale-while-revalidate=604800'}]},
   {source:'/media/:path*',headers:[{key:'Cache-Control',value:'public, max-age=3600, stale-while-revalidate=86400'}]},
   {source:'/brand/:path*',headers:[{key:'Cache-Control',value:'public, max-age=86400, stale-while-revalidate=604800'}]},
