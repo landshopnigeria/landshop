@@ -55,7 +55,7 @@ function useQr(text:string){
  },[text]);
 }
 
-export default function ReferralToolkit({code,summary,activity=[],rewards=[]}:{code:string|null;summary:ReferralSummary|null;activity?:ReferralActivity[];rewards?:RewardEvent[]}){
+export default function ReferralToolkit({code,summary,activity=[],rewards=[],compact=false}:{code:string|null;summary:ReferralSummary|null;activity?:ReferralActivity[];rewards?:RewardEvent[];compact?:boolean}){
  const [feedback,setFeedback]=useState('');
  const invitation=code?PORTAL_SIGNUP+encodeURIComponent(code):'';
  const qr=useQr(invitation);
@@ -127,6 +127,7 @@ export default function ReferralToolkit({code,summary,activity=[],rewards=[]}:{c
    <p className="rf-feedback" role="status" aria-live="polite">{feedback}</p>
   </div>}
 
+  {!compact&&<>
   <h3 className="rf-bar rf-sub">Referral Performance</h3>
   <div className="rf-stats">
    {counts.map(c=><article key={c.label} className="rf-card rf-stat"><span className="rf-icon rf-icon-lg"><Svg d={c.icon} size={26}/></span><div><strong>{c.value.toLocaleString('en-NG')}</strong><span>{c.label}</span></div></article>)}
@@ -153,6 +154,7 @@ export default function ReferralToolkit({code,summary,activity=[],rewards=[]}:{c
    </tr>})}</tbody>
   </table></div>
   :<div className="rf-card rf-empty rf-empty-sm"><span className="rf-empty-icon"><Svg d={ICON.coins} size={30}/></span><h4>No rewards yet</h4><p>Rewards appear here once Landshop's finance team records them.</p></div>}
+  </>}
 
   <aside className="rf-note" aria-label="Referral information and privacy"><span><Svg d={ICON.info} size={30}/></span>
    <p>Referral rewards are subject to Landshop's verified eligibility rules and authorized financial approval. Personal details and identity documents of referred individuals remain private.</p>

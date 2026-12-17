@@ -71,7 +71,7 @@ export default function KycWizard({userId,existing}:{userId:string;existing:Exis
     const file=docs[item.key];
     if(!file)continue;
     if(done.has(item.key))throw Error('A '+item.label+' was already uploaded. Contact support to replace it.');
-    if(file.size>10*1024*1024)throw Error(item.label+' exceeds the 10MB limit.');
+    if(file.size>50*1024*1024)throw Error(item.label+' exceeds the 50MB limit.');
     if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type))throw Error(item.label+' must be JPG, PNG, WebP or PDF.');
     const extension=file.type==='application/pdf'?'pdf':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
     const path=userId+'/'+submissionId+'/'+item.key+'-'+crypto.randomUUID()+'.'+extension;
@@ -127,7 +127,7 @@ export default function KycWizard({userId,existing}:{userId:string;existing:Exis
       {doc.label} {doc.required(kind)?'*':'(optional)'}
       <input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" onChange={e=>update(doc.key,e.target.files?.[0])} style={inputStyle}/>
      </label>)}
-    <p style={{fontSize:13}}>Uploads are held in a private bucket; maximum 10MB per file. Do not upload bank PINs, passwords or full card numbers.</p>
+    <p style={{fontSize:13}}>Uploads are held in a private bucket; maximum 50MB per file. Do not upload bank PINs, passwords or full card numbers.</p>
    </div>}
    {step===3&&<div style={{display:'grid',gap:15}}>
     <p><strong>Account type:</strong> {kind}</p><p><strong>Legal name:</strong> {name||'Not provided'}</p>

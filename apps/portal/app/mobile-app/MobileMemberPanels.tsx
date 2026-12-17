@@ -22,7 +22,7 @@ export function MobileReferralPanel({signedIn,onSignIn}:Props){
     if(authError||!user)throw Error('Session unavailable');
     const {data,error}=await db.from('referral_codes').select('code').eq('user_id',user.id).maybeSingle();
     if(error)throw error;
-    if(active)setCode(typeof data?.code==='string'&&/^LANDSHOP[0-9]{2,12}$/.test(data.code)?data.code:null);
+    if(active)setCode(typeof data?.code==='string'&&/^(LSP[0-9]{2,12}|LANDSHOP[0-9]{2,12})$/.test(data.code)?data.code:null);
    }catch{if(active)setMessage('Your referral information could not be loaded securely.')}
    finally{if(active)setLoading(false)}
   };void load();return()=>{active=false};
