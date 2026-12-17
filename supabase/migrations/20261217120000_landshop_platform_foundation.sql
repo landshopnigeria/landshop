@@ -338,7 +338,7 @@ insert into public.referral_counter(id,last_number) values(1,2) on conflict(id) 
 insert into public.referral_accounts(number,kind,display_name,parent_number,status)
 values(1,'root','Landshop Nigeria',null,'active') on conflict(number) do nothing;
 insert into public.referral_accounts(number,kind,display_name,parent_number,status)
-values(2,'founder','Founder / CEO (to be bound)',1,'reserved') on conflict(number) do nothing;
+values(2,'founder','Prince David, Founder / CEO',1,'reserved') on conflict(number) do nothing;
 do $$
 declare r record; v bigint;
 begin

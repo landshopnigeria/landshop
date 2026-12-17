@@ -3,7 +3,7 @@ import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {customerDb,friendly} from './db';
 import {PORTAL} from '../portal-types';
-const formSlug:Record<string,string>={develop_land:'develop-land',develop_house:'develop-house',beta_mortgage:'beta-mortgage',mortgage_xtra:'mortgage-xtra',inspection:'develop-inspection',incubate:'incubate-investment'};
+export const formSlug:Record<string,string>={develop_land:'develop-land',develop_house:'develop-house',beta_mortgage:'beta-mortgage',mortgage_xtra:'mortgage-xtra',inspection:'develop-inspection',incubate:'incubate-investment'};
 /** Customer-side application actions: continue a draft, answer an information request, or cancel. */
 export default function ApplicationActions({id,status,kind}:{id:string;status:string;kind:string}){
  const router=useRouter();

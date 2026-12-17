@@ -28,7 +28,7 @@ export default async function Dashboard(){
  const home=await accountHome(db,user);
  if(home!=='/dashboard')redirect(home);
  const [profileRes,addressRes,appsRes,historyRes,identityRes,statsRes,walletRes,rewardsRes,investRes,invPaymentsRes,gatewayRes,
-  notificationsRes,documentsRes,kycRes,ticketsRes,allocationsRes,assumptionsRes,legacySummaryRes]=await Promise.all([
+  notificationsRes,documentsRes,kycRes,ticketsRes,allocationsRes,assumptionsRes,legacySummaryRes,correctionsRes]=await Promise.all([
   db.from('profiles').select('full_name,phone,kyc_status,photo_path,date_of_birth,gender,nationality,display_username').eq('id',user.id).maybeSingle(),
   db.from('customer_addresses').select('country,state,lga,town,village,street').eq('user_id',user.id).eq('is_current',true).maybeSingle(),
   db.from('applications').select('id,kind,status,created_at,updated_at,answers,decision_reason,reference').eq('applicant_id',user.id).order('created_at',{ascending:false}).limit(50),
@@ -46,7 +46,8 @@ export default async function Dashboard(){
   db.from('support_tickets').select('id,ticket_number,subject,status,created_at,updated_at').eq('requester_id',user.id).order('created_at',{ascending:false}).limit(30),
   db.from('allocation_cases').select('id,reference,status,allocation_type,peg_identifier,approved_at,created_at').eq('applicant_id',user.id).order('created_at',{ascending:false}).limit(30),
   db.from('projection_assumption_sets').select('id,name,category,annual_appreciation_pct,annual_income_yield_pct,source,risk_disclosure,effective_from,approved_at').eq('status','approved'),
-  db.rpc('landshop_referral_summary')
+  db.rpc('landshop_referral_summary'),
+  db.rpc('landshop_my_corrections')
  ]);
  const profile=profileRes.data;
  let photo:string|null=null;
@@ -83,7 +84,8 @@ export default async function Dashboard(){
   kyc:kycRes.data?.[0]||null,
   tickets:(ticketsRes.data||[]) as PortalData['tickets'],
   allocations:(allocationsRes.data||[]) as PortalData['allocations'],
-  assumptions:(assumptionsRes.data||[]) as PortalData['assumptions']
+  assumptions:(assumptionsRes.data||[]) as PortalData['assumptions'],
+  corrections:correctionsRes.error||!Array.isArray(correctionsRes.data)?[]:correctionsRes.data as PortalData['corrections']
  };
  return <CustomerDashboard brand={{home:'https://www.landshopnigeria.com',logo:'/media/logo-transparent.png'}} data={data}/>;
 }

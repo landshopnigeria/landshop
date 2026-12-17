@@ -215,7 +215,7 @@ returns void language plpgsql security definer set search_path='' as $$
 declare v_contact uuid;
 begin
  insert into public.landshop_comm_contacts(email,full_name,source,source_ref)
- values(p_invite.email,p_invite.full_name,'staff_import',p_invite.id::text)
+ values(p_invite.email,p_invite.full_name,'staff_import',p_invite.id)
  on conflict(email) do update set full_name=coalesce(public.landshop_comm_contacts.full_name,excluded.full_name),updated_at=now()
  returning id into v_contact;
  perform public.landshop_comm_record(v_contact,null,'staff_invitation',null,'staff_invitations',p_invite.id,'invited',

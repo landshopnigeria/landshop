@@ -3,6 +3,7 @@ import {useState} from 'react';
 import Link from 'next/link';
 import {useRpc} from '../../platform/useRpc';
 import Feedback from '../../platform/Feedback';
+import CustomerCorrections from './CustomerCorrections';
 import {naira,date,dateTime,label} from '../../platform/format';
 /**
  * Customer 360 (owner directive 17 Dec 2026): one view of a customer's identity, referral position,
@@ -30,6 +31,7 @@ export default function Customer360({id,c}:{id:string;c:Any}){
    <label>Gender<select value={f.gender} onChange={e=>setF({...f,gender:e.target.value})}><option value="">Not stated</option><option value="female">Female</option><option value="male">Male</option></select></label>
    <label className="pf-wide">Reason for the correction (kept permanently)<textarea rows={2} maxLength={500} value={f.reason} onChange={e=>setF({...f,reason:e.target.value})}/></label>
    <button type="button" className="la-btn la-btn-orange" disabled={rpc.busy==='edit'||f.reason.trim().length<10||f.name.trim().length<2} onClick={save}>{rpc.busy==='edit'?'Saving…':'Save correction'}</button></div></div>}
+  <CustomerCorrections id={id} applications={c.applications||[]} accountState={c.account_state||'active'} can={can}/>
   <div className="pf-360">
    <article className="la-card"><h2>Identity</h2>{dl([['Email',c.email],['Email verified',c.email_verified_at?date(c.email_verified_at):'No'],['Phone',p.phone],['Date of birth',p.date_of_birth],['Gender',label(p.gender)],['Nationality',p.nationality],['Username',p.username],['Last sign-in',dateTime(c.last_login)],['Address',[a.street,a.village,a.town,a.lga,a.state,a.country].filter(Boolean).join(', ')]])}</article>
    <article className="la-card"><h2>Referral</h2>{ref?dl([['Code',ref.code],['Customer ID',ref.customer_ref],['Previous code',ref.legacy_code],['Upline',ref.upline?ref.upline.code+' · '+ref.upline.name:'None'],['Direct referrals',ref.direct_count],['Issued',date(ref.issued_at)],['Upline changes',(ref.history||[]).filter((h:Any)=>h.old).length]]):<p className="la-note">No referral number (staff account or not yet issued).</p>}

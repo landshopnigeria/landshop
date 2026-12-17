@@ -17,7 +17,9 @@ export type PortalData={
  tickets:{id:string;ticket_number:string;subject:string;status:string;created_at:string;updated_at:string}[];
  allocations:{id:string;reference:string;status:string;allocation_type:string;peg_identifier:string|null;approved_at:string|null;created_at:string}[];
  assumptions:Assumption[];
+ corrections:Correction[];
 };
+export type Correction={id:string;scope:'profile'|'application';application_id:string|null;application_ref:string|null;application_kind:string|null;fields:string[];message:string;expires_at:string};
 export type Investment={id:string;reference:string;name:string;category:string;start_date:string;principal_kobo:number;payment_plan:string;status:string;
  contract_terms:string|null;documented_guarantee:string|null;project:{name:string;status:string;location:string|null}|null;property:{title:string;type:string}|null;
  paid_kobo:number;next_due:{due_date:string;amount_kobo:number}|null;overdue_kobo:number;milestones:{title:string;status:string;due_on:string|null;completed_on:string|null}[];

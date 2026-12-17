@@ -103,3 +103,5 @@
 @media(max-width:1100px){.cp-two{grid-template-columns:1fr}}
 @media(max-width:820px){.cp-account{grid-template-columns:1fr}.cp-nav-group small{padding-top:4px}.rt-node{min-width:240px}.cp-notes li{flex-direction:column}}
 @media(max-width:480px){.cp-hello-id{align-items:flex-start}.cp-hello .cx-avatar{width:56px!important;height:56px!important}}
+.cp-wide{grid-column:1/-1}
+.cx-content>.cp-alert+.cp-alert{margin-top:8px}

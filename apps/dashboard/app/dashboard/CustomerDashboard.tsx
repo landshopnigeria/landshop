@@ -6,7 +6,7 @@ import ReferralTree from './sections/ReferralTree';
 import DocumentCenter from './sections/DocumentCenter';
 import ProfileForm from './sections/ProfileForm';
 import SecurityPanel from './sections/SecurityPanel';
-import ApplicationActions from './sections/ApplicationActions';
+import ApplicationActions,{formSlug} from './sections/ApplicationActions';
 import NotificationsList from './sections/NotificationsList';
 import Projections from './sections/Projections';
 import {type PortalData,naira,day,PORTAL,referralLink,statusLabel,productOf} from './portal-types';
@@ -110,6 +110,7 @@ export default function CustomerDashboard({brand,data}:{brand:{home:string;logo:
     <button type="button" className="cx-avatar-btn" aria-label="Open my account" onClick={()=>open('account')}><Avatar name={u.fullName} photo={photo} size={40}/></button>
    </header>
    <main className="cx-content" key={tab}>
+    {data.corrections.map(c=><section key={c.id} className="cp-alert warn" role="status"><b>{c.scope==='profile'?'Please correct your registration details':'Please correct application '+(c.application_ref||'')}.</b> {c.message} <small>Open until {day(c.expires_at)}.</small> {c.scope==='profile'?<button type="button" className="cx-link" onClick={()=>open('account')}>Correct my details</button>:<a className="cx-link" href={PORTAL+'/applications'+(c.application_kind&&formSlug[c.application_kind]?'/'+formSlug[c.application_kind]:'')}>Edit my application</a>}</section>)}
     {tab==='overview'&&<>
      <section className="cx-hello cp-hello"><div className="cp-hello-id"><Avatar name={u.fullName} photo={photo} size={72}/><div><p>Welcome back,</p><h2>{u.fullName}</h2>
       <p className="cp-ids">{data.identity?.customer_ref&&<span>Customer ID <b>{data.identity.customer_ref}</b></span>}{code&&<span>Referral code <b>{code}</b></span>}<span>Joined {day(u.joined)}</span></p></div></div>
@@ -155,6 +156,7 @@ export default function CustomerDashboard({brand,data}:{brand:{home:string;logo:
      :data.applications.map(a=><article className="cx-card cx-inv" key={a.id}>
       <div className="cx-card-head"><div><small className="cx-kicker">{productOf[a.kind]||a.kind} · {a.reference||a.id.slice(0,8).toUpperCase()}</small><h3>{a.answers?.property_choice||a.answers?.estate_name||productOf[a.kind]||'Application'}</h3></div><Pill s={a.status}/></div>
       {a.status==='info_required'&&a.decision_reason&&<p className="cp-alert warn"><b>Landshop needs more information:</b> {a.decision_reason}</p>}
+      {a.status==='draft'&&a.answers?.correction_request&&<p className="cp-alert warn"><b>Landshop reopened this application so you can correct it.</b> Open it, make the change and submit it again.</p>}
       {a.status==='rejected'&&a.decision_reason&&<p className="cp-alert"><b>Reason:</b> {a.decision_reason}</p>}
       <ol className="cp-timeline">{historyOf(a.id).map((h,i)=><li key={i}><b>{statusLabel[h.new_status]||h.new_status}</b><small>{day(h.created_at)}{h.reason?' · '+h.reason:''}</small></li>)}
        {!historyOf(a.id).length&&<li><b>{statusLabel[a.status]||a.status}</b><small>{day(a.created_at)}</small></li>}</ol>
@@ -172,7 +174,7 @@ export default function CustomerDashboard({brand,data}:{brand:{home:string;logo:
     {tab==='account'&&<section className="cx-card cx-account cp-account">
      <div className="cx-photo"><Avatar name={u.fullName} photo={photo} size={150}/><button type="button" className="cx-btn cx-btn-small" onClick={()=>open('documents')}>{photo?'Change photo':'Add passport photo'}</button></div>
      <div><dl className="cx-profile">{[['Customer ID',data.identity?.customer_ref||'Issued with your referral code'],['Referral code',code||'—'],['Email',u.email],['Registered',day(u.joined)],['KYC',kycLabel(u.kyc)]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <ProfileForm user={u} address={data.address}/><div className="cx-account-actions"><SecureSignOut/></div></div>
+      <ProfileForm user={u} address={data.address} correction={data.corrections.find(c=>c.scope==='profile')}/><div className="cx-account-actions"><SecureSignOut/></div></div>
     </section>}
 
     {tab==='referrals'&&<section className="cx-card cx-referral">
