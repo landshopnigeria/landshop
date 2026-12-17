@@ -1,4 +1,5 @@
 'use client';
+import {cardImage} from '../lib/responsive-image';
 import {useEffect,useRef,useState,type FocusEvent} from 'react';
 import Link from 'next/link';
 import ApprovedArrow from './ApprovedArrow';
@@ -72,7 +73,7 @@ export default function AboutContinuousProducts(){
     const duplicate=i>=cards.length;
     return <article className="ls-about-carousel-card" key={item.href+'-'+i} aria-hidden={duplicate}>
      <Link href={item.href} className="ls-about-carousel-image" aria-label={duplicate?undefined:'Explore '+item.title} tabIndex={duplicate?-1:0}>
-      <img src={item.image} alt={duplicate?'':item.alt} loading="lazy" decoding="async"/>
+      <img src={item.image} {...cardImage(item.image)} alt={duplicate?'':item.alt} loading="lazy" decoding="async"/>
      </Link>
      <div className="ls-about-carousel-copy">
       {item.logo&&<img className="ls-about-product-logo" src={item.logo} alt={duplicate?'':item.title+' brand mark'} loading="lazy" decoding="async"/>}

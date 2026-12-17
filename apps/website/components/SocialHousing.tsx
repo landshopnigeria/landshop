@@ -1,4 +1,5 @@
 'use client';
+import {cardImage} from '../lib/responsive-image';
 import Link from 'next/link';
 import {createContext,useCallback,useContext,useEffect,useMemo,useRef,useState,type FormEvent,type ReactNode} from 'react';
 import ApprovedArrow from './ApprovedArrow';
@@ -87,7 +88,7 @@ export function ProjectCard({p,solution}:{p:SocialProject;solution?:SolutionSlug
  const sold=p.status==='Sold out';
  const showBadge=p.badge&&p.kind==='House'&&solution!=='develop'||(p.badge&&!solution);
  return <Link className="ls-sh-card" href={'/projects/'+p.slug}>
-  <div className="ls-sh-card-media"><img src={p.image} alt={p.name} loading="lazy" decoding="async"/>{showBadge&&<span className="ls-sh-badge">{p.badge}</span>}</div>
+  <div className="ls-sh-card-media"><img src={p.image} {...cardImage(p.image)} alt={p.name} loading="lazy" decoding="async"/>{showBadge&&<span className="ls-sh-badge">{p.badge}</span>}</div>
   <div className="ls-sh-card-body">
    <div className="ls-sh-chips"><span className="ls-sh-chip">{p.kind}</span><span className={'ls-sh-chip'+(sold?' sold':'')}>{p.status}</span></div>
    <h3>{p.name}</h3>

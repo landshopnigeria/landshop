@@ -6,6 +6,7 @@ import StaffWorkspace from './StaffWorkspace';
 import StaffWorkActions from './StaffWorkActions';
 import BasicStaffWorkspace from './BasicStaffWorkspace';
 import StaffReportHistory from './StaffReportHistory';
+import {verifiedFromMiddleware} from '../../lib/verified-session';
 export const dynamic='force-dynamic';
 export const metadata={title:'My Staff Dashboard | Landshop'};
 export default async function Page({searchParams}:{searchParams:Promise<{workspace?:string}>}){
@@ -15,7 +16,9 @@ export default async function Page({searchParams}:{searchParams:Promise<{workspa
  const db=createServerClient(url,key,{cookieOptions:{domain:'.landshopnigeria.com',path:'/',sameSite:'lax',secure:true},
  cookies:{getAll(){return store.getAll()},setAll(items){try{items.forEach(i=>store.set(i.name,i.value,i.options))}catch{}}}});
  const {data:{user},error}=await db.auth.getUser();if(error||!user)redirect('/staff/sign-in');
- const home=await accountHome(db,user);
+ // Speed round: reuse the account state the middleware already checked for this request.
+ const fromMiddleware=await verifiedFromMiddleware();
+ const home=await accountHome(db,user,fromMiddleware?.id===user.id?fromMiddleware.state:null);
  if(home==='/admin'&&(await searchParams).workspace!=='personal')redirect('/admin');
  if(home==='/dashboard')redirect('/dashboard');
  // A registered email or requested role does not establish workforce access.

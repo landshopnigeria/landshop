@@ -1,0 +1,13 @@
+/* Speed round (17 Dec 2026). Loaded last. Design is unchanged; only how things are painted. */
+
+/* Hero typing title: the untyped rest of the headline keeps its space (no layout shift). */
+.ls-type-stable .ls-type-ghost{visibility:hidden}
+.ls-v23-hero-title.ls-type-stable::after,.ls-v23-hero .ls-v23-hero-title.ls-type-stable strong::after{content:none!important;display:none!important}
+.ls-type-caret{position:relative;display:inline-block;width:0;height:.76em;vertical-align:-.04em}
+.ls-type-caret::before{content:"";position:absolute;left:.04em;top:0;width:2px;height:100%;background:#bbf9d3;animation:ls-type-caret .78s steps(1,end) infinite}
+@keyframes ls-type-caret{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ls-type-caret::before{animation:none}}
+
+/* Endless decorative animations stop while they are off screen (components/AnimationGate.tsx),
+   so scrolling does not keep repainting glowing timelines and moving logo strips. */
+.ls-anim-off,.ls-anim-off *,.ls-anim-off::before,.ls-anim-off::after,.ls-anim-off *::before,.ls-anim-off *::after{animation-play-state:paused!important}

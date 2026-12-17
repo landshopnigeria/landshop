@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import {middlewareProof,VERIFIED_HEADERS} from './lib/verified-session';
 
 function privateRedirect(request:NextRequest,path:string){
  const redirect=NextResponse.redirect(new URL(path,request.url));
@@ -8,6 +9,8 @@ function privateRedirect(request:NextRequest,path:string){
 }
 
 export async function middleware(request: NextRequest) {
+ // A browser can never supply the verified identity headers pages trust (see lib/verified-session.ts).
+ for(const name of VERIFIED_HEADERS)request.headers.delete(name);
  // Trusted path for server pages (delegated admin access). Always overwritten, never taken from the client.
  request.headers.set('x-landshop-path',request.nextUrl.pathname);
  // Public staff sign-in, registration, legal pages and callback run their own
@@ -55,6 +58,7 @@ export async function middleware(request: NextRequest) {
   }
  });
  const {data:{user},error}=await supabase.auth.getUser();
+ let verified:{state:string;management:boolean}|null=null;
  // Guard entire private sections before Server Component streaming starts.
  // Otherwise an anonymous RSC redirect can become HTTP 200 with a client-side
  // refresh, leaving guest auth smoke tests and intermediaries with a false 200.
@@ -67,18 +71,34 @@ export async function middleware(request: NextRequest) {
    return privateRedirect(request,'https://portal.landshopnigeria.com/');
  }
  if(user){
-  const {data:state,error:stateError}=await supabase.rpc('landshop_my_account_state');
+  // Speed round: the account state and management checks run at the same time, not one after the other.
+  // For /admin the Landshop memberships are read in the same round, so the page needs no extra trip.
+  const [{data:state,error:stateError},managementCheck,membersCheck,organizationsCheck]=await Promise.all([
+   supabase.rpc('landshop_my_account_state'),
+   privateManagement?supabase.rpc('landshop_is_management',{p_user:user.id}):Promise.resolve(null),
+   privateManagement?supabase.from('organization_members').select('organization_id,role').eq('user_id',user.id).eq('status','active'):Promise.resolve(null),
+   privateManagement?supabase.from('organizations').select('id').eq('kind','landshop'):Promise.resolve(null)
+  ]);
   if(stateError||state!=='active')return privateRedirect(request,'/account-unavailable');
+  verified={state:String(state),management:managementCheck?.error==null&&managementCheck?.data===true};
+  // Hand the verified result to the page so it does not repeat the same checks.
+  request.headers.set('x-ls-mw-proof',middlewareProof());
+  request.headers.set('x-ls-verified-user',user.id);
+  request.headers.set('x-ls-verified-email',encodeURIComponent(user.email||''));
+  request.headers.set('x-ls-verified-state',verified.state);
+  request.headers.set('x-ls-verified-management',verified.management?'1':'0');
+  if(membersCheck&&organizationsCheck&&!membersCheck.error&&!organizationsCheck.error){
+   const landshop=new Set((organizationsCheck.data||[]).map(org=>org.id));
+   request.headers.set('x-ls-verified-members',encodeURIComponent(JSON.stringify((membersCheck.data||[]).filter(member=>landshop.has(member.organization_id)))));
+  }
+  response=withRequestHeaders(response,request);
  }
  if(request.nextUrl.pathname==='/admin'||request.nextUrl.pathname.startsWith('/admin/')){
   if(error||!user)return privateRedirect(request,'/staff/sign-in?next='+encodeURIComponent(request.nextUrl.pathname+request.nextUrl.search));
-  // Management passes everywhere; invited staff pass only on pages their permissions open.
-  // Falls back to the management check while the delegated-access database update is not live.
-  let allowed=false;
-  const routed=await supabase.rpc('landshop_admin_route_allowed',{p_path:request.nextUrl.pathname});
-  if(!routed.error)allowed=routed.data===true;
-  else{const {data:manager,error:accessError}=await supabase.rpc('landshop_is_management',{p_user:user.id});allowed=!accessError&&manager===true}
-  if(!allowed){
+  let manager=verified?.management===true;
+  // Management passes everywhere; invited staff pass only on pages their permissions open (checked in the database).
+  if(!manager){const routed=await supabase.rpc('landshop_admin_route_allowed',{p_path:request.nextUrl.pathname});manager=!routed.error&&routed.data===true}
+  if(manager!==true){
    // This evidence page separately authorizes verified staff uploads and manager reviews.
    if(request.nextUrl.pathname!=='/admin/properties/project-media')
     return privateRedirect(request,'/staff?access=management_required');
@@ -86,6 +106,15 @@ export async function middleware(request: NextRequest) {
   response.headers.set('Cache-Control','private, no-store');
  }
  return response;
+}
+
+// Rebuild the pass-through response with the verified request headers while keeping any
+// refreshed session cookies and cache headers the Supabase client already put on it.
+function withRequestHeaders(previous:NextResponse,request:NextRequest){
+ const next=NextResponse.next({request:{headers:request.headers}});
+ previous.cookies.getAll().forEach(cookie=>next.cookies.set(cookie));
+ previous.headers.forEach((value,key)=>{if(key.toLowerCase()==='cache-control')next.headers.set(key,value)});
+ return next;
 }
 
 export const config={runtime:'nodejs',matcher:['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)']};

@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../packages/shared/session-user';
 import {useEffect,useState} from 'react';
 import {browserSupabase} from '../../lib/supabase-browser';
 
@@ -18,7 +19,7 @@ export function MobileReferralPanel({signedIn,onSignIn}:Props){
   const load=async()=>{
    try{
     const db=browserSupabase();
-    const {data:{user},error:authError}=await db.auth.getUser();
+    const {data:{user},error:authError}=await sessionUser(db);
     if(authError||!user)throw Error('Session unavailable');
     const {data,error}=await db.from('referral_codes').select('code').eq('user_id',user.id).maybeSingle();
     if(error)throw error;
@@ -64,7 +65,7 @@ export function MobileActivityPanel({signedIn,onSignIn}:Props){
   const load=async()=>{
    try{
     const db=browserSupabase();
-    const {data:{user},error:authError}=await db.auth.getUser();
+    const {data:{user},error:authError}=await sessionUser(db);
     if(authError||!user)throw Error('Session unavailable');
     const {data,error}=await db.from('applications').select('id,kind,status,created_at').eq('applicant_id',user.id).order('created_at',{ascending:false}).limit(5);
     if(error)throw error;

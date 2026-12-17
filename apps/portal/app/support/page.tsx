@@ -1,4 +1,5 @@
 'use client';
+import {sessionUser} from '../../../../packages/shared/session-user';
 import SupportConversation from '../../../../packages/shared/SupportConversation';
 import BrandedSelect from '../../components/BrandedSelect';
 
@@ -16,7 +17,7 @@ export default function SupportPortal(){
  useEffect(()=>{let live=true;(async()=>{
   try{
    const db=browserSupabase();
-   const {data:{user}}=await db.auth.getUser();if(!live)return;
+   const {data:{user}}=await sessionUser(db);if(!live)return;
    setSignedIn(Boolean(user));if(!user)return;
    const {data,error}=await db.from('support_tickets').select('id,ticket_number,subject,description,category,status,created_at')
     .eq('requester_id',user.id).order('created_at',{ascending:false}).limit(20);
@@ -26,7 +27,7 @@ export default function SupportPortal(){
  async function submit(e:React.FormEvent<HTMLFormElement>){
   e.preventDefault();if(busy)return;setBusy(true);setMessage('');
   try{
-   const db=browserSupabase();const {data:{user}}=await db.auth.getUser();
+   const db=browserSupabase();const {data:{user}}=await sessionUser(db);
    if(!user)throw Error('Sign in before opening a secure support ticket.');
    const {data,error}=await db.from('support_tickets').insert({
     requester_id:user.id,subject:subject.trim(),category,description:description.trim()
