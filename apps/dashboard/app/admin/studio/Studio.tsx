@@ -198,7 +198,7 @@ export default function Studio({backend,restyle,initialMode='build'}:{backend:St
   <header className="vs-top">
    <div className="vs-brand"><a href="/admin" className="vs-back" aria-label="Back to admin" title="Back to admin"><I n="chevronLeft" s={16}/></a><img src="/media/logo-transparent.png" alt="Landshop" onError={e=>{(e.currentTarget as HTMLImageElement).style.display='none'}}/><span>Visual Studio</span></div>
    <nav className="vs-modes" aria-label="Studio mode">
-    {([['build','Build','grid'],['restyle','Restyle coded pages','brush'],['content','Content','content']] as [Mode,string,string][]).map(([m,l,ic])=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>{if(m!=='build'&&dirty)void flush();setMode(m)}}><I n={ic} s={15}/>{l}</button>)}
+    {([['build','Build','grid'],['restyle','Restyle pages','brush'],['content','Content','content']] as [Mode,string,string][]).map(([m,l,ic])=><button key={m} type="button" title={l} aria-label={l} aria-pressed={mode===m} onClick={()=>{if(m!=='build'&&dirty)void flush();setMode(m)}}><I n={ic} s={15}/>{l}</button>)}
    </nav>
    {mode==='build'&&doc&&<>
     <div className="vs-devices" role="group" aria-label="Screen size">
@@ -210,9 +210,9 @@ export default function Studio({backend,restyle,initialMode='build'}:{backend:St
      <button type="button" className="vs-icon-btn" onClick={undo} disabled={!past.current.length} title="Undo (Ctrl+Z)" aria-label="Undo"><I n="undo"/></button>
      <button type="button" className="vs-icon-btn" onClick={redo} disabled={!future.current.length} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><I n="redo"/></button>
      <SaveBadge state={save} error={error} onRetry={()=>void flush()} onReload={()=>doc&&void open(doc.id)}/>
-     <button type="button" className="vs-btn-ghost" onClick={()=>setPreview(p=>!p)} aria-pressed={preview}><I n="eye" s={15}/>{preview?'Back to editing':'Preview'}</button>
-     <button type="button" className="vs-btn-ghost" onClick={()=>setDialog('history')}><I n="history" s={15}/>History</button>
-     {rights.edit&&<button type="button" className="vs-btn-ghost" onClick={()=>setDialog('saveVersion')}>Save version</button>}
+     <button type="button" className="vs-btn-ghost" onClick={()=>setPreview(p=>!p)} aria-pressed={preview} title={preview?'Back to editing':'Preview'} aria-label={preview?'Back to editing':'Preview'}><I n="eye" s={15}/>{preview?'Back to editing':'Preview'}</button>
+     <button type="button" className="vs-btn-ghost" onClick={()=>setDialog('history')} title="History" aria-label="History"><I n="history" s={15}/>History</button>
+     {rights.edit&&<button type="button" className="vs-btn-ghost" onClick={()=>setDialog('saveVersion')} title="Save a named version" aria-label="Save version"><I n="bookmark" s={15}/>Save version</button>}
      {rights.publish?<button type="button" className="vs-btn vs-btn--primary" onClick={()=>setDialog('publish')} disabled={save==='conflict'}>{doc.kind==='page'||doc.kind==='section'?'Publish':'Publish changes'}</button>:<span className="vs-muted vs-small">Publishing needs publisher rights</span>}
     </div></>}
   </header>

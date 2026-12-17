@@ -374,3 +374,22 @@
 .vs-access-form>button{justify-self:start}
 .vs-access-pick{border-left:2px solid var(--mint);padding:6px 0 0 12px;margin-left:6px}
 @media (max-width:760px){.vs-access-form{grid-template-columns:1fr}}
+/* inspector head */
+.vs-insp-head>div{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;padding-right:28px}
+.vs-insp-head small{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.vs-name{border:1px solid transparent;border-radius:6px;padding:2px 4px;margin-left:-5px;font:700 15px/1.3 inherit;font-family:inherit;color:var(--ink);background:none;width:100%}
+.vs-name:hover{border-color:var(--line)}.vs-name:focus{border-color:var(--green);outline:none;background:#fff}
+.vs-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eef2f0;color:var(--muted)}
+/* keep the desktop top bar on one row */
+.vs-top{flex-wrap:nowrap}
+.vs-actions{margin-left:auto}
+@media (max-width:1560px){.vs-actions .vs-btn-ghost{font-size:0;gap:0;padding:0 8px}.vs-actions .vs-btn-ghost svg{width:17px;height:17px}.vs-modes button{padding:5px 8px}}
+@media (max-width:1200px){.vs-modes button{font-size:0;gap:0}.vs-modes button svg{width:17px;height:17px}.vs-width{display:none}}
+@media (max-width:760px){
+ .vs-top{flex-wrap:wrap;row-gap:4px}
+ .vs-brand img{display:none}.vs-brand{padding:0;margin:0}
+ .vs-devices{display:none}
+ .vs-actions{order:1;flex:1;justify-content:flex-end;max-width:none}
+ .vs-modes{order:2;flex:1 1 100%}.vs-modes button{font-size:12px;padding:4px}
+ .vs-save{padding:3px 7px}
+}

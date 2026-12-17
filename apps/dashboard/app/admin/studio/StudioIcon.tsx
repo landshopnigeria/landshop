@@ -10,7 +10,7 @@ const P:Record<string,string>={
  settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 17 4.6l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1.7z',
  external:'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',check:'M5 12.5l4.5 4.5L19 7',alert:'M12 3l10 18H2zM12 10v4M12 17.5v.5',cloud:'M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z',
  grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',folder:'M3 6h6l2 2h10v11H3z',upload:'M12 16V4M7 9l5-5 5 5M4 20h16',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5',
- brush:'M18 3l3 3-9 9-3-3zM9 12l-4 4a3 3 0 0 0 4 4l4-4',wand:'M4 20L16 8M14 4v3M18 6h3M19 2l-1 2M12 2h.01M20 10h.01',calendar:'M4 5h16v16H4zM4 9h16M8 3v4M16 3v4',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',
+ brush:'M18 3l3 3-9 9-3-3zM9 12l-4 4a3 3 0 0 0 4 4l4-4',wand:'M4 20L16 8M14 4v3M18 6h3M19 2l-1 2M12 2h.01M20 10h.01',calendar:'M4 5h16v16H4zM4 9h16M8 3v4M16 3v4',up:'M12 19V5M6 11l6-6 6 6',bookmark:'M6 3h12v18l-6-4-6 4z',down:'M12 5v14M6 13l6 6 6-6',
 };
 export default function I({n,s=16,label}:{n:string;s?:number;label?:string}){
  return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden={label?undefined:true} role={label?'img':undefined} aria-label={label}><path d={P[n]||P.grid}/></svg>;
