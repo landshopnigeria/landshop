@@ -1,7 +1,7 @@
 import {boundedReadFetch} from '../../../packages/shared/bounded-read-fetch';
 import {cache} from 'react';
 import {createServerClient} from '@supabase/ssr';
-import {cookies} from 'next/headers';
+import {cookies,headers} from 'next/headers';
 import {redirect} from 'next/navigation';
 import {verifiedFromMiddleware} from './verified-session';
 const staffContext=cache(async()=>{
@@ -26,7 +26,7 @@ const staffContext=cache(async()=>{
   const members=fromMiddleware.landshopMembers;
   if(!members.length)redirect('/staff');
   const organizations=[...new Set(members.map(member=>member.organization_id))].map(id=>({id}));
-  return {db,user,members,organizations};
+  return {db,user,members,organizations,manager:true};
  }
  const [membersResult,organizationsResult,managementResult]=await Promise.all([
   db.from('organization_members').select('organization_id,role').eq('user_id',user.id).eq('status','active'),
@@ -36,14 +36,31 @@ const staffContext=cache(async()=>{
  ]);
  const members=membersResult.data;
  if(membersResult.error||!members?.length)redirect('/staff');
- if(managementResult.error||managementResult.data!==true)redirect('/staff');
+ // Non-managers are not sent away here: invited staff may still open the pages their permissions allow (requireStaff).
+ const manager=!managementResult.error&&managementResult.data===true;
  const memberOrganizations=new Set(members.map(member=>member.organization_id));
  const organizations=(organizationsResult.data||[]).filter(org=>memberOrganizations.has(org.id));
  if(organizationsResult.error||!organizations.length)redirect('/staff');
- return {db,user,members,organizations};
+ return {db,user,members,organizations,manager};
+});
+/**
+ * Delegated staff (invited with specific permissions, e.g. website only) may open the admin
+ * pages their permissions map to. The path comes from the middleware-set request header and the
+ * decision from the database (landshop_admin_route_allowed); data access stays under RLS.
+ */
+const delegatedAllowed=cache(async()=>{
+ const {db}=await staffContext();
+ const path=(await headers()).get('x-landshop-path')||'';
+ if(!path.startsWith('/admin'))return false;
+ const {data,error}=await db.rpc('landshop_admin_route_allowed',{p_path:path});
+ return !error&&data===true;
 });
 async function requireStaff(roles:string[]){
- const {db,user,members,organizations}=await staffContext();
+ const {db,user,members,organizations,manager}=await staffContext();
+ if(!manager){
+  if(await delegatedAllowed())return {db,user,organizationIds:organizations.map(org=>org.id),delegated:true};
+  redirect('/staff?access=management_required');
+ }
  const managementRoles=['owner','ceo','founder','admin','technology_officer','technology_consultant'];
  const ownerOnly=roles.length===1&&roles[0]==='owner';
  // Explicit page roles and a live database verification are both required.
@@ -55,7 +72,7 @@ async function requireStaff(roles:string[]){
  if(!eligible.length)redirect('/staff');
  const organizationIds=organizations.filter(org=>eligible.some(member=>member.organization_id===org.id)).map(org=>org.id);
  if(!organizationIds.length)redirect('/staff');
- return {db,user,organizationIds};
+ return {db,user,organizationIds,delegated:false};
 }
 const cachedStaff=cache((roles:string)=>requireStaff(roles.split(',')));
 export const requireLandshopStaff=(roles:string[])=>cachedStaff([...roles].sort().join(','));

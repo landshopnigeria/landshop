@@ -45,7 +45,7 @@ export async function GET(request:NextRequest) {
   // A Google OAuth invite can arrive via the callback URL. Attribution is
   // one-time, server-validated and never grants rewards or privileges.
   const invite=(request.nextUrl.searchParams.get('ref')||'').trim().toUpperCase();
-  if(user?.email_confirmed_at && /^LANDSHOP[0-9]{2,12}$/.test(invite) &&
+  if(user?.email_confirmed_at && /^(LSP[0-9]{2,12}|LANDSHOP[0-9]{2,12})$/.test(invite) &&
       user.user_metadata?.staff_signup!==true) {
     await supabase.rpc('landshop_claim_signup_referral',{p_code:invite});
   }

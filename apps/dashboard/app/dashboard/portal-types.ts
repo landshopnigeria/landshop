@@ -1,0 +1,34 @@
+export type MemberCard={number:number;code:string;kind:string;name:string;photo_path:string|null;joined_at:string;status:string;direct_count:number;level?:number};
+export type PortalData={
+ user:{id:string;fullName:string;email:string;emailVerified:boolean;lastSignIn:string|null;username:string;kyc:string;photo:string|null;joined:string;phone:string;dob:string;gender:string;nationality:string};
+ address:{country:string|null;state:string|null;lga:string|null;town:string|null;village:string|null;street:string|null}|null;
+ applications:{id:string;kind:string;status:string;created_at:string;updated_at?:string;answers:Record<string,string>|null;decision_reason?:string|null;reference?:string|null}[];
+ history:{application_id:string;old_status:string|null;new_status:string;reason:string|null;created_at:string}[];
+ identity:{code:string;customer_ref:string|null;number:number|null;legacy_code:string|null;issued_at:string;status:string;upline:MemberCard|null}|null;
+ stats:{direct:number;network:number;levels:number;active:number;pending:number;approved_applications:number;eligible_rewards_kobo:number;paid_rewards_kobo:number}|null;
+ wallet:{available:number;pending:number;lifetime:number;paid:number}|null;
+ rewards:{id:string;created_at:string;approved_at:string|null;description:string|null;status:string;direction:string;amount_kobo:number}[];
+ investments:Investment[]|null;
+ investmentPayments:{id:string;investment_id:string;amount_kobo:number;paid_at:string;method:string;reference:string;reversed_at:string|null}[];
+ gatewayPayments:{id:string;reference:string;amount_kobo:number;purpose:string;status:string;verified_at:string|null;created_at:string}[];
+ notifications:{id:string;kind:string;title:string;body:string|null;link:string|null;created_at:string;read_at:string|null}[]|null;
+ documents:{id:string;document_type:string;file_name:string;status:string;size_bytes:number;created_at:string;review_note:string|null;mime_type:string}[]|null;
+ kyc:{id:string;status:string;kind:string;created_at:string;reviewed_at:string|null}|null;
+ tickets:{id:string;ticket_number:string;subject:string;status:string;created_at:string;updated_at:string}[];
+ allocations:{id:string;reference:string;status:string;allocation_type:string;peg_identifier:string|null;approved_at:string|null;created_at:string}[];
+ assumptions:Assumption[];
+ corrections:Correction[];
+};
+export type Correction={id:string;scope:'profile'|'application';application_id:string|null;application_ref:string|null;application_kind:string|null;fields:string[];message:string;expires_at:string};
+export type Investment={id:string;reference:string;name:string;category:string;start_date:string;principal_kobo:number;payment_plan:string;status:string;
+ contract_terms:string|null;documented_guarantee:string|null;project:{name:string;status:string;location:string|null}|null;property:{title:string;type:string}|null;
+ paid_kobo:number;next_due:{due_date:string;amount_kobo:number}|null;overdue_kobo:number;milestones:{title:string;status:string;due_on:string|null;completed_on:string|null}[];
+ allocation:{reference:string;status:string;peg:string|null}|null};
+export type Assumption={id:string;name:string;category:string;annual_appreciation_pct:number|null;annual_income_yield_pct:number|null;source:string;risk_disclosure:string;effective_from:string;approved_at:string|null};
+
+export const naira=(kobo:number)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format((kobo||0)/100);
+export const day=(iso:string|null|undefined)=>iso?new Date(iso).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Lagos'}):'—';
+export const PORTAL='https://portal.landshopnigeria.com';
+export const referralLink=(code:string)=>PORTAL+'/?mode=signup&ref='+encodeURIComponent(code);
+export const statusLabel:Record<string,string>={draft:'Draft',submitted:'Submitted',review:'Under review',info_required:'Additional information required',approved:'Approved',rejected:'Rejected',withdrawn:'Withdrawn',cancelled:'Cancelled',completed:'Completed'};
+export const productOf:Record<string,string>={develop_land:'Develop land',develop_house:'Develop house',incubate:'Incubate',beta_mortgage:'Beta Mortgage',mortgage_xtra:'Mortgage Xtra',inspection:'Inspection',thrift:'Thrift'};

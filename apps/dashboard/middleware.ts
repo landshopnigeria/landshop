@@ -11,10 +11,12 @@ function privateRedirect(request:NextRequest,path:string){
 export async function middleware(request: NextRequest) {
  // A browser can never supply the verified identity headers pages trust (see lib/verified-session.ts).
  for(const name of VERIFIED_HEADERS)request.headers.delete(name);
+ // Trusted path for server pages (delegated admin access). Always overwritten, never taken from the client.
+ request.headers.set('x-landshop-path',request.nextUrl.pathname);
  // Public staff sign-in, registration, legal pages and callback run their own
  // auth flow. Keep getUser() and authorization on every protected route.
  if(['/', '/staff/sign-in', '/staff/sign-up', '/staff/terms', '/staff/privacy',
-     '/auth/callback', '/account-unavailable', '/api/release-health', '/api/comm/track'].includes(request.nextUrl.pathname))
+     '/auth/callback', '/account-unavailable', '/api/release-health', '/api/comm/track', '/staff/invite'].includes(request.nextUrl.pathname))
   return NextResponse.next({request});
  // Reject anonymous browser requests before any RSC rendering or Auth RPC.
  // A cookie name only decides whether to perform deeper Auth validation; it
@@ -93,7 +95,9 @@ export async function middleware(request: NextRequest) {
  }
  if(request.nextUrl.pathname==='/admin'||request.nextUrl.pathname.startsWith('/admin/')){
   if(error||!user)return privateRedirect(request,'/staff/sign-in?next='+encodeURIComponent(request.nextUrl.pathname+request.nextUrl.search));
-  const manager=verified?.management===true;
+  let manager=verified?.management===true;
+  // Management passes everywhere; invited staff pass only on pages their permissions open (checked in the database).
+  if(!manager){const routed=await supabase.rpc('landshop_admin_route_allowed',{p_path:request.nextUrl.pathname});manager=!routed.error&&routed.data===true}
   if(manager!==true){
    // This evidence page separately authorizes verified staff uploads and manager reviews.
    if(request.nextUrl.pathname!=='/admin/properties/project-media')

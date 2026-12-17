@@ -61,6 +61,8 @@ export default function StaffSignIn(){
    // Only same-origin Command Center paths; never accept an external redirect.
    if(landing==='/admin'&&requested&&/^\/admin(?:\/|\?|$)/.test(requested)&&!/[\\\r\n]/.test(requested))
     landing=requested;
+   // A staff invitation link always returns to its acceptance page (fixed path, token format checked).
+   if(requested&&/^\/staff\/invite\?token=[0-9a-f]{48}$/.test(requested))landing=requested;
    window.location.assign(landing);
   }catch(e){setMessage(e instanceof Error?e.message:'Login failed')}finally{setBusy(false)}
  }

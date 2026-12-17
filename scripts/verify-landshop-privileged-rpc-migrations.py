@@ -15,6 +15,8 @@ ALLOW_ANONYMOUS = {
     "landshop_inspection_request",
     "landshop_newsletter_subscribe",
     "landshop_newsletter_unsubscribe",
+    "landshop_referral_invite_preview",  # Returns only the code and inviter first name for a referral link.
+    "landshop_staff_invite_preview",  # Token-gated; returns a masked email, role and access labels only.
     # Visual Studio public reads: published website content only (no drafts, no people data).
     "studio_public_collection",
     "studio_public_documents",

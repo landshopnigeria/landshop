@@ -6,22 +6,25 @@ import {commandNavigation} from './navigation';
 import AdminIcon from './AdminIcon';
 // Rebuilt admin shell (16 Dec 2026): Landshop deep green, orange, charcoal and mint.
 // Class names keep the cc- prefix so existing pages (editor, workflow canvas) still fit.
-export default function CommandWorkspace({children,email}:{children:React.ReactNode;email:string}){
+export default function CommandWorkspace({children,email,allowed=null}:{children:React.ReactNode;email:string;allowed?:string[]|null}){
  const [compact,setCompact]=useState(false),[mobile,setMobile]=useState(false),[focus,setFocus]=useState(false),[search,setSearch]=useState(''),[open,setOpen]=useState(false),[groups,setGroups]=useState<Record<string,boolean>>({}),[pending,setPending]=useState('');
  const path=usePathname(),router=useRouter(),input=useRef<HTMLInputElement>(null);
- const items=useMemo(()=>commandNavigation.flatMap(g=>g.items.map(([name,href,icon])=>({name,href,icon,group:g.group}))),[]);
+ const nav=useMemo(()=>allowed?commandNavigation.map(g=>({...g,items:g.items.filter(([,href])=>href==='/admin'||allowed.some(p=>href===p||href.startsWith(p+'/')))})).filter(g=>g.items.length):commandNavigation,[allowed]);
+ const items=useMemo(()=>nav.flatMap(g=>g.items.map(([name,href,icon])=>({name,href,icon,group:g.group}))),[nav]);
  const current=items.filter(x=>path===x.href||(x.href!=='/admin'&&path.startsWith(x.href+'/'))).sort((a,b)=>b.href.length-a.href.length)[0];
  const matches=items.filter(x=>!search.trim()||(x.name+' '+x.group).toLowerCase().includes(search.trim().toLowerCase())).slice(0,8);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setOpen(true);input.current?.focus()}if(e.key==='Escape'){setOpen(false);setMobile(false)}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
  useEffect(()=>{setMobile(false);setOpen(false);setPending('');if(path.startsWith('/admin/automation'))setCompact(true)},[path]);
  useEffect(()=>{const listener=(e:Event)=>setFocus((e as CustomEvent).detail===true);window.addEventListener('landshop-canvas-focus',listener);return()=>window.removeEventListener('landshop-canvas-focus',listener)},[]);
  useEffect(()=>{document.body.style.overflow=mobile?'hidden':'';return()=>{document.body.style.overflow=''}},[mobile]);
+ /* Phones show table rows as cards: give unlabelled cells their column heading (cheap, batched per frame). */
+ useEffect(()=>{const phone=window.matchMedia('(max-width:760px)');let frame=0;const label=()=>{frame=0;if(!phone.matches)return;document.querySelectorAll<HTMLTableElement>('.la-table').forEach(t=>{const heads=Array.from(t.querySelectorAll('thead th')).map(h=>h.textContent?.trim()||'');if(!heads.some(Boolean))return;t.querySelectorAll('tbody tr').forEach(r=>Array.from(r.children).forEach((c,i)=>{if(!c.hasAttribute('data-label')&&heads[i])c.setAttribute('data-label',heads[i])}))})};const queue=()=>{if(!frame)frame=requestAnimationFrame(label)};queue();phone.addEventListener('change',queue);const watch=new MutationObserver(queue);watch.observe(document.body,{childList:true,subtree:true});return()=>{watch.disconnect();phone.removeEventListener('change',queue);if(frame)cancelAnimationFrame(frame)}},[]);
  const initials=(email.split('@')[0].replace(/[^a-z]/gi,'').slice(0,2)||'LS').toUpperCase();
  return <div className={'cc-workspace la-admin '+(compact?'cc-compact ':'')+(focus?'cc-focus ':'')+(mobile?'cc-mobile-open':'')}>
  {mobile&&<button className="cc-scrim" onClick={()=>setMobile(false)} aria-label="Close navigation"/>}
  <aside className="cc-sidebar" aria-label="Admin navigation">
   <Link href="/admin" className="cc-brand" aria-label="Landshop admin dashboard"><img src="/media/logo-transparent.png" width="74" height="45" alt="Landshop"/><span>ADMIN<small>Landshop Nigeria</small></span></Link>
-  <nav aria-label="Admin sections">{commandNavigation.map(g=><section key={g.group}>
+  <nav aria-label="Admin sections">{nav.map(g=><section key={g.group}>
    <button type="button" className="cc-nav-group-toggle" aria-expanded={!groups[g.group]} onClick={()=>setGroups(v=>({...v,[g.group]:!v[g.group]}))}><span>{g.group}</span><span aria-hidden="true">{groups[g.group]?'+':'−'}</span></button>
    {!groups[g.group]&&g.items.map(([name,href,icon])=><Link prefetch={false} onClick={()=>{if(current?.href!==href)setPending(name)}} key={href} title={name} href={href} aria-current={current?.href===href?'page':undefined}><span className="cc-nav-icon" aria-hidden="true"><AdminIcon name={icon} size={18}/></span><span className="cc-nav-label">{name}</span></Link>)}
   </section>)}</nav>

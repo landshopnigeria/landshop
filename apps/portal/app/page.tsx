@@ -10,21 +10,24 @@ import './auth-enterprise.css';
 type Mode='signin'|'signup'|'verify';
 const portalOrigin='https://portal.landshopnigeria.com';
 const appOrigin='https://app.landshopnigeria.com';
-const refPattern=/^LANDSHOP[0-9]{2,12}$/;
+// Permanent LSP codes (LSP01 root, LSP02 founder, LSP03 onward) plus the earlier LANDSHOP01-style aliases.
+const refPattern=/^(LSP[0-9]{2,12}|LANDSHOP[0-9]{2,12})$/;
 const logo='/media/logo-transparent.png';
 function Brand(){return <a href="https://www.landshopnigeria.com" aria-label="Landshop homepage" className="authBrand"><img src={logo} alt="Landshop Nigeria" width={156} height={62} decoding="async"/></a>}
 function Field({label,children}:{label:string;children:ReactNode}){return <label className="authField"><span>{label}</span>{children}</label>}
 function GoogleMark(){return <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.8-6.8C35.9 2.5 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.3 5.48-4.86 7.18l7.73 6C44.3 38.04 46.98 31.9 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.6c-.5-1.5-.79-3.07-.79-4.6s.28-3.1.78-4.6l-7.9-6.1A23.6 23.6 0 0 0 0 24c0 3.89.94 7.57 2.62 10.7l7.91-6.1Z"/><path fill="#34A853" d="M24 48c6.4 0 11.8-2.1 15.7-5.8l-7.73-6c-2.14 1.44-4.88 2.28-7.97 2.28-6.3 0-11.6-4.23-13.48-9.88l-7.9 6.1C6.5 42.6 14.6 48 24 48Z"/></svg>}
 export default function Portal(){
  const [mode,setMode]=useState<Mode>('signin'),[step,setStep]=useState<1|2>(1);
- const [referral,setReferral]=useState('');
+ const [referral,setReferral]=useState(''),[inviter,setInviter]=useState('');
  const [first,setFirst]=useState(''),[middle,setMiddle]=useState(''),[last,setLast]=useState(''),[username,setUsername]=useState(''),[phone,setPhone]=useState('');
  const [email,setEmail]=useState(''),[age,setAge]=useState(''),[gender,setGender]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState('');
  const [showPassword,setShowPassword]=useState(false),[accepted,setAccepted]=useState(false),[remember,setRemember]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  useEffect(()=>{
   const params=new URLSearchParams(window.location.search);
   const code=(params.get('ref')||'').trim().toUpperCase();
-  if(refPattern.test(code)){setReferral(code);setMode('signup')}
+  if(refPattern.test(code)){setReferral(code);setMode('signup');
+   // Shows only the inviter's first name; an unknown code is simply ignored by the server.
+   browserSupabase().rpc('landshop_referral_invite_preview',{p_code:code}).then(({data})=>{const row=Array.isArray(data)?data[0]:null;if(row?.first_name)setInviter(String(row.first_name))},()=>{})}
   else if(params.get('mode')==='signup')setMode('signup');
   if(params.get('error'))setMessage('The authentication link could not be verified. Please try again.');
   let live=true;
@@ -130,7 +133,7 @@ export default function Portal(){
      {mode==='signup'&&<div className="authProgress" aria-label={'Step '+step+' of 2'}><span className={step>=1?'on':''}/><span className={step===2?'on':''}/><small>Step {step} of 2</small></div>}
      <h1>{mode==='signin'?<>Welcome <em>Back</em></>:<>Create Your <em>Account</em></>}</h1>
      <p className="authCaption">{mode==='signin'?'Sign in to your Landshop Nigeria account':'Create your Landshop account to start your property journey.'}</p>
-     {referral&&mode==='signup'&&<p className="authRefNotice">Referral invitation: <strong>{referral}</strong></p>}
+     {referral&&mode==='signup'&&<p className="authRefNotice">Referral invitation: <strong>{referral}</strong>{inviter?<> from <strong>{inviter}</strong></>:null}</p>}
      <form onSubmit={submit} className="authForm">
       {mode==='signup'&&step===1&&<>
        <div className="authGrid authGridThree">

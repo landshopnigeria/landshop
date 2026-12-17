@@ -2,14 +2,22 @@ import Link from 'next/link';
 import {requireLandshopStaff} from '../../../lib/admin-access';
 import CustomerExport from './CustomerExport';
 import AdminIcon from '../AdminIcon';
+import PlatformCustomers,{type SearchRow} from './PlatformCustomers';
+import '../platform/platform.css';
 export const dynamic='force-dynamic';
 export const metadata={title:'Customers | Landshop admin'};
 type Customer={id:string;full_name:string|null;email:string|null;phone:string|null;username:string|null;kyc_status:string|null;created_at:string;last_sign_in_at:string|null;applications:number;submitted:number;referrals:number};
 const date=(iso:string|null)=>iso?new Date(iso).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Lagos'}):'—';
-export default async function Customers({searchParams}:{searchParams:Promise<{q?:string;filter?:string}>}){
- const {q='',filter=''}=await searchParams;
+type Params={q?:string;filter?:string;kyc?:string;app?:string;invest?:string;state?:string;from?:string;to?:string;page?:string};
+const day=(v?:string)=>v&&/^\d{4}-\d\d-\d\d$/.test(v)?v:'';
+export default async function Customers({searchParams}:{searchParams:Promise<Params>}){
+ const sp=await searchParams;const {q='',filter=''}=sp;
  const search=q.trim().slice(0,80);
  const {db}=await requireLandshopStaff(['owner','ceo','founder','admin','technology_officer','technology_consultant']);
+ // Platform read model (LSP codes, filters). Falls back to the earlier list if the update is not live.
+ const f={q:search,kyc:sp.kyc||'',app:sp.app||'',invest:sp.invest||'',state:(sp.state||'').slice(0,60),from:day(sp.from),to:day(sp.to),page:Math.max(1,Math.min(1000,Number(sp.page)||1))};
+ const platform=await db.rpc('landshop_admin_customer_search',{p_search:f.q,p_kyc:f.kyc||null,p_app_status:f.app||null,p_invest_status:f.invest||null,p_state:f.state||null,p_from:f.from||null,p_to:f.to||null,p_limit:50,p_offset:(f.page-1)*50});
+ if(!platform.error&&platform.data)return <PlatformCustomers rows={(platform.data.rows||[]) as SearchRow[]} total={Number(platform.data.total)||0} f={f}/>;
  const {data,error}=await db.rpc('landshop_admin_customers',{p_search:search||null,p_limit:1000});
  const all=(data||[]) as Customer[];
  const rows=filter==='applied'?all.filter(c=>c.submitted>0):filter==='no-application'?all.filter(c=>c.submitted===0):filter==='referrers'?all.filter(c=>c.referrals>0):all;
