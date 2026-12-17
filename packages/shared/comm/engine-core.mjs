@@ -320,3 +320,52 @@ export function resolveProduct(value, aliases = {}, products = []) {
   if (aliases[v]) return aliases[v];
   return products.includes(v) ? v : null;
 }
+
+/**
+ * Dry run a workflow for a sample customer, with no database and no sending.
+ * choices: { [waitNodeId]: 'event' | 'timeout' } (default 'event'). Loops are
+ * followed at most `maxRepeats` times so repeating journeys stay readable.
+ * Returns { steps: [{day, node, type, label, detail}], outcome, days }.
+ */
+export function simulate(graphInput, { ctx = {}, choices = {}, maxRepeats = 2, triggerNode = null } = {}) {
+  const g = normaliseGraph(graphInput);
+  const byId = new Map(g.nodes.map((n) => [n.id, n]));
+  const steps = [];
+  let run = { current_node: null, context: {}, trigger_node: triggerNode };
+  let resume = { kind: 'start' };
+  let ms = 0;
+  const seen = new Map();
+  const trigger = g.nodes.find((n) => n.type === 'trigger' && (!triggerNode || n.id === triggerNode));
+  if (trigger) steps.push({ day: 0, node: trigger.id, type: 'trigger', label: trigger.label, detail: trigger.config.event || '' });
+  for (let guard = 0; guard < 80; guard++) {
+    const { actions, state } = advance(run, g, ctx, new Date(Date.UTC(2027, 0, 1) + ms), resume);
+    for (const a of actions) {
+      const n = byId.get(a.node);
+      const detail = a.kind === 'send' ? `${a.template} by ${a.channels.join(', ')}${a.purpose === 'marketing' ? ' (marketing)' : ''}${a.rules?.length ? `, needs rules: ${a.rules.join(', ')}` : ''}`
+        : a.kind === 'task' ? `${a.task_type} for ${a.role}` : a.kind === 'stage' ? `stage ${a.stage}` : 'goal reached';
+      steps.push({ day: Math.round(ms / 864e5 * 10) / 10, node: a.node, type: a.kind, label: n?.label || a.node, detail });
+    }
+    if (state.status !== 'waiting') {
+      const end = byId.get(state.current_node);
+      return { steps, outcome: state.status === 'failed' ? `failed (${state.error})` : end?.type === 'goal' ? 'goal reached' : 'ended', days: Math.round(ms / 864e5) };
+    }
+    const n = byId.get(state.current_node);
+    const count = (seen.get(n.id) || 0) + 1;
+    seen.set(n.id, count);
+    if (count > maxRepeats + 1) return { steps, outcome: 'repeats (stopped after a few loops)', days: Math.round(ms / 864e5) };
+    if (n.type === 'delay') {
+      ms += durationMs(n.config) || 0;
+      steps.push({ day: Math.round(ms / 864e5 * 10) / 10, node: n.id, type: 'delay', label: n.label, detail: `waited ${n.config.amount} ${n.config.unit}` });
+      resume = { kind: 'due' };
+    } else {
+      const choice = choices[n.id] === 'timeout' ? 'timeout' : 'event';
+      const limit = durationMs(n.config.timeout) || 0;
+      ms += choice === 'timeout' ? limit : Math.min(limit, 864e5);
+      steps.push({ day: Math.round(ms / 864e5 * 10) / 10, node: n.id, type: 'wait', label: n.label,
+        detail: choice === 'timeout' ? `nothing happened within ${n.config.timeout?.amount} ${n.config.timeout?.unit}` : `${n.config.signal ? 'staff signal ' + n.config.signal : n.config.event} happened` });
+      resume = { kind: choice };
+    }
+    run = { ...run, current_node: state.current_node, context: state.context };
+  }
+  return { steps, outcome: 'stopped (too many steps)', days: Math.round(ms / 864e5) };
+}

@@ -9,6 +9,7 @@
 //   node scripts/build-comm-journeys.mjs            -> writes the migration
 //   node scripts/build-comm-journeys.mjs --check    -> validates only
 import { writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { validateGraph, normaliseGraph } from '../packages/shared/comm/engine-core.mjs';
 import { variableIssues } from '../packages/shared/comm/variables.mjs';
 
@@ -382,6 +383,9 @@ const growTemplates = [
 ];
 
 // ---------------------------------------------------------------- validate + write
+export { workflows, growTemplates };
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+function main() {
 const known = new Set(['A01', 'B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B09', 'B10', 'B11', 'B12', 'C01', 'C02', 'C03', 'C04', 'C11', 'C13', 'C14', 'C16', 'C17', 'C19',
   'D01', 'D02', 'D04', 'D05', 'D06', 'D07', 'D08', 'I01', 'I02', 'I08', 'I09', 'X01', 'X02', 'X04', 'X06', 'X07', ...growTemplates.map((t) => t.id)]);
 let failed = 0;
@@ -418,3 +422,4 @@ const sql = [
 ].join('\n');
 writeFileSync(OUT, sql);
 console.log(`wrote ${OUT.pathname}`);
+}

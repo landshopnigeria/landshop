@@ -177,3 +177,19 @@ test('tracking: product detection, private paths and minimisation', () => {
   assert.equal(nextSession({ id: 'abcdefghijklmnop', at: 0 }, 60 * 1000).id, 'abcdefghijklmnop');
   assert.equal(timeBucket(45), '30-60s');
 });
+
+import { simulate } from './engine-core.mjs';
+import { workflows } from '../../../scripts/build-comm-journeys.mjs';
+test('simulate: every seeded journey runs on both happy and timeout paths', () => {
+  for (const w of workflows) {
+    const waits = w.graph.nodes.filter((n) => n.type === 'wait');
+    const happy = simulate(w.graph, { ctx: { contact: { marketing_consent: true } } });
+    assert.ok(!happy.outcome.startsWith('failed'), `${w.slug}: ${happy.outcome}`);
+    const sad = simulate(w.graph, { ctx: { contact: { marketing_consent: false } }, choices: Object.fromEntries(waits.map((n) => [n.id, 'timeout'])) });
+    assert.ok(!sad.outcome.startsWith('failed'), `${w.slug} timeout: ${sad.outcome}`);
+  }
+  const x = workflows.find((w) => w.slug === 'journey-mortgage-xtra');
+  const r = simulate(x.graph, {});
+  assert.ok(r.steps.some((s) => s.detail.startsWith('X04')), 'equity confirmation reached');
+  assert.ok(r.steps.some((s) => s.detail.startsWith('X07')), 'yearly reminder reached');
+});
