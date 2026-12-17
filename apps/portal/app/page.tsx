@@ -4,6 +4,7 @@ import {useEffect,useState,type FormEvent,type ReactNode} from 'react';
 import BrandedSelect from '../components/BrandedSelect';
 import {browserSupabase} from '../lib/supabase-browser';
 import {assertLandshopPasswordSafe} from '../../../packages/shared/landshop-password-screen';
+import {checkIdentity,firstBlockMessage} from '../../../packages/shared/identity-check';
 import './auth-enterprise.css';
 
 type Mode='signin'|'signup'|'verify';
@@ -41,6 +42,9 @@ export default function Portal(){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw Error('Enter a valid email address.');
   if(!/^\+?[0-9 ()-]{8,20}$/.test(phone))throw Error('Enter a valid phone or WhatsApp number.');
   if(!/^[a-zA-Z][a-zA-Z0-9_.]{2,29}$/.test(username))throw Error('Username must be 3–30 characters and start with a letter.');
+  // Owner request 17 Dec 2026: refuse fake names, emails and phone numbers.
+  const issue=firstBlockMessage(checkIdentity({name:first.trim()+' '+last.trim(),email,phone,phoneRequired:true}));
+  if(issue)throw Error(issue);
  };
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
