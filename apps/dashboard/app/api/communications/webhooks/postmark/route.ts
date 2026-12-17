@@ -44,9 +44,10 @@ export async function POST(request:Request){
  const msg=typeof event.MessageID==='string'?event.MessageID:'';
  const kind=typeof event.RecordType==='string'?event.RecordType:'';
  if(!/^[A-Za-z0-9-]{18,80}$/.test(msg))return new Response(null,{status:400,headers:noStore});
- const names:Record<string,'delivered'|'bounced'|'complained'|'opened'|'clicked'>={
-  Delivery:'delivered',Bounce:'bounced',SpamComplaint:'complained',Open:'opened',Click:'clicked'
+ const names:Record<string,'delivered'|'bounced'|'complained'|'opened'|'clicked'|'unsubscribed'>={
+  Delivery:'delivered',Bounce:'bounced',SpamComplaint:'complained',Open:'opened',Click:'clicked',SubscriptionChange:'unsubscribed'
  };
+ if(kind==='SubscriptionChange'&&event.SuppressSending!==true)return new Response(null,{status:200,headers:noStore});
  const name=names[kind];
  if(!name)return new Response(null,{status:200,headers:noStore});
  const db=client();
@@ -81,6 +82,17 @@ export async function POST(request:Request){
    const {error:consentError}=await db.from('landshop_comm_contacts')
     .update({marketing_consent:false,updated_at:new Date().toISOString()}).eq('id',outbox.contact_id);
    if(consentError)return new Response(null,{status:503,headers:noStore});
+  }
+ }
+ // Hard bounces, spam complaints and unsubscribes go on the suppression list.
+ const hard=name==='bounced'&&['HardBounce','BadEmailAddress','ManuallyDeactivated','SpamNotification'].includes(String(event.Type||''));
+ if(hard||name==='complained'||name==='unsubscribed'){
+  const {data:contact}=await db.from('landshop_comm_contacts').select('email').eq('id',outbox.contact_id).maybeSingle();
+  if(contact?.email){
+   await db.from('landshop_comm_suppressions').insert({channel:'email',address:String(contact.email).trim().toLowerCase(),scope:hard?'all':'marketing',
+    reason:hard?'hard_bounce':name==='complained'?'complaint':'unsubscribed',source:'postmark'});
+   if(name!=='bounced')await db.from('landshop_comm_consents').insert({contact_id:outbox.contact_id,channel:'email',purpose:'marketing',action:'withdrawn',
+    source:'postmark_'+name,evidence:'Postmark reported a '+(name==='complained'?'spam complaint':'subscription change')+' for this address'});
   }
  }
  // Open and click receipts are optional and do not prove human reading.

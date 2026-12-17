@@ -16,7 +16,7 @@ export async function middleware(request: NextRequest) {
  // Public staff sign-in, registration, legal pages and callback run their own
  // auth flow. Keep getUser() and authorization on every protected route.
  if(['/', '/staff/sign-in', '/staff/sign-up', '/staff/terms', '/staff/privacy',
-     '/auth/callback', '/account-unavailable', '/api/release-health', '/staff/invite'].includes(request.nextUrl.pathname))
+     '/auth/callback', '/account-unavailable', '/api/release-health', '/api/comm/track', '/staff/invite'].includes(request.nextUrl.pathname))
   return NextResponse.next({request});
  // Reject anonymous browser requests before any RSC rendering or Auth RPC.
  // A cookie name only decides whether to perform deeper Auth validation; it

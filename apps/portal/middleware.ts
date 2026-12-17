@@ -7,7 +7,7 @@ export async function middleware(request: NextRequest) {
  if(request.nextUrl.pathname==='/mobile-app'||request.nextUrl.pathname.startsWith('/mobile-app/'))
   return NextResponse.next({request});
  if(['/', '/auth/callback', '/reset-password', '/update-password', '/api/release-health',
-     '/api/auth/email-action'].includes(request.nextUrl.pathname))
+     '/api/auth/email-action','/api/comm/track'].includes(request.nextUrl.pathname))
   return NextResponse.next({request});
  let response = NextResponse.next({request});
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL;

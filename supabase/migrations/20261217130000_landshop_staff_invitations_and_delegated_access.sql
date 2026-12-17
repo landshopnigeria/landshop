@@ -86,6 +86,7 @@ insert into public.landshop_admin_routes(prefix,permission,label) values
  ('/admin/communications','messages.manage','Email templates and delivery'),
  ('/admin/newsletter','messages.manage','Newsletter'),
  ('/admin/automation','automation.manage','Workflow studio'),
+ ('/admin/automation-centre','automation.manage','Automation Centre'),
  ('/admin/properties','properties.manage','Properties and inspections'),
  ('/admin/seven-cities','properties.manage','Land allocation'),
  ('/admin/audit','audit.view','Audit trail'),
