@@ -66,6 +66,7 @@ insert into public.landshop_admin_routes(prefix,permission,label) values
  ('/admin/studio','studio.edit','Visual Studio'),
  ('/admin/comments','comments.moderate','Article comments'),
  ('/admin/customers','customers.view','Customers'),
+ ('/admin/checks','customers.view','Suspicious entries'),
  ('/admin/inbox','customers.view','Everything received'),
  ('/admin/customer-activity','customers.view','Customer activity'),
  ('/admin/applications','applications.view','Applications'),

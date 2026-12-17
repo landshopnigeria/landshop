@@ -7,7 +7,7 @@ const open:Record<string,(r:IntakeRow)=>string>={application:r=>'/admin/applicat
 const when=(iso:string)=>new Date(iso).toLocaleString('en-NG',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Africa/Lagos'});
 
 /** Owner request 17 Dec 2026: one list of everything customers send, newest first. */
-export default function IntakeView({rows,kind,q,error}:{rows:IntakeRow[];kind:string;q:string;error?:string}){
+export default function IntakeView({rows,kind,q,error,suspicious={}}:{rows:IntakeRow[];kind:string;q:string;error?:string;suspicious?:Record<string,string>}){
  const term=q.toLowerCase();
  const shown=rows.filter(r=>(!kind||r.kind===kind)&&(!term||[r.name,r.email,r.summary].some(x=>(x||'').toLowerCase().includes(term))));
  const today=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Lagos'})).toDateString();
@@ -28,7 +28,7 @@ export default function IntakeView({rows,kind,q,error}:{rows:IntakeRow[];kind:st
    <tbody>{shown.map(r=><tr key={r.kind+r.item_id}>
     <td data-label="Received">{when(r.received_at)}</td>
     <td data-label="Type"><span className={'la-kind la-kind-'+r.kind}>{label[r.kind]||r.kind}</span></td>
-    <td data-label="From">{r.customer_id?<Link href={'/admin/customers/'+r.customer_id}><strong>{r.name||r.email||'Customer'}</strong></Link>:<strong>{r.name||r.email||'Visitor'}</strong>}<small>{r.email||''}{!r.customer_id?' · no account yet':''}</small></td>
+    <td data-label="From">{r.customer_id?<Link href={'/admin/customers/'+r.customer_id}><strong>{r.name||r.email||'Customer'}</strong></Link>:<strong>{r.name||r.email||'Visitor'}</strong>}<small>{r.email||''}{!r.customer_id?' · no account yet':''}</small>{suspicious[r.kind+':'+r.item_id]&&<Link href="/admin/checks" className={'la-check-badge la-check-'+suspicious[r.kind+':'+r.item_id]}>{suspicious[r.kind+':'+r.item_id]==='fake'?'Marked fake':suspicious[r.kind+':'+r.item_id]==='block'?'Looks fake':'Check details'}</Link>}</td>
     <td data-label="What they sent">{r.summary}</td>
     <td data-label="Status">{r.status?<span className={'la-pill la-pill-'+r.status.split(/[_ ]/)[0]}>{r.status.replaceAll('_',' ')}</span>:'—'}</td>
     <td>{r.customer_id?<Link href={'/admin/customers/'+r.customer_id} className="la-row-link">Customer <AdminIcon name="arrow" size={14}/></Link>:open[r.kind]?<Link href={open[r.kind](r)} className="la-row-link">Open <AdminIcon name="arrow" size={14}/></Link>:null}</td>
