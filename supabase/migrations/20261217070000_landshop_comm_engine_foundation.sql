@@ -441,6 +441,7 @@ returns boolean language sql stable security definer set search_path='' as $$
    and (s.scope='all' or p_purpose='marketing'));
 $$;
 revoke all on function public.landshop_comm_is_suppressed(text,text,text) from public,anon,authenticated;
+grant execute on function public.landshop_comm_is_suppressed(text,text,text) to service_role;
 
 -- 3f. Unified conversation log (inbox): inbound replies, outbound copies,
 -- manual calls and internal notes.
@@ -573,12 +574,14 @@ on conflict(key) do nothing;
 -- when the caller is signed in. Properties are minimised: at most 12 short
 -- keys, no values that look like an email address or phone number.
 -- ---------------------------------------------------------------------------
+-- Called only by the apps' own servers (service role) after they verify the signed-in
+-- user from the session cookie; p_user is that verified id, or null for anonymous visitors.
 create or replace function public.landshop_track_event(
  p_session text,p_event text,p_product text default null,p_app text default 'website',
- p_path text default null,p_referrer_host text default null,p_properties jsonb default '{}'::jsonb)
+ p_path text default null,p_referrer_host text default null,p_properties jsonb default '{}'::jsonb,p_user uuid default null)
 returns boolean language plpgsql security definer set search_path='' as $$
 declare
- v_user uuid:=auth.uid();
+ v_user uuid:=p_user;
  v_contact uuid;
  v_product text;
  v_props jsonb:='{}'::jsonb;
@@ -654,8 +657,8 @@ begin
  end if;
  return true;
 end;$$;
-revoke all on function public.landshop_track_event(text,text,text,text,text,text,jsonb) from public;
-grant execute on function public.landshop_track_event(text,text,text,text,text,text,jsonb) to anon,authenticated;
+revoke all on function public.landshop_track_event(text,text,text,text,text,text,jsonb,uuid) from public,anon,authenticated;
+grant execute on function public.landshop_track_event(text,text,text,text,text,text,jsonb,uuid) to service_role;
 
 -- ---------------------------------------------------------------------------
 -- 5. Row level security and grants

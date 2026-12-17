@@ -29,16 +29,22 @@ function sessionId(): string {
   return id;
 }
 
-let clientPromise: Promise<any> | null = null;
-function client() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return null;
-  if (!clientPromise) {
-    clientPromise = import('@supabase/ssr').then(({createBrowserClient}) => createBrowserClient(url, key, {
-      cookieOptions: {domain: '.landshopnigeria.com', path: '/', sameSite: 'lax', secure: true},
-    }));
-  }
-  return clientPromise;
+// Events are batched and sent to this app's own /api/comm/track every few seconds,
+// and with sendBeacon when the page is hidden, so tracking never slows the page.
+let queue:Record<string,unknown>[]=[];
+let timer:ReturnType<typeof setTimeout>|null=null;
+function flush(){
+ if(timer){clearTimeout(timer);timer=null}
+ if(!queue.length)return;
+ const body=JSON.stringify({session:sessionId(),events:queue.splice(0,20)});
+ const blob=new Blob([body],{type:'application/json'});
+ if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/comm/track',blob)))
+  fetch('/api/comm/track',{method:'POST',body,headers:{'Content-Type':'application/json'},keepalive:true,credentials:'same-origin'}).catch(()=>{});
+ if(queue.length)timer=setTimeout(flush,1000);
+}
+function enqueue(e:Record<string,unknown>){
+ queue.push(e);
+ if(queue.length>=20)flush();else if(!timer)timer=setTimeout(flush,4000);
 }
 
 export default function BehaviourTracker({app}: {app: App}) {
@@ -53,19 +59,18 @@ export default function BehaviourTracker({app}: {app: App}) {
     return () => window.removeEventListener('landshop:privacy-choices', onOpen);
   }, []);
 
-  // Sender: one queued RPC per event, fire-and-forget, never blocks the page.
+  // Sender: queue events; the batch goes to the server, which verifies identity itself.
   useEffect(() => {
     if (consent !== 'granted') { rpc.current = null; return; }
-    const c = client();
-    if (!c) return;
     rpc.current = (event, props = {}, product) => {
       const path = cleanPath(location.pathname);
       if (isPrivatePath(path)) return;
-      c.then((db) => db.rpc('landshop_track_event', {
-        p_session: sessionId(), p_event: event, p_product: product ?? productForPath(path), p_app: app,
-        p_path: path, p_referrer_host: referrerHost(document.referrer, location.hostname), p_properties: props,
-      })).catch(() => { /* tracking must never break the page */ });
+      enqueue({event, product: product ?? productForPath(path), path, referrer_host: referrerHost(document.referrer, location.hostname), props});
     };
+    const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', flush);
+    return () => { flush(); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', flush); };
   }, [consent, app]);
 
   // Page view, product view, scroll depth and time on page, per route.

@@ -284,6 +284,9 @@ async function dispatch(sb, { test }) {
   }
   // Staff replies from the inbox (WhatsApp within the 24-hour window, SMS, email).
   if (!test) await dispatchReplies(sb, allowed);
+  // Campaigns with nothing left to send are marked sent (ignored before the campaigns migration).
+  const settled = await sb.rpc('landshop_comm_campaign_settle');
+  if (!settled.error && settled.data) log(`campaigns settled: ${settled.data}`);
 }
 
 async function dispatchReplies(sb, allowed) {

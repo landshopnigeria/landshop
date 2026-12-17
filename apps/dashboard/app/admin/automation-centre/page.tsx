@@ -5,19 +5,23 @@
 import Link from 'next/link';
 import {requireLandshopStaff} from '../../../lib/admin-access';
 import AdminIcon,{type AdminIconName} from '../AdminIcon';
+import nextDynamic from 'next/dynamic';
 import Overview from './Overview';
-import WorkflowBuilder from './WorkflowBuilder';
-import TemplateLibrary from './TemplateLibrary';
-import Inbox from './Inbox';
-import Logs from './Logs';
-import Analytics from './Analytics';
-import Settings from './Settings';
+// Each tab's code loads only when that tab is opened, so the page stays light.
+const loading=()=><div className="ac-card" aria-busy="true"><p style={{margin:0,color:'#5a7367'}}>Loading…</p></div>;
+const WorkflowBuilder=nextDynamic(()=>import('./WorkflowBuilder'),{loading});
+const TemplateLibrary=nextDynamic(()=>import('./TemplateLibrary'),{loading});
+const Campaigns=nextDynamic(()=>import('./Campaigns'),{loading});
+const Inbox=nextDynamic(()=>import('./Inbox'),{loading});
+const Logs=nextDynamic(()=>import('./Logs'),{loading});
+const Analytics=nextDynamic(()=>import('./Analytics'),{loading});
+const Settings=nextDynamic(()=>import('./Settings'),{loading});
 import './automation-centre.css';
 export const dynamic='force-dynamic';
 export const metadata={title:'Automation Centre | Landshop admin'};
 
 const TABS:[string,string,AdminIconName][]=[
- ['overview','Overview','grid'],['workflows','Workflows','flow'],['templates','Templates','message'],['inbox','Inbox','inbox'],
+ ['overview','Overview','grid'],['workflows','Workflows','flow'],['templates','Templates','message'],['campaigns','Campaigns','send'],['inbox','Inbox','inbox'],
  ['logs','Execution logs','list'],['analytics','Analytics','chart'],['settings','Settings','settings']
 ];
 const MANAGEMENT=['owner','ceo','founder','admin','technology_officer','technology_consultant'];
@@ -55,6 +59,12 @@ export default async function AutomationCentre({searchParams}:{searchParams:Prom
   const templates=await db.from('landshop_comm_templates').select('*').order('id');
   body=<TemplateLibrary templates={(templates.data||[]) as any[]} selected={id||null} pending={pending}
    testRecipients={settings.test_recipients||{email:[],phone:[]}}/>;
+ }else if(tab==='campaigns'){
+  const [campaigns,templates]=await Promise.all([
+   pending?Promise.resolve({data:[],error:null}):db.from('landshop_comm_campaigns').select('*').order('created_at',{ascending:false}).limit(100),
+   db.from('landshop_comm_templates').select('id,subject,state,channels,category').order('id')
+  ]);
+  body=<Campaigns campaigns={(campaigns.data||[]) as any[]} templates={(templates.data||[]) as any[]} pending={pending||notApplied((campaigns as any).error)}/>;
  }else if(tab==='inbox'){
   body=<Inbox pending={pending} me={user.id}/>;
  }else if(tab==='logs'){

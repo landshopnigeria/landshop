@@ -327,6 +327,7 @@ export function resolveProduct(value, aliases = {}, products = []) {
  * followed at most `maxRepeats` times so repeating journeys stay readable.
  * Returns { steps: [{day, node, type, label, detail}], outcome, days }.
  */
+/** @param {any} graphInput @param {{ctx?:any, choices?:Record<string,string>, maxRepeats?:number, triggerNode?:string|null}} [opts] */
 export function simulate(graphInput, { ctx = {}, choices = {}, maxRepeats = 2, triggerNode = null } = {}) {
   const g = normaliseGraph(graphInput);
   const byId = new Map(g.nodes.map((n) => [n.id, n]));

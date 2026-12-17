@@ -16,7 +16,7 @@ export async function GET(request:Request,{params}:{params:Promise<{token:string
  const {token}=await params;
  const headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex'};
  if(!/^[A-Za-z0-9_-]{16,64}$/.test(token))return NextResponse.redirect(HOME,{status:302,headers});
- const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+ const url=process.env.LANDSHOP_SUPABASE_URL||process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.LANDSHOP_SUPABASE_SECRET_KEY||process.env.LANDSHOP_SUPABASE_SERVICE_ROLE_KEY;
  if(!url||!key)return NextResponse.redirect(HOME,{status:302,headers});
  const ua=request.headers.get('user-agent')||'';
  try{

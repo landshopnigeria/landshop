@@ -327,7 +327,7 @@ end;$$;
 revoke all on function public.landshop_comm_analytics(timestamptz,timestamptz) from public,anon;
 grant execute on function public.landshop_comm_analytics(timestamptz,timestamptz) to authenticated;
 
--- 8. Public unsubscribe by signed token (link in marketing emails).
+-- 8. Unsubscribe by token (link in marketing emails). Called only by the website server (service role).
 alter table public.landshop_comm_contacts add column if not exists unsubscribe_token uuid not null default gen_random_uuid();
 create unique index if not exists landshop_comm_contacts_unsub_uidx on public.landshop_comm_contacts(unsubscribe_token);
 create or replace function public.landshop_comm_unsubscribe(p_token uuid,p_channel text default 'all')
@@ -344,9 +344,9 @@ begin
  return true;
 end;$$;
 revoke all on function public.landshop_comm_unsubscribe(uuid,text) from public;
-grant execute on function public.landshop_comm_unsubscribe(uuid,text) to anon,authenticated;
+grant execute on function public.landshop_comm_unsubscribe(uuid,text) to service_role;
 
--- 9. Tracked link redirect (public): returns the target and records the click.
+-- 9. Tracked link redirect: returns the target and records the click. Website server only (service role).
 create or replace function public.landshop_comm_click(p_token text,p_ua_family text default null,p_bot boolean default false)
 returns text language plpgsql security definer set search_path='' as $$
 declare l public.landshop_comm_links;
@@ -363,4 +363,4 @@ begin
  return l.target_url;
 end;$$;
 revoke all on function public.landshop_comm_click(text,text,boolean) from public;
-grant execute on function public.landshop_comm_click(text,text,boolean) to anon,authenticated;
+grant execute on function public.landshop_comm_click(text,text,boolean) to service_role;

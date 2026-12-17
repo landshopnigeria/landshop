@@ -6,7 +6,7 @@
 // that refuses live use while any business rule is unconfirmed.
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {useRouter} from 'next/navigation';
-import {NODE_TYPES, EVENT_TYPES, STAGES, CHANNELS, normaliseGraph, validateGraph} from '../../../../../packages/shared/comm/engine-core.mjs';
+import {NODE_TYPES, EVENT_TYPES, STAGES, CHANNELS, normaliseGraph, validateGraph, simulate} from '../../../../../packages/shared/comm/engine-core.mjs';
 import {PRODUCTS, productLabel, when, db, useAction, Pill, Empty} from './ui';
 
 type Node={id:string;type:string;label:string;x:number;y:number;config:Record<string,any>};
@@ -213,6 +213,8 @@ export default function WorkflowBuilder({workflows,templates,selected,pending}:{
     </div>
    </div>
 
+   <Simulator graph={graph} onFocus={id=>setSel(id)}/>
+
    <div className="ac-card">
     <h2>Customer journeys in this workflow</h2><p>Each row is one customer moving through the steps. Staff signals move a waiting journey forward (for example after an inspection or payment).</p>
     {pending?<Empty title="Available once the database update is applied"/>:runs===null?<p>Loading…</p>:runs.length?<div className="ac-table-wrap"><table className="ac-table"><thead><tr><th>Started</th><th>Status</th><th>Mode</th><th>Product</th><th>Current step</th><th>Waiting until</th><th></th></tr></thead><tbody>
@@ -307,4 +309,34 @@ function StepConfig({node,templates,cfg,rules}:{node:Node;templates:any[];cfg:(p
   case 'goal':return <label className="ac-field">Goal<input className="ac-input" value={c.goal||''} placeholder="e.g. Application submitted" onChange={e=>cfg({goal:e.target.value})}/></label>;
   default:return <p style={{fontSize:13,color:'#5a7367',margin:0}}>The journey ends here.</p>;
  }
+}
+
+// Dry run: walk a sample customer through the steps on screen, with no sending.
+function Simulator({graph,onFocus}:{graph:Graph;onFocus:(id:string)=>void}){
+ const waits=graph.nodes.filter(n=>n.type==='wait');
+ const triggers=graph.nodes.filter(n=>n.type==='trigger');
+ const [choices,setChoices]=useState<Record<string,string>>({});
+ const [consent,setConsent]=useState(true);
+ const [wa,setWa]=useState(true);
+ const [trigger,setTrigger]=useState('');
+ const result=useMemo(()=>{try{return simulate(graph,{ctx:{contact:{marketing_consent:consent,whatsapp_opt_in:wa,sms_opt_in:true},event:{metadata:{}}},choices,triggerNode:trigger||null})}catch(e:any){return {steps:[],outcome:'error: '+e.message,days:0}}},[graph,choices,consent,wa,trigger]);
+ const icon:Record<string,string>={trigger:'Start',send:'Message',task:'Staff task',stage:'Stage',goal:'Goal',delay:'Wait',wait:'Wait'};
+ return <div className="ac-card">
+  <div className="ac-row"><h2 style={{margin:0}}>Test this journey</h2><span className="ac-pill test">dry run, nothing is sent</span></div>
+  <p style={{marginTop:6}}>Choose what happens at each waiting step and see exactly which messages and staff tasks the customer gets, and when. Updates as you edit.</p>
+  <div className="ac-row" style={{marginBottom:10}}>
+   {triggers.length>1&&<select className="ac-select" style={{width:'auto'}} value={trigger} onChange={e=>setTrigger(e.target.value)} aria-label="Start from"><option value="">First trigger</option>{triggers.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}</select>}
+   <label style={{display:'flex',gap:6,alignItems:'center',fontSize:13}}><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>Customer allows marketing</label>
+   <label style={{display:'flex',gap:6,alignItems:'center',fontSize:13}}><input type="checkbox" checked={wa} onChange={e=>setWa(e.target.checked)}/>Opted in to WhatsApp</label>
+   <span className="ac-spacer"/><button className="ac-btn small" onClick={()=>setChoices(Object.fromEntries(waits.map(w=>[w.id,'timeout'])))}>Everything times out</button><button className="ac-btn small" onClick={()=>setChoices({})}>Everything happens</button>
+  </div>
+  {waits.length>0&&<details style={{marginBottom:10}}><summary style={{cursor:'pointer',fontWeight:600,fontSize:14}}>Waiting steps ({waits.length})</summary>
+   <div className="ac-fields two" style={{marginTop:8}}>{waits.map(w=><label key={w.id} className="ac-field">{w.label}<select className="ac-select" value={choices[w.id]||'event'} onChange={e=>setChoices({...choices,[w.id]:e.target.value})}>
+    <option value="event">It happens</option><option value="timeout">It does not happen in time</option></select></label>)}</div></details>}
+  <ol style={{listStyle:'none',margin:0,padding:0,display:'grid',gap:6}}>
+   {result.steps.map((s:any,i:number)=><li key={i}><button className="ac-btn small" style={{justifyContent:'flex-start',width:'100%',height:'auto',minHeight:36,padding:'6px 12px',whiteSpace:'normal',textAlign:'left',borderRadius:10}} onClick={()=>onFocus(s.node)}>
+    <span style={{minWidth:62,color:'#5a7367'}}>Day {s.day}</span><span className={`ac-pill ${s.type==='send'?'pending':s.type==='goal'?'approved':s.type==='task'?'test':''}`}>{icon[s.type]||s.type}</span><b style={{fontWeight:600}}>{s.label}</b><span style={{color:'#5a7367',fontWeight:400}}>{s.detail}</span></button></li>)}
+  </ol>
+  <p style={{margin:'10px 0 0',fontSize:13}}><b>Result:</b> {result.outcome} after about {result.days} days. Messages: {result.steps.filter((s:any)=>s.type==='send').length}. Staff tasks: {result.steps.filter((s:any)=>s.type==='task').length}.</p>
+ </div>;
 }
