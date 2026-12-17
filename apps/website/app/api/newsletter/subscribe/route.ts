@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 import {publicFormThrottle,publicEmailThrottle} from '../../../../lib/public-abuse-guard';
+import {checkIdentityServer} from '../../../../../../packages/shared/identity-check-server';
 export const dynamic='force-dynamic';
 const reply=(data:unknown,status=200,cors?:string)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(cors?{'Access-Control-Allow-Origin':cors,'Vary':'Origin'}:{})}});
 // Owner round 6: the same footer (with this newsletter strip) also appears on the portal.
@@ -36,6 +37,10 @@ async function handle(req:NextRequest){
   return reply({ok:false,message:'Enter a valid email address.'},400);
  const emailThrottle=publicEmailThrottle(email,'newsletter',5);
  if(emailThrottle)return emailThrottle;
+ // Owner request 17 Dec 2026: no throwaway, test or mistyped inboxes.
+ const check=await checkIdentityServer({email,otpPurpose:'form_verify',emailProof:(data as Record<string,unknown>).email_proof});
+ const blocked=check.issues.find(i=>i.verdict==='block');
+ if(blocked)return reply({ok:false,message:blocked.message},422);
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
  const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
  if(!url||!key)return reply({ok:false,message:'Subscription service is temporarily unavailable.'},503);

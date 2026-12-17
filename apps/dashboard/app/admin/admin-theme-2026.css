@@ -336,3 +336,11 @@
 .la-kpi:hover .la-kpi-icon{background:var(--la-orange);color:#fff}
 .la-initial svg{display:block}
 .la-btn-orange:hover{background:var(--la-green);box-shadow:0 6px 16px rgba(43,164,122,.28)}
+/* Suspicious entries (17 Dec 2026) */
+.la-check-badge{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;background:#fff4e5;color:#9a4a00;border:1px solid #f6c48f}
+.la-check-badge.la-check-block,.la-check-badge.la-check-fake{background:#fdecec;color:#a11d1d;border-color:#f3b4b4}
+.la-check-flags{margin:0;padding-left:18px;display:grid;gap:2px}
+.la-check-strong{display:block;margin-top:6px;color:#a11d1d;font-weight:700}
+.la-check-summary{display:block;margin-top:4px;color:#5b6b66}
+.la-check-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.la-check-actions .la-btn{min-height:36px;padding:6px 12px}
