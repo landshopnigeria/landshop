@@ -10,7 +10,7 @@ insert into public.landshop_comm_templates(id,subject,headline,body,sms,state,ch
  'You will be able to use: {{access}}.'||chr(10)||chr(10)||
  'Accept your invitation here: {{invite_url}}'||chr(10)||chr(10)||
  'This link works once and expires on {{expires}}. Do not forward it. If you were not expecting this invitation, ignore this email or contact care@landshopnigeria.com.',
- null,'approved','Staff invitation email (17 Dec 2026)',now())
+ '','approved','Staff invitation email (17 Dec 2026)',now())
 on conflict(id) do nothing;
 
 insert into public.landshop_comm_delivery_rules(event_type,product,template_id,channel,purpose,enabled)
