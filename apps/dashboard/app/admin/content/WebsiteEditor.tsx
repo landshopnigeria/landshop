@@ -69,7 +69,7 @@ export default function WebsiteEditor({demoHTML,demoRoute,demoBase}:{demoHTML?:R
   let updated:SiteEdit={...active,state,version:active.version+1};
   if(!demo){const {data,error}=await db().rpc('landshop_site_content_save',{p_route:active.route,p_selector:active.selector,p_kind:active.kind,p_node:active.node_index,p_original:active.original,p_replacement:active.replacement,p_state:state,p_expected:active.version,p_reason:active.reason});if(error)throw Error(error.message);updated={...active,...data}}
   setActive(updated);setSaved(s=>[updated,...s.filter(x=>!(x.selector===updated.selector&&x.kind===updated.kind&&x.node_index===updated.node_index))]);
-  setMessage(demo?'Preview only: nothing was saved.':state==='published'?'Published. The website updates within 15 seconds.':state==='archived'?'Original content restored.':'Draft saved. The website is unchanged.')
+  setMessage(demo?'Preview only: nothing was saved.':state==='published'?'Published. It is live now: reload the page on the website to see it.':state==='archived'?'Original content restored.':'Draft saved. The website is unchanged.')
  }catch(e){setMessage(e instanceof Error?e.message:'Save failed.')}finally{setBusy(false)}}
  // Build the preview document: page snapshot + published edits + the edit in progress. Scripts never run.
  useEffect(()=>{if(!snapshotHTML)return;const timer=setTimeout(()=>{const doc=settle(new DOMParser().parseFromString(snapshotHTML,'text/html'));doc.querySelectorAll('script,iframe,object,embed').forEach(n=>n.remove());// The dashboard's security policy blocks <base>, so page paths are made absolute instead.

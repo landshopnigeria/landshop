@@ -36,7 +36,9 @@ export interface StudioBackend{
  redirects:{list():Promise<Redirect[]>;save(r:Partial<Redirect>&{from_path:string;to_path:string}):Promise<Redirect>;remove(id:string):Promise<void>};
  /** Returns the live site's HTML for a coded page (used to pick where a section goes). */
  snapshotHTML(route:string):Promise<string>;
- access:{list():Promise<Grant[]>;grant(email:string,permission:Grant['permission'],scope:string[],enabled:boolean):Promise<void>};
+ access:{list():Promise<Grant[]>;grant(email:string,permission:Grant['permission'],scope:string[],enabled:boolean):Promise<void>;
+  /** For someone with no account yet: creates a staff invitation for website editing and emails it. Returns what happened, in words. */
+  invite?(email:string,permission:Grant['permission'],scope:string[]):Promise<string>};
 }
 
 const BUCKET='landshop-website-public';
@@ -97,6 +99,14 @@ export function supabaseBackend():StudioBackend{
   access:{
    list:()=>one(db.rpc('studio_list_grants')),
    async grant(email,permission,scope,enabled){await one(db.rpc('studio_grant_by_email',{p_email:email,p_permission:permission,p_scope:scope,p_enabled:enabled}))},
+   async invite(email,permission,scope){
+    const perms=permission==='studio.publish'?['studio.edit','studio.publish']:['studio.edit'];
+    const r=await one<{url:string;expires_at:string}>(db.rpc('landshop_admin_invite_staff',{p_email:email,p_full_name:'',p_role:'staff',p_permissions:perms,p_note:'Website editing (Visual Studio)',p_days:7,p_studio_scope:scope}));
+    try{const res=await fetch('/api/admin/staff-invite-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,url:r.url})});
+     const d=await res.json().catch(()=>({})) as {sent?:boolean;missing?:string[];error?:string};
+     if(d.sent)return 'Invitation emailed to '+email+'. When they accept it, they can edit '+(scope.length?'the pages you picked':'the website')+' here.';
+     return 'Invitation created, but the email did not go out'+(d.missing?.length?' (email sending is not set up yet)':d.error?': '+d.error:'')+'. Send them this link: '+r.url}
+    catch{return 'Invitation created, but the email did not go out. Send them this link: '+r.url}},
   },
   async snapshotHTML(route){const r=await fetch('/api/admin/content/snapshot?route='+encodeURIComponent(route));const b=await r.json();if(!r.ok||!b.html)throw Error(b.error||'Page unavailable');return b.html},
  };

@@ -73,9 +73,11 @@ function TeamAccess({backend}:{backend:StudioBackend}){
   if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email.trim())){setMsg('Enter the staff member’s email.');return}
   if(routes.some(r=>!/^\/[a-z0-9/-]{0,120}$/.test(r))){setMsg('Page addresses start with / and use lower-case words and dashes, for example /offers.');return}
   const scope=all?[]:[...areas,...routes];if(!all&&!scope.length){setMsg('Pick at least one page address or area, or choose Everything.');return}
-  try{await backend.access.grant(email.trim(),perm,scope,true);setMsg('Access given to '+email.trim()+'.');setEmail('');setPaths('');setAreas([]);setAll(true);await load()}catch(e){setMsg(e instanceof Error?e.message:'Could not give access.')}}
+  try{await backend.access.grant(email.trim(),perm,scope,true);setMsg('Access given to '+email.trim()+'.');setEmail('');setPaths('');setAreas([]);setAll(true);await load()}catch(e){const m=e instanceof Error?e.message:'';
+   if(/No account uses this email/.test(m)&&backend.access.invite){try{setMsg('No account uses this email yet, so I am sending them an invitation…');setMsg(await backend.access.invite(email.trim(),perm,scope));setEmail('');setPaths('');setAreas([]);setAll(true);await load()}catch(e2){setMsg(e2 instanceof Error?e2.message:'Could not send the invitation.')}}
+   else setMsg(m||'Could not give access.')}}
  return <>
-  <header className="vs-cms-head"><div><h2>Who can edit the website</h2><p className="vs-muted">Owners can always edit and publish. Give a staff member access to everything, or only to some pages and areas. They sign in at the staff portal and open Visual Studio.</p></div></header>
+  <header className="vs-cms-head"><div><h2>Who can edit the website</h2><p className="vs-muted">Owners can always edit and publish. Give a staff member access to everything, or only to some pages and areas. If the person has no account yet, they get an invitation email; once they accept, they can open Visual Studio.</p></div></header>
   {msg&&<p className="vs-note" role="status">{msg}</p>}
   <div className="vs-access-form">
    <label className="vs-field"><span>Staff email</span><input className="vs-text" type="email" value={email} placeholder="name@landshopnigeria.com" onChange={e=>setEmail(e.target.value)}/></label>

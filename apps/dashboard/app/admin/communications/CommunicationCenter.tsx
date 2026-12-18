@@ -141,7 +141,7 @@ export default function CommunicationCenter({runs,evidenceAvailable,operations,i
    </section>
    <section className="comm-hero"><div><small>LANDSHOP · COMMUNICATION OPERATIONS</small><h1>Every customer moment, connected.</h1>
     <p>One unified experience for mortgage, investment, onboarding and property development. Review 70 event-based messages, follow decision branches and inspect authorized workflow run records.</p>
-    <p className="comm-warning">Draft review and real workflow run visibility only. Provider sends, legal notices and unverified financial events remain disabled.</p></div>
+    <p className="comm-warning">Messages go out only on channels switched on in <Link href="/admin/automation-centre?tab=settings">Automation Centre, Settings</Link>. Each customer’s consent is checked before every send.</p></div>
     <div className="comm-stats"><div><strong>6</strong><span>Product journeys</span></div><div><strong>70</strong><span>Message scenarios</span></div><div><strong>{runs.length}</strong><span>Recorded run entries</span></div><div><strong>{reviewed.length}</strong><span>Templates reviewed locally</span></div></div></section>
    <div className="comm-mobile-nav">
     <label htmlFor="comm-mobile-section">Communication workspace</label>
