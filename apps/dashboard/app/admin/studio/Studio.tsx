@@ -19,6 +19,8 @@ import TokensEditor from './TokensEditor';
 import ContentManager from './ContentManager';
 import {builtInTemplates,sectionPresets} from './templates';
 import I from './StudioIcon';
+import CommandPalette,{ShortcutsDialog,type Command} from './CommandPalette';
+import {findInTree,replaceInTree,siblingsOf,writeBackup,readBackup,clearBackup,backupWorthOffering,tablesMissing,type Backup,type FindOptions} from './editing';
 import './studio.css';
 
 export const SITE_ORIGIN='https://www.landshopnigeria.com';
@@ -61,6 +63,9 @@ export default function Studio({backend,restyle,initialMode='build'}:{backend:St
  const [dialog,setDialog]=useState<null|'publish'|'history'|'newPage'|'newSection'|'saveVersion'|'saveTemplate'>(null);
  const [picker,setPicker]=useState<null|{kind:'image'|'video';cb:(url:string,alt?:string)=>void}>(null);
  const [toast,setToast]=useState('');
+ const [overlay,setOverlay]=useState<null|'palette'|'keys'|'find'>(null);
+ const [backup,setBackup]=useState<Backup|null>(null);
+ const [missing,setMissing]=useState(false);
  const canEdit=rights.edit&&!preview&&!!doc&&doc.status!=='archived';
  const dirty=save==='dirty'||save==='error';
 
@@ -77,7 +82,7 @@ export default function Studio({backend,restyle,initialMode='build'}:{backend:St
    if(tk){const full=await backend.get(tk.id);setTokensDoc(full);setTokens(cleanTokens(full.draft));tokensRev.current=full.draft_rev}
    void loadGlobals(list);
    const first=list.find(d=>d.kind==='page')||list.find(d=>d.kind==='section');if(first)await open(first.id);
-  }catch(e){fail(e)}
+  }catch(e){if(tablesMissing(e)){if(!gone){setMissing(true);if(initialMode==='build')setMode('restyle')}}else fail(e)}
   try{const [faqs,tests]=await Promise.all([backend.collections.list('faqs'),backend.collections.list('testimonials')]);
    if(!gone)setCms({faqs:faqs.map(f=>({title:f.title,body:String(f.data.body||'')})),testimonials:tests.map(t=>({name:t.title,quote:String(t.data.quote||''),location:String(t.data.location||''),image:t.data.image?String(t.data.image):undefined}))})}catch{}
   try{const html=await backend.snapshotHTML('/');const d=new DOMParser().parseFromString(html,'text/html');
@@ -90,7 +95,9 @@ export default function Studio({backend,restyle,initialMode='build'}:{backend:St
  async function open(id:string){
   if(dirty&&doc){await flush()}
   try{const d=await backend.get(id);setDoc(d);setTree(d.kind==='tokens'?[]:asTree(d.draft));rev.current=d.draft_rev;
-   setMeta({title:d.title,route:d.route,seo:cleanSeo(d.seo),placement:d.placement});past.current=[];future.current=[];setSelected(null);setSave('saved');setError('');bump(x=>x+1)}catch(e){fail(e)}
+   const m={title:d.title,route:d.route,seo:cleanSeo(d.seo),placement:d.placement};
+   setMeta(m);past.current=[];future.current=[];setSelected(null);setSave('saved');setError('');bump(x=>x+1);
+   const b=d.kind==='tokens'?null:readBackup(d.id);setBackup(backupWorthOffering(b,d.draft_rev,asTree(d.draft),m)?b:null);if(b&&!backupWorthOffering(b,d.draft_rev,asTree(d.draft),m))clearBackup(d.id)}catch(e){fail(e)}
  }
 
  /* ---------- history ---------- */
@@ -115,7 +122,9 @@ export default function Studio({backend,restyle,initialMode='build'}:{backend:St
     if(d.kind==='global')setGlobals(g=>({...g,[d.id]:t}))}
    catch(e){const msg=e instanceof Error?e.message:'Could not save.';setError(msg);setSave(/another window|revision/i.test(msg)?'conflict':'error')}})();
   saving.current=run;await run;saving.current=null},[backend]);
- useEffect(()=>{if(save!=='dirty'||!rights.edit)return;const t=window.setTimeout(()=>{void flush()},2000);return()=>window.clearTimeout(t)},[save,tree,meta,flush,rights.edit]);
+ useEffect(()=>{if(save!=='dirty'||!rights.edit)return;const t=window.setTimeout(()=>{void flush()},1000);return()=>window.clearTimeout(t)},[save,tree,meta,flush,rights.edit]);
+ /* every unsaved change is also kept on this computer until the server has it */
+ useEffect(()=>{if(!doc||doc.kind==='tokens')return;if(save==='dirty'||save==='error'||save==='conflict')writeBackup(doc.id,{rev:rev.current,at:Date.now(),tree,meta});else if((save==='saved'||save==='published')&&!backup)clearBackup(doc.id)},[save,tree,meta,doc,backup]);
  useEffect(()=>{if(!tokensDirty||!tokensDoc)return;const t=window.setTimeout(async()=>{try{const r=await backend.saveDraft(tokensDoc.id,tokensRev.current,tokens);tokensRev.current=r.draft_rev;setTokensDirty(false)}catch(e){fail(e)}},1500);return()=>window.clearTimeout(t)},[tokens,tokensDirty,tokensDoc,backend,fail]);
  useEffect(()=>{const h=(e:BeforeUnloadEvent)=>{if(save==='dirty'||save==='saving'||save==='error'||tokensDirty){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',h);return()=>window.removeEventListener('beforeunload',h)},[save,tokensDirty]);
 
@@ -152,12 +161,25 @@ export default function Studio({backend,restyle,initialMode='build'}:{backend:St
  const copyStyle=()=>{if(!sel)return;localStorage.setItem('vs-clip-style',JSON.stringify(sel.style||{}));flash('Style copied')};
  const pasteStyle=()=>{if(!sel)return;try{const s=cleanStyleMap(JSON.parse(localStorage.getItem('vs-clip-style')||'{}'));update({...sel,style:s},'Paste style');flash('Style pasted')}catch{}};
 
+ const moveBy=(id:string,delta:number)=>{const s=siblingsOf(tree,id);if(!s)return;const n=s.list[s.index];if(n.locked){flash('Unlock the layer first.');return}
+  const to=s.index+delta;if(to<0||to>=s.list.length)return;commit(moveNode(tree,id,s.parent?.id??null,delta>0?to+1:to),delta<0?'Move up':'Move down')};
+ const selectSibling=(delta:number)=>{if(!sel){if(tree[0])setSelected(tree[0].id);return}const s=siblingsOf(tree,sel.id);if(!s)return;const n=s.list[s.index+delta];if(n)setSelected(n.id)};
+ const restoreBackup=()=>{if(!backup||!doc)return;commit(asTree(backup.tree),'Restore unsaved changes');const m=backup.meta as Partial<Meta>|null;if(m&&typeof m==='object')setMeta(x=>({...x,...m}));setBackup(null);flash('Your unsaved changes are back. Saving now.')};
+ const discardBackup=()=>{if(doc)clearBackup(doc.id);setBackup(null)};
+ const togglePreview=()=>setPreview(p=>!p);
+
  /* ---------- keyboard ---------- */
  const onKey=useCallback((e:KeyboardEvent)=>{
   const t=e.target as HTMLElement|null;const typing=!!t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   const mod=e.ctrlKey||e.metaKey;const k=e.key.toLowerCase();
   if(mod&&k==='s'){e.preventDefault();void flush();return}
+  if(mod&&k==='k'){e.preventDefault();setOverlay(o=>o==='palette'?null:'palette');return}
+  if(overlay){if(k==='escape')setOverlay(null);return}
+  if(mode==='build'&&doc&&mod&&k==='p'){e.preventDefault();if(e.shiftKey){if(rights.publish)setDialog('publish')}else togglePreview();return}
+  if(mode==='build'&&doc&&mod&&k==='f'){e.preventDefault();setOverlay('find');return}
   if(typing)return;
+  if(e.key==='?'){e.preventDefault();setOverlay('keys');return}
+  if(mode==='build'&&!mod&&!e.altKey&&/^[1-4]$/.test(e.key)){setDevice(breakpoints[Number(e.key)-1]);return}
   if(mod&&k==='z'&&!e.shiftKey){e.preventDefault();undo();return}
   if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();redo();return}
   if(!canEdit)return;
@@ -168,9 +190,12 @@ export default function Studio({backend,restyle,initialMode='build'}:{backend:St
   if(mod&&k==='d'&&sel){e.preventDefault();dup(sel.id);return}
   if(mod&&k==='g'&&sel){e.preventDefault();if(e.shiftKey)ungroup(sel.id);else group(sel.id);return}
   if((k==='delete'||k==='backspace')&&sel){e.preventDefault();del(sel.id);return}
+  if(e.altKey&&(k==='arrowup'||k==='arrowdown')&&sel){e.preventDefault();moveBy(sel.id,k==='arrowup'?-1:1);return}
+  if(!mod&&!e.altKey&&(k==='arrowup'||k==='arrowdown')&&mode==='build'){e.preventDefault();selectSibling(k==='arrowup'?-1:1);return}
+  if(k==='enter'&&sel?.children?.length){e.preventDefault();setSelected(sel.children[0].id);return}
   if(k==='escape'){const fp=sel?findParent(tree,sel.id):null;setSelected(fp?.parent?.id??null)}
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[sel,tree,canEdit,undo,redo,flush,bp,styleState]);
+ },[sel,tree,canEdit,undo,redo,flush,bp,styleState,overlay,mode,doc,rights.publish]);
  useEffect(()=>{const h=(e:KeyboardEvent)=>onKey(e);window.addEventListener('keydown',h);return()=>window.removeEventListener('keydown',h)},[onKey]);
 
  /* ---------- viewport ---------- */
@@ -190,6 +215,36 @@ export default function Studio({backend,restyle,initialMode='build'}:{backend:St
  async function detachGlobal(){if(!sel?.globalRef)return;const g=globals[sel.globalRef];if(!g)return;const parent=findParent(tree,sel.id);if(!parent)return;
   let t=removeNode(tree,sel.id);g.map(reId).forEach((n,i)=>{t=insertNode(t,parent.parent?.id??null,parent.index+i,n)});commit(t,'Detach global')}
 
+ /* ---------- quick finder ---------- */
+ function buildCommands():Command[]{
+  const out:Command[]=[];const add=(c:Command)=>out.push(c);
+  if(mode==='build'&&doc){
+   if(rights.publish)add({id:'publish',group:'Actions',label:'Publish this '+(doc.kind==='page'?'page':doc.kind),icon:'cloud',keys:'Ctrl+Shift+P',run:()=>setDialog('publish')});
+   add({id:'save',group:'Actions',label:'Save now',icon:'check',keys:'Ctrl+S',run:()=>void flush()});
+   add({id:'preview',group:'Actions',label:preview?'Back to editing':'Preview the page',icon:'eye',keys:'Ctrl+P',run:togglePreview});
+   add({id:'find',group:'Actions',label:'Find and replace text',icon:'search',keys:'Ctrl+F',run:()=>setOverlay('find')});
+   add({id:'undo',group:'Actions',label:'Undo',icon:'undo',keys:'Ctrl+Z',run:undo});add({id:'redo',group:'Actions',label:'Redo',icon:'redo',keys:'Ctrl+Shift+Z',run:redo});
+   add({id:'history',group:'Actions',label:'Version history and roll back',icon:'history',run:()=>setDialog('history')});
+   if(rights.edit)add({id:'version',group:'Actions',label:'Save a named version',icon:'bookmark',run:()=>setDialog('saveVersion')});
+   if(doc.kind==='page'&&doc.route&&doc.status==='published')add({id:'live',group:'Actions',label:'Open the live page in a new tab',hint:doc.route,icon:'external',run:()=>window.open(SITE_ORIGIN+doc.route,'_blank','noopener')});
+   breakpoints.forEach((b,n)=>add({id:'bp-'+b,group:'Screen size',label:'Show '+breakpointLabels[b].toLowerCase(),hint:previewWidths[b]+'px',icon:b,keys:String(n+1),run:()=>setDevice(b)}));
+   if(canEdit){sectionPresets.forEach((p,n)=>add({id:'preset-'+n,group:'Add a ready-made section',label:p.name,icon:'plus',run:()=>onInsert('preset:'+n,placeNew(createNode('section'))!)}));
+    blocks.filter(b=>b.type!=='column').forEach(b=>add({id:'block-'+b.type,group:'Add a block',label:b.label,hint:b.category,icon:'plus',run:()=>onInsert(b.type,placeNew(createNode(b.type))!)}))}
+   const walk=(nodes:StudioNode[],path:string)=>nodes.forEach(n=>{const l=n.name||blockMap[n.type]?.label||n.type;const text=typeof n.props?.text==='string'?n.props.text:typeof n.props?.label==='string'?n.props.label:typeof n.props?.title==='string'?n.props.title:'';
+    add({id:'layer-'+n.id,group:'Layers on this page',label:l+(text?': '+text.slice(0,50):''),hint:path,icon:'layers',run:()=>{setSelected(n.id);setRightOpen(true)}});if(n.children)walk(n.children,path?path+' › '+l:l)});
+   walk(tree,'');
+  }
+  docs.filter(d=>d.kind!=='tokens'&&d.id!==doc?.id).forEach(d=>add({id:'doc-'+d.id,group:'Open',label:d.title,hint:d.kind==='page'?d.route||'':d.kind==='section'?(d.placement?.route?'Section on '+d.placement.route:'Section'):kindLabel[d.kind],icon:'pages',run:()=>{setMode('build');void open(d.id)}}));
+  if(rights.edit&&!missing){add({id:'new-page',group:'Create',label:'New page',icon:'plus',run:()=>{setMode('build');setDialog('newPage')}});add({id:'new-section',group:'Create',label:'New section on a coded page',icon:'plus',run:()=>{setMode('build');setDialog('newSection')}})}
+  add({id:'mode-build',group:'Go to',label:'Build pages',icon:'grid',run:()=>setMode('build')});
+  add({id:'mode-restyle',group:'Go to',label:'Restyle coded pages (text, colours, photos)',icon:'brush',run:()=>setMode('restyle')});
+  add({id:'mode-content',group:'Go to',label:'Content lists (FAQs, testimonials, team, redirects)',icon:'content',run:()=>setMode('content')});
+  add({id:'media',group:'Go to',label:'Media library',icon:'image',run:()=>{setMode('build');setLeft('media');setLeftOpen(true)}});
+  add({id:'design',group:'Go to',label:'Design system (colours, fonts, buttons)',icon:'palette',run:()=>{setMode('build');setLeft('design');setLeftOpen(true)}});
+  add({id:'keys',group:'Help',label:'Keyboard shortcuts',icon:'grid',keys:'?',run:()=>setOverlay('keys')});
+  return out;
+ }
+
  const counts=useMemo(()=>{const c:Record<string,number>={};docs.forEach(d=>{c[d.kind]=(c[d.kind]||0)+1});return c},[docs]);
  const pageLike=doc?.kind==='page'?'page':doc?.kind||'';
 
@@ -200,6 +255,7 @@ export default function Studio({backend,restyle,initialMode='build'}:{backend:St
    <nav className="vs-modes" aria-label="Studio mode">
     {([['build','Build','grid'],['restyle','Restyle pages','brush'],['content','Content','content']] as [Mode,string,string][]).map(([m,l,ic])=><button key={m} type="button" title={l} aria-label={l} aria-pressed={mode===m} onClick={()=>{if(m!=='build'&&dirty)void flush();setMode(m)}}><I n={ic} s={15}/>{l}</button>)}
    </nav>
+   <button type="button" className="vs-finder" onClick={()=>setOverlay('palette')} title="Quick finder (Ctrl+K)" aria-label="Quick finder"><I n="search" s={14}/><span>Find anything</span><kbd>Ctrl K</kbd></button>
    {mode==='build'&&doc&&<>
     <div className="vs-devices" role="group" aria-label="Screen size">
      {breakpoints.map(b=><button key={b} type="button" title={breakpointLabels[b]+' ('+previewWidths[b]+'px)'} aria-label={breakpointLabels[b]} aria-pressed={bp===b&&width===previewWidths[b]} onClick={()=>setDevice(b)}><I n={b} s={16}/></button>)}
@@ -219,6 +275,9 @@ export default function Studio({backend,restyle,initialMode='build'}:{backend:St
   {!rights.edit&&mode==='build'&&docs.length>0&&<p className="vs-banner">Your account can look around but cannot change the website. Ask an owner for Visual Studio rights.</p>}
 
   {rights.edit&&!!rights.scope?.length&&mode==='build'&&<p className="vs-banner vs-banner--info">Your access covers: {rights.scope.map(x=>x.startsWith('/')?'pages under '+x:x).join(', ')}. Other pages open read-only and will not save.</p>}
+  {missing&&<p className="vs-banner vs-banner--info">Building new pages switches on once the editor’s database update finishes installing. Until then, restyle the existing pages here: text, colours and photos publish to the live site straight away.</p>}
+  {backup&&mode==='build'&&<div className="vs-banner vs-banner--warn" role="alert"><span>This computer kept changes to “{meta.title}” from {fmt(new Date(backup.at).toISOString())} that never reached the server.</span>
+   <span className="vs-row-gap"><button type="button" className="vs-btn vs-small vs-btn--primary" onClick={restoreBackup}>Bring them back</button><button type="button" className="vs-btn-ghost vs-small" onClick={discardBackup}>Discard</button></span></div>}
   {mode==='restyle'&&<div className="vs-restyle">{restyle||<p className="vs-empty">The coded-page editor is not available in this preview.</p>}</div>}
   {mode==='content'&&<ContentManager backend={backend} rights={rights}/>}
 
@@ -303,11 +362,32 @@ export default function Studio({backend,restyle,initialMode='build'}:{backend:St
    <button type="button" aria-pressed={pane==='canvas'} onClick={()=>setPane('canvas')}><I n="mobile" s={19}/><span>Page</span></button>
    <button type="button" aria-pressed={pane==='right'} disabled={!doc} onClick={()=>setPane(pane==='right'?'canvas':'right')}><I n="brush" s={19}/><span>{sel?'Style':'Settings'}</span></button>
   </nav>}
+  {overlay==='palette'&&<CommandPalette commands={buildCommands()} onClose={()=>setOverlay(null)}/>}
+  {overlay==='keys'&&<ShortcutsDialog onClose={()=>setOverlay(null)}/>}
+  {overlay==='find'&&doc&&<FindReplaceDialog tree={tree} canEdit={canEdit} onClose={()=>setOverlay(null)} onSelect={id=>{setSelected(id);setRightOpen(true)}}
+    onReplace={(q,r,o)=>{const res=replaceInTree(tree,q,r,o);if(res.count){commit(res.tree,'Replace “'+q.slice(0,20)+'”');flash(res.count+' replaced. Undo with Ctrl+Z.')}else flash('Nothing to replace.');return res.count}}/>}
   {toast&&<div className="vs-toast" role="status" aria-live="polite">{toast}</div>}
  </div>;
 }
 
 /* ---------------- pieces ---------------- */
+function FindReplaceDialog({tree,canEdit,onClose,onSelect,onReplace}:{tree:StudioNode[];canEdit:boolean;onClose:()=>void;onSelect:(id:string)=>void;onReplace:(q:string,r:string,o:FindOptions)=>number}){
+ const [q,setQ]=useState('');const [r,setR]=useState('');const [o,setO]=useState<FindOptions>({});const [at,setAt]=useState(-1);
+ const hits=useMemo(()=>findInTree(tree,q,o),[tree,q,o]);
+ const go=(d:number)=>{if(!hits.length)return;const n=at<0?(d>0?0:hits.length-1):(at+d+hits.length)%hits.length;setAt(n);onSelect(hits[n].nodeId)};
+ return <div className="vs-findbar" role="dialog" aria-label="Find and replace" onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();onClose()}}}>
+  <div className="vs-findbar-row"><I n="search" s={14}/><input className="vs-text" autoFocus placeholder="Find on this page" aria-label="Find" value={q} onChange={e=>{setQ(e.target.value);setAt(-1)}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();go(e.shiftKey?-1:1)}}}/>
+   <span className="vs-muted vs-small" aria-live="polite">{q?(hits.length?(at<0?hits.length+(hits.length===1?' match':' matches'):(Math.min(at,hits.length-1)+1)+' of '+hits.length):'No matches'):''}</span>
+   <button type="button" className="vs-icon-btn" aria-label="Previous match" onClick={()=>go(-1)} disabled={!hits.length}><I n="up" s={14}/></button>
+   <button type="button" className="vs-icon-btn" aria-label="Next match" onClick={()=>go(1)} disabled={!hits.length}><I n="down" s={14}/></button>
+   <button type="button" className="vs-icon-btn" aria-label="Close" onClick={onClose}><I n="close" s={14}/></button></div>
+  {canEdit&&<div className="vs-findbar-row"><I n="wand" s={14}/><input className="vs-text" placeholder="Replace with" aria-label="Replace with" value={r} onChange={e=>setR(e.target.value)}/>
+   <button type="button" className="vs-btn vs-small" disabled={!hits.length} onClick={()=>onReplace(q,r,o)}>Replace all</button></div>}
+  <div className="vs-findbar-row vs-small"><label className="vs-check"><input type="checkbox" checked={!!o.matchCase} onChange={e=>setO(x=>({...x,matchCase:e.target.checked}))}/> Match case</label>
+   <label className="vs-check"><input type="checkbox" checked={!!o.wholeWord} onChange={e=>setO(x=>({...x,wholeWord:e.target.checked}))}/> Whole words</label>
+   <span className="vs-muted">Links, images and global components are left alone.</span></div>
+ </div>;
+}
 function SaveBadge({state,error,onRetry,onReload}:{state:SaveState;error:string;onRetry:()=>void;onReload:()=>void}){
  const map:Record<SaveState,[string,string]>={saved:['Saved','check'],saving:['Saving…','cloud'],dirty:['Unsaved changes','cloud'],publishing:['Publishing…','cloud'],published:['Published','check'],error:['Failed to save','alert'],conflict:['Changed elsewhere','alert']};
  const [label,icon]=map[state];
