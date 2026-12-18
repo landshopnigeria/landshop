@@ -57,14 +57,25 @@ export default function InvestmentPopup(){
    setView('intro');setStatus('idle');setFeedback('');
    setVariant(shown===0?'seasonal':'mortgage');
   };
-  const timer=window.setTimeout(show,shown===0?20_000:25_000);
+  // Smooth round (18 Dec 2026): the pop-up locks the page, so it never opens in the middle of a scroll
+  // (that felt like the site freezing). It waits until the visitor has stopped scrolling for a moment.
+  let lastScroll=0,wanted=false,idle:ReturnType<typeof setTimeout>|undefined;
+  const IDLE=1200;
+  const showWhenStill=()=>{
+   wanted=true;clearTimeout(idle);
+   const wait=IDLE-(Date.now()-lastScroll);
+   if(wait<=0)show();else idle=setTimeout(showWhenStill,wait);
+  };
+  const timer=window.setTimeout(showWhenStill,shown===0?20_000:25_000);
   const onScroll=()=>{
+   lastScroll=Date.now();
+   if(wanted){clearTimeout(idle);idle=setTimeout(showWhenStill,IDLE);return}
    if(shown!==0)return;
    const half=(document.documentElement.scrollHeight-window.innerHeight)/2;
-   if(half>200&&window.scrollY>=half)show();
+   if(half>200&&window.scrollY>=half)showWhenStill();
   };
   window.addEventListener('scroll',onScroll,{passive:true});
-  return()=>{done=true;window.clearTimeout(timer);window.removeEventListener('scroll',onScroll)};
+  return()=>{done=true;window.clearTimeout(timer);clearTimeout(idle);window.removeEventListener('scroll',onScroll)};
  },[variant,pathname]);
  const close=()=>{
   setVariant(null);

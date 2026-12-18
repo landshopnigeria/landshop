@@ -178,7 +178,8 @@ export default function BehaviourTracker({app}: {app: App}) {
     };
   }, [consent, pathname]);
 
-  if (consent !== null) return null;
+  // Staff and admin areas are never tracked, so they never ask (18 Dec 2026: the banner covered admin pages on phones).
+  if (consent !== null || isPrivatePath(pathname)) return null;
   const choose = (v: 'granted' | 'declined') => {
     try { localStorage.setItem(CONSENT_KEY, v); if (v === 'declined') localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
     setConsent(v);

@@ -44,7 +44,8 @@ export default async function Admin(){
  for(const a of applications){byStatus[a.status]=(byStatus[a.status]||0)+1;if(a.status!=='draft')byKind[a.kind]=(byKind[a.kind]||0)+1}
  const messages:Record<string,number>={};for(const o of outbox.data||[])messages[o.status]=(messages[o.status]||0)+1;
  // Platform KPIs appear once the platform database update is live; the dashboard below works either way.
- return <>{!platform.error&&platform.data?<PlatformOverview o={platform.data}/>:null}<CommandDashboard
+ const platformShown=!platform.error&&!!platform.data&&typeof platform.data==='object'&&!Array.isArray(platform.data);
+ return <><CommandDashboard platformShown={platformShown} platform={platformShown?<PlatformOverview o={platform.data}/>:null}
   metrics={{customers,newCustomers,enquiries,openEnquiries,kyc,referrals,properties,applications:apps.error?null:applications.length,submitted:apps.error?null:applications.filter(a=>a.status!=='draft').length}}
   weeks={weeks} byStatus={byStatus} byKind={byKind}
   recentApplications={applications.filter(a=>a.status!=='draft').slice(0,6)}

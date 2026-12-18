@@ -36,9 +36,18 @@ export default function MotionReveal(){
     for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('r4-in');observer?.unobserve(entry.target)}
    },{rootMargin:'0px 0px 12% 0px',threshold:0});
    // Safety net: anything already scrolled past (fast scroll, anchor jump, print, full-page capture) shows at once.
-   const sweep=()=>{for(const el of items)if(!el.classList.contains('r4-in')&&el.getBoundingClientRect().top<window.innerHeight)el.classList.add('r4-in')};
-   window.addEventListener('scroll',sweep,{passive:true});window.addEventListener('beforeprint',reveal);
-   cleanup=()=>{window.removeEventListener('scroll',sweep);window.removeEventListener('beforeprint',reveal)};
+   // Smooth round (18 Dec 2026): at most once per frame, all positions read first and classes written after
+   // (reading after each write forced a full layout per element while scrolling), and it stops once all are shown.
+   let frame=0,pending=items.slice();
+   const sweep=()=>{
+    frame=0;pending=pending.filter(el=>!el.classList.contains('r4-in'));
+    if(!pending.length){window.removeEventListener('scroll',onScroll);return}
+    const h=window.innerHeight,due=pending.filter(el=>el.getBoundingClientRect().top<h);
+    for(const el of due)el.classList.add('r4-in');
+   };
+   const onScroll=()=>{if(!frame)frame=window.requestAnimationFrame(sweep)};
+   window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('beforeprint',reveal);
+   cleanup=()=>{if(frame)window.cancelAnimationFrame(frame);window.removeEventListener('scroll',onScroll);window.removeEventListener('beforeprint',reveal)};
    for(const el of items){
     const index=el.parentElement?Array.prototype.indexOf.call(el.parentElement.children,el):0;
     el.style.setProperty('--r4-delay',Math.min(index,3)*40+'ms');

@@ -377,7 +377,7 @@
 /* inspector head */
 .vs-insp-head>div{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;padding-right:28px}
 .vs-insp-head small{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.vs-name{border:1px solid transparent;border-radius:6px;padding:2px 4px;margin-left:-5px;font:700 15px/1.3 inherit;font-family:inherit;color:var(--ink);background:none;width:100%}
+.vs-name{border:1px solid transparent;border-radius:6px;padding:2px 4px;margin-left:-5px;font-weight:700;font-family:inherit;font-size:15px;line-height:1.3;font-family:inherit;color:var(--ink);background:none;width:100%}
 .vs-name:hover{border-color:var(--line)}.vs-name:focus{border-color:var(--green);outline:none;background:#fff}
 .vs-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eef2f0;color:var(--muted)}
 /* keep the desktop top bar on one row */

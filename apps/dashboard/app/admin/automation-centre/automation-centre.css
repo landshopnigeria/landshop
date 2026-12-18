@@ -23,7 +23,7 @@
 .ac-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ac-row.end{justify-content:flex-end}
 .ac-spacer{flex:1}
-.ac-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ac-line);background:#fff;color:var(--ac-ink);font:600 14px/1 inherit;cursor:pointer;text-decoration:none;white-space:nowrap}
+.ac-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ac-line);background:#fff;color:var(--ac-ink);font-weight:600;font-family:inherit;font-size:14px;line-height:1;cursor:pointer;text-decoration:none;white-space:nowrap}
 .ac-btn:hover{border-color:var(--ac-green)}
 .ac-btn:disabled{opacity:.5;cursor:not-allowed}
 .ac-btn.primary{background:var(--ac-orange);border-color:var(--ac-orange);color:#fff}
@@ -32,7 +32,7 @@
 .ac-btn.danger{color:#b42318;border-color:#f1c4bf}
 .ac-btn.small{min-height:32px;padding:0 12px;font-size:13px}
 .ac-btn:focus-visible,.ac-tabs a:focus-visible,.ac-node:focus-visible{outline:3px solid #9fe0c5;outline-offset:2px}
-.ac-input,.ac-select,.ac-textarea{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--ac-line);border-radius:10px;background:#fff;color:var(--ac-ink);font:14px/1.4 inherit}
+.ac-input,.ac-select,.ac-textarea{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--ac-line);border-radius:10px;background:#fff;color:var(--ac-ink);font-family:inherit;font-size:14px;line-height:1.4}
 .ac-textarea{min-height:96px;resize:vertical}
 .ac-field{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--ac-ink)}
 .ac-field small{font-weight:400;color:var(--ac-muted)}
@@ -68,7 +68,7 @@
 @media (min-width:1200px){.ac-builder{grid-template-columns:200px minmax(0,1fr) 320px}}
 .ac-palette{display:flex;gap:8px;flex-wrap:wrap;align-content:flex-start}
 @media (min-width:1200px){.ac-palette{flex-direction:column;flex-wrap:nowrap}}
-.ac-palette button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:10px;border:1px dashed var(--ac-line);background:#fff;font:600 13px/1 inherit;color:var(--ac-ink);cursor:grab}
+.ac-palette button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:10px;border:1px dashed var(--ac-line);background:#fff;font-weight:600;font-family:inherit;font-size:13px;line-height:1;color:var(--ac-ink);cursor:grab}
 .ac-palette i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .ac-canvas{position:relative;min-height:560px;overflow:auto;border:1px solid var(--ac-line);border-radius:16px;
  background:#fbfdfc radial-gradient(circle,#d9e7e0 1px,transparent 1px) 0 0/22px 22px;touch-action:none}

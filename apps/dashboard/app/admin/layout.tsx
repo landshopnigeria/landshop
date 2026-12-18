@@ -5,6 +5,7 @@ import CommandWorkspace from './CommandWorkspace';
 import './modern-command.css';
 import './admin-theme-2026.css';
 import './admin-speed.css';
+import './admin-mobile-2026.css';
 export default async function Layout({children}:{children:React.ReactNode}){
  const {db,user,delegated}=await requireLandshopStaff(['owner','ceo','founder','admin','technology_officer','technology_consultant']);
  // Invited staff see only the sections their permissions open; management sees everything.
