@@ -1,7 +1,7 @@
 import {createServerClient} from '@supabase/ssr';
 import {cookies} from 'next/headers';
 import {redirect} from 'next/navigation';
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 export const dynamic='force-dynamic';
 export const metadata={title:'My Applications | Landshop'};
 const names:Record<string,string>={

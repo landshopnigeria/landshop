@@ -1,5 +1,5 @@
 import SupportConversation from '../../../../../../packages/shared/SupportConversation';
-import Link from 'next/link';
+import Link from '../../../../components/IntentLink';
 import {notFound} from 'next/navigation';
 import {requireLandshopStaff} from '../../../../lib/admin-access';
 import SupportDecision from './SupportDecision';

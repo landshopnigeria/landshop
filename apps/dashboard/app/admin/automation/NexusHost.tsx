@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {useRouter} from 'next/navigation';
 import type {Graph,NodeType} from './workflow-planner';
 

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import AdminIcon,{type AdminIconName} from '../AdminIcon';
 import {naira,date,label} from './format';
 /** Platform KPIs from landshop_admin_platform_overview (customers, KYC, applications, investments, referrals, queues). */

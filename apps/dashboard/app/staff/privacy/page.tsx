@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 export const metadata={title:'Staff Data & Location Privacy | Landshop'};
 export default function StaffPrivacy(){return <main style={{background:'#f5faf6',minHeight:'100vh',padding:'clamp(20px,5vw,70px)',fontFamily:'Arial,sans-serif',color:'#194b38'}}>
  <article style={{maxWidth:780,margin:'auto',background:'white',padding:'clamp(22px,4vw,50px)',borderRadius:20,border:'1px solid #d7e9dd'}}>

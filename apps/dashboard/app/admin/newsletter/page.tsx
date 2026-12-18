@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {cookies} from 'next/headers';
 import {createServerClient} from '@supabase/ssr';
 import {redirect} from 'next/navigation';

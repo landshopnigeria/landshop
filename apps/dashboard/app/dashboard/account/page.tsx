@@ -2,7 +2,7 @@ import RealtorRegistration from '../../../components/RealtorRegistration';
 import {redirect} from 'next/navigation';
 import {createServerClient} from '@supabase/ssr';
 import {cookies} from 'next/headers';
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import SecureSignOut from './SecureSignOut';
 import '../customer.css';
 

@@ -3,7 +3,7 @@ import RealtorRegistration from '../../components/RealtorRegistration';
 import BrandedSelect from '../../components/BrandedSelect';
 
 import {useEffect,useState,type FormEvent,type ReactNode} from 'react';
-import Link from 'next/link';
+import Link from '../../components/IntentLink';
 import StaffAuthShell from './StaffAuthShell';
 import StaffFaceCapture from './StaffFaceCapture';
 import StaffBiometricVerification from './StaffBiometricVerification';

@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import Link from 'next/link';
+import Link from '../../components/IntentLink';
 import './customer-navigation.css';
 import SecureSignOut from './account/SecureSignOut';
 type Item={label:string;href:string;icon:string};

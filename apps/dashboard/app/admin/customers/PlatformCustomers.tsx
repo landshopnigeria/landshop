@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import AdminIcon from '../AdminIcon';
 import {naira,date,label} from '../platform/format';
 /** Customer list on the platform read model: permanent LSP codes, KYC, application and investment filters, masked contact data without permission. */

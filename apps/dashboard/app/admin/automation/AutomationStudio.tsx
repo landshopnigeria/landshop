@@ -2,7 +2,7 @@
 import BrandedSelect from '../../../components/BrandedSelect';
 
 import {useState,useRef,useEffect} from 'react';
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {createBrowserClient} from '@supabase/ssr';
 import {composeWorkflow,validateGraph,types,type DraftPlan,type NodeType,type WorkflowNode as Node,type Graph} from './workflow-planner';
 type Workflow={id:string;name:string;description:string|null;version:number;state:string;draft_graph:Graph};

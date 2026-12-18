@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../../../components/IntentLink';
 import {groupAnswers,naira,when,formatValue,humanize,type CustomerRecord} from '../../../../lib/customer-record';
 import OpenDocument from './OpenDocument';
 import AdminIcon from '../../AdminIcon';

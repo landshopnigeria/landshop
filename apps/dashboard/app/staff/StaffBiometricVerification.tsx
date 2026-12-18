@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
-import Link from 'next/link';
+import Link from '../../components/IntentLink';
 import './staff-biometric.css';
 
 type Check={enabled:boolean;status:string;next:string;url:string|null};

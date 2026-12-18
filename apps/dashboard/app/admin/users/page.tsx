@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {requireLandshopStaff} from '../../../lib/admin-access';
 import AccountDirectory from './AccountDirectory';
 import ManagementAssignments from './ManagementAssignments';

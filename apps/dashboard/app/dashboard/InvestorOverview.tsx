@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../components/IntentLink';
 import MortgageCalculator from './MortgageCalculator';
 
 type Application={id:string;kind:string;status:string;created_at:string;answers?:unknown};

@@ -1,5 +1,5 @@
 // Overview: honest totals from stored records. Empty until real activity exists.
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 type Row=Record<string,any>;
 const n=(v:any)=>Number(v)||0;
 const pct=(a:number,b:number)=>b>0?`${Math.round(a/b*1000)/10}%`:'–';

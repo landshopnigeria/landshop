@@ -1,6 +1,6 @@
 'use client';
 import {useCallback,useEffect,useState} from 'react';
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {createBrowserClient} from '@supabase/ssr';
 import ExportRecords from '../reports/ExportRecords';
 type Account={account_state:string;id:string;email:string;full_name:string|null;phone:string|null;account_type:string;staff_number:string|null;realtor_registration_number:string|null;issuing_body:string|null;kyc_status:string|null;employment_state:string|null;memberships:{role:string;status:string}[]};

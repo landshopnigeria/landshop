@@ -1,6 +1,6 @@
 'use client';
 import {useMemo,useState} from 'react';
-import Link from 'next/link';
+import Link from '../../../../components/IntentLink';
 import {createBrowserClient} from '@supabase/ssr';
 import {excelWorkbook,wordDocument} from '../../reports/export-openxml';
 import './delivery.css';

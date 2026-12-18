@@ -1,6 +1,6 @@
 'use client';
 import {useCallback,useEffect,useState} from 'react';
-import Link from 'next/link';
+import Link from '../../../../components/IntentLink';
 import {adminBrowserClient} from '../../../../lib/admin-browser';
 import {useRpc} from '../../platform/useRpc';
 import Feedback from '../../platform/Feedback';
