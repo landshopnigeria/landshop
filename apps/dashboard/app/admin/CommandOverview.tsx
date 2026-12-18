@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../components/IntentLink';
 type Metric={label:string;value:number|null;icon:string;url:string;detail?:string};
 type Score={score:number|null;date:string};
 type Props={

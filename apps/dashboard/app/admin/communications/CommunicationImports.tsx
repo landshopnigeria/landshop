@@ -1,7 +1,7 @@
 'use client';
 import {sessionUser} from '../../../../../packages/shared/session-user';
 import {useState} from 'react';
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {createBrowserClient} from '@supabase/ssr';
 import catalog from './catalog.json';
 type ImportType='contacts'|'workflow_drafts'|'templates';

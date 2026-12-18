@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {requireLandshopStaff} from '../../../lib/admin-access';
 export const dynamic='force-dynamic';
 export const metadata={title:'Support Cases | Landshop Command Center'};

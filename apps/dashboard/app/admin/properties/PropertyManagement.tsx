@@ -2,7 +2,7 @@
 import BrandedSelect from '../../../components/BrandedSelect';
 
 import {useState} from 'react';
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {createBrowserClient} from '@supabase/ssr';
 
 type Property={id:string;title:string;property_type:string;status:string;amount_kobo:number|null;created_by:string|null;estate_id:string|null;source_url:string|null;source_price_note:string|null;price_last_confirmed_at:string|null};

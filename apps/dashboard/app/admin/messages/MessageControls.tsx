@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {adminBrowserClient} from '../../../lib/admin-browser';
 export type Journey={id:string;event:string;title:string;when:string;order:number;enabled:boolean;template:string;subject:string;headline:string;body:string;approved:boolean;sent:number};
 type Log={id:string;status:string;template:string;subject:string;created_at:string;to:string;name:string;error:string};

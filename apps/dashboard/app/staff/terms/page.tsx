@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 export const metadata={title:'Staff Registration Terms and Conditions | Landshop'};
 export default function StaffTerms(){return <main style={{minHeight:'100svh',background:'#eef8f2',color:'#143e32',padding:'clamp(22px,5vw,70px)',fontFamily:'Helvetica Neue, Arial,sans-serif'}}><article style={{maxWidth:780,margin:'0 auto',borderRadius:24,background:'#ffffffd9',border:'1px solid #d3e9db',padding:'clamp(24px,5vw,48px)'}}>
 <Link href="/staff/sign-up" style={{color:'#168963'}}>← Staff Sign Up</Link><h1>Staff Registration Terms and Conditions</h1>

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import AdminIcon from '../AdminIcon';
 export type IntakeRow={kind:string;item_id:string;received_at:string;customer_id:string|null;name:string|null;email:string|null;summary:string;status:string};
 export const intakeKinds:[string,string][]=[['','Everything'],['account','New accounts'],['application','Applications'],['kyc','ID checks'],['payment','Payments'],['enquiry','Enquiries'],['inspection','Inspections'],['support','Support'],['newsletter','Newsletter'],['survey','Surveys'],['comment','Comments']];

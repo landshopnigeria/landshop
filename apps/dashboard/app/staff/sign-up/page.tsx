@@ -5,7 +5,7 @@ import {assertLandshopPasswordSafe} from '../../../../../packages/shared/landsho
 import {checkEmail,firstBlockMessage} from '../../../../../packages/shared/identity-check';
 
 import {useEffect,useState,type FormEvent} from 'react';
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {createBrowserClient} from '@supabase/ssr';
 const roles=[
  ['owner','Company Owner'],['staff','Staff / Team Member'],['ceo','Chief Executive Officer (CEO)'],['founder','Founder'],['admin','Administrator'],['hr_officer','Human Resources Officer (HRO)'],

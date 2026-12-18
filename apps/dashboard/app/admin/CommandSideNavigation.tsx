@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import Link from 'next/link';
+import Link from '../../components/IntentLink';
 import {usePathname} from 'next/navigation';
 import './command-navigation.css';
 type Props={links:string[][];isOwner:boolean};

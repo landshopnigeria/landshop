@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../components/IntentLink';
 import CommandDashboard from './CommandDashboard';
 import {requireLandshopStaff} from '../../lib/admin-access';
 import PlatformOverview from './platform/PlatformOverview';

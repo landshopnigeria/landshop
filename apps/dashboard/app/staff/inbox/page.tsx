@@ -1,7 +1,7 @@
 import {cookies} from 'next/headers';
 import {redirect} from 'next/navigation';
 import {createServerClient} from '@supabase/ssr';
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import StaffReportReviews from '../../admin/reports/staff/StaffReportReviews';
 export const dynamic='force-dynamic';
 export const metadata={title:'Reports Routed to Me | Landshop Staff'};

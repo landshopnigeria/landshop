@@ -1,7 +1,7 @@
 import {cookies} from 'next/headers';
 import {createServerClient} from '@supabase/ssr';
 import {redirect} from 'next/navigation';
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {revalidatePath} from 'next/cache';
 export const dynamic='force-dynamic';
 export const metadata={title:'Moderate Article Comments | Landshop Admin'};

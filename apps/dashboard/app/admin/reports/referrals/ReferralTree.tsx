@@ -1,7 +1,7 @@
  'use client';
 import {useCallback,useEffect,useState} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
-import Link from 'next/link';
+import Link from '../../../../components/IntentLink';
 import ExportRecords from '../ExportRecords';
 type Person={id:string;full_name:string|null;email:string;phone:string|null;code:string|null;kyc_status:string|null;created_at:string;photo_path:string|null;photo_url?:string;children:number;realtor_registration_number:string|null;parent_id:string|null};
 const db=()=>createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{cookieOptions:{domain:'.landshopnigeria.com',path:'/',secure:true,sameSite:'lax'}});

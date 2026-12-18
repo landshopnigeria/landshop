@@ -57,6 +57,20 @@ export async function middleware(request: NextRequest) {
    }
   }
  });
+ // Admin speed (18 Dec 2026): the identity check (getUser, a trip to Supabase Auth) and the account/permission
+ // reads used to run one after the other on every click. They now run at the same time. The reads use the
+ // user id inside the session token; their results are used ONLY if getUser confirms that same user,
+ // otherwise they are read again for the verified user. getUser stays the source of truth.
+ const {data:{session}}=await supabase.auth.getSession();
+ const claimed=userIdFromToken(session?.access_token);
+ const reads=(id:string)=>Promise.all([
+  supabase.rpc('landshop_my_account_state'),
+  privateManagement?supabase.rpc('landshop_is_management',{p_user:id}):Promise.resolve(null),
+  privateManagement?supabase.from('organization_members').select('organization_id,role').eq('user_id',id).eq('status','active'):Promise.resolve(null),
+  privateManagement?supabase.from('organizations').select('id').eq('kind','landshop'):Promise.resolve(null)
+ ]);
+ const early=claimed?reads(claimed):null;
+ early?.catch(()=>null);
  const {data:{user},error}=await supabase.auth.getUser();
  let verified:{state:string;management:boolean}|null=null;
  // Guard entire private sections before Server Component streaming starts.
@@ -73,12 +87,9 @@ export async function middleware(request: NextRequest) {
  if(user){
   // Speed round: the account state and management checks run at the same time, not one after the other.
   // For /admin the Landshop memberships are read in the same round, so the page needs no extra trip.
-  const [{data:state,error:stateError},managementCheck,membersCheck,organizationsCheck]=await Promise.all([
-   supabase.rpc('landshop_my_account_state'),
-   privateManagement?supabase.rpc('landshop_is_management',{p_user:user.id}):Promise.resolve(null),
-   privateManagement?supabase.from('organization_members').select('organization_id,role').eq('user_id',user.id).eq('status','active'):Promise.resolve(null),
-   privateManagement?supabase.from('organizations').select('id').eq('kind','landshop'):Promise.resolve(null)
-  ]);
+  const [{data:state,error:stateError},managementCheck,membersCheck,organizationsCheck]=
+   early&&claimed===user.id?await early.catch(()=>reads(user.id)):await reads(user.id);
+  // Suspended or removed accounts: landshop_my_account_state (read in the same round as getUser) must be 'active'.
   if(stateError||state!=='active')return privateRedirect(request,'/account-unavailable');
   verified={state:String(state),management:managementCheck?.error==null&&managementCheck?.data===true};
   // Hand the verified result to the page so it does not repeat the same checks.
@@ -118,3 +129,13 @@ function withRequestHeaders(previous:NextResponse,request:NextRequest){
 }
 
 export const config={runtime:'nodejs',matcher:['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)']};
+
+// The "sub" (user id) inside a Supabase access token. Not trusted on its own: only used to start reads early,
+// and those results are kept only when supabase.auth.getUser() returns the same id.
+function userIdFromToken(token?:string|null){
+ try{
+  const part=token?.split('.')[1];if(!part)return null;
+  const json=JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(part.length/4)*4,'=')));
+  return typeof json.sub==='string'&&/^[0-9a-f-]{36}$/i.test(json.sub)?json.sub:null;
+ }catch{return null}
+}

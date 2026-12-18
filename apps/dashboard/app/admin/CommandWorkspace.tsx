@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import Link from 'next/link';
+import Link from '../../components/IntentLink';
 import {usePathname,useRouter} from 'next/navigation';
 import {commandNavigation} from './navigation';
 import AdminIcon,{type AdminIconName} from './AdminIcon';
@@ -30,7 +30,7 @@ export default function CommandWorkspace({children,email,allowed=null}:{children
   <Link href="/admin" className="cc-brand" aria-label="Landshop admin dashboard"><img src="/media/logo-transparent.png" width="74" height="45" alt="Landshop"/><span>ADMIN<small>Landshop Nigeria</small></span></Link>
   <nav aria-label="Admin sections">{nav.map(g=><section key={g.group}>
    <button type="button" className="cc-nav-group-toggle" aria-expanded={!groups[g.group]} onClick={()=>setGroups(v=>({...v,[g.group]:!v[g.group]}))}><span>{g.group}</span><span aria-hidden="true">{groups[g.group]?'+':'−'}</span></button>
-   {!groups[g.group]&&g.items.map(([name,href,icon])=><Link prefetch={false} onClick={()=>{if(current?.href!==href)setPending(name)}} key={href} title={name} href={href} aria-current={current?.href===href?'page':undefined}><span className="cc-nav-icon" aria-hidden="true"><AdminIcon name={icon} size={18}/></span><span className="cc-nav-label">{name}</span></Link>)}
+   {!groups[g.group]&&g.items.map(([name,href,icon])=><Link onClick={()=>{if(current?.href!==href)setPending(name)}} key={href} title={name} href={href} aria-current={current?.href===href?'page':undefined}><span className="cc-nav-icon" aria-hidden="true"><AdminIcon name={icon} size={18}/></span><span className="cc-nav-label">{name}</span></Link>)}
   </section>)}</nav>
   <div className="cc-sidebar-foot"><Link href="/staff?workspace=personal">Personal staff workspace →</Link><button type="button" className="la-collapse" onClick={()=>setCompact(v=>!v)} aria-label={compact?'Expand sidebar':'Collapse sidebar'}><AdminIcon name="chevron" size={16} style={{transform:compact?'rotate(-90deg)':'rotate(90deg)'}}/>{compact?'':' Collapse'}</button></div>
  </aside>
@@ -52,7 +52,7 @@ export default function CommandWorkspace({children,email,allowed=null}:{children
  </div>
  {/* Phones: the four most used areas sit one tap away at the bottom; everything else is in Menu. */}
  <nav className="la-tabbar" aria-label="Quick links">
-  {TABS.filter(([,href])=>items.some(x=>x.href===href)).map(([name,href,icon])=><Link key={href} href={href} prefetch={false} aria-current={current?.href===href?'page':undefined} onClick={()=>{if(current?.href!==href)setPending(name)}}><AdminIcon name={icon} size={20}/><span>{name}</span></Link>)}
+  {TABS.filter(([,href])=>items.some(x=>x.href===href)).map(([name,href,icon])=><Link key={href} href={href} aria-current={current?.href===href?'page':undefined} onClick={()=>{if(current?.href!==href)setPending(name)}}><AdminIcon name={icon} size={20}/><span>{name}</span></Link>)}
   <button type="button" onClick={()=>setMobile(v=>!v)} aria-expanded={mobile}><AdminIcon name="menu" size={20}/><span>Menu</span></button>
  </nav>
  </div>

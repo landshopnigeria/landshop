@@ -2,7 +2,7 @@
 // WhatsApp and SMS. Data comes only from stored records; nothing here is invented.
 // Messages are never sent from the browser: staff actions call database functions,
 // and the server-side worker sends through the providers.
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {requireLandshopStaff} from '../../../lib/admin-access';
 import AdminIcon,{type AdminIconName} from '../AdminIcon';
 import nextDynamic from 'next/dynamic';

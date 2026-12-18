@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import type {IntakeRow} from '../inbox/IntakeView';
 import CheckActions from './CheckActions';
 import {flagText} from './flag-labels';

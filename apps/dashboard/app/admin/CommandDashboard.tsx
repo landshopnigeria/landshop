@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../components/IntentLink';
 import AdminIcon from './AdminIcon';
 type Week={label:string;signups:number;applications:number};
 type Props={

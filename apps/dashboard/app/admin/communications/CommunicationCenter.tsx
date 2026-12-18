@@ -1,7 +1,7 @@
 'use client';
 import {useMemo,useState} from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import Link from '../../../components/IntentLink';
 import {createBrowserClient} from '@supabase/ssr';
 import catalog from './catalog.json';
 import type {PremiumOverride} from './PremiumMessagePreview';

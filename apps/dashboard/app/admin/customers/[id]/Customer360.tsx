@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import Link from 'next/link';
+import Link from '../../../../components/IntentLink';
 import {useRpc} from '../../platform/useRpc';
 import Feedback from '../../platform/Feedback';
 import CustomerCorrections from './CustomerCorrections';
