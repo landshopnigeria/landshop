@@ -315,3 +315,5 @@
 @media(prefers-reduced-motion:reduce){
  .comm-tabs button,.comm-tabs-builder,.comm-studio-primary{transition:none}
 }
+/* 18 Dec: the admin theme link colour made this button's text green on green; keep it white. */
+.comm-tabs a.comm-tabs-builder,.comm-tabs a.comm-tabs-builder:visited{color:#fff}

@@ -24,16 +24,22 @@ export default function StaffAccess({catalogue,invites,team,mine,canInvite}:{cat
  const rpc=useRpc();
  const [preset,setPreset]=useState('website');
  const [f,setF]=useState({email:'',name:'',role:'social_media_manager',perms:PRESETS[0].perms,scope:'',days:'7',note:''});
- const [link,setLink]=useState<{url:string;email:string;expires:string}|null>(null),[copied,setCopied]=useState(false);
+ const [link,setLink]=useState<{url:string;email:string;expires:string}|null>(null),[copied,setCopied]=useState(false),[mailed,setMailed]=useState('');
  const [revoke,setRevoke]=useState<Record<string,string>>({}),[editing,setEditing]=useState<string>(''),[edit,setEdit]=useState<string[]>([]),[why,setWhy]=useState('');
  const held=new Set(mine),name=(k:string)=>catalogue.find(c=>c.key===k)?.label||k;
  const pick=(k:string)=>{const p=PRESETS.find(x=>x.key===k)!;setPreset(k);setF({...f,role:p.role,perms:p.key==='custom'?f.perms:p.perms})};
  const toggle=(list:string[],k:string)=>list.includes(k)?list.filter(x=>x!==k):[...list,k];
  const groups=[...new Set(catalogue.map(c=>c.key.split('.')[0]))];
- const send=async()=>{setLink(null);setCopied(false);
+ const send=async()=>{setLink(null);setCopied(false);setMailed('');
   const scope=f.scope.split(',').map(s=>s.trim()).filter(Boolean);
-  const r=await rpc.run<{url:string;expires_at:string}>('invite','landshop_admin_invite_staff',{p_email:f.email.trim(),p_full_name:f.name.trim(),p_role:f.role,p_permissions:f.perms,p_note:f.note.trim()||null,p_days:Number(f.days),p_studio_scope:scope},'Invitation created. The email goes out automatically when email sending is switched on; you can also copy the link below and send it yourself.');
-  if(r){setLink({url:r.url,email:f.email.trim(),expires:r.expires_at});setF({...f,email:'',name:'',note:''})}};
+  const r=await rpc.run<{url:string;expires_at:string}>('invite','landshop_admin_invite_staff',{p_email:f.email.trim(),p_full_name:f.name.trim(),p_role:f.role,p_permissions:f.perms,p_note:f.note.trim()||null,p_days:Number(f.days),p_studio_scope:scope},'Invitation created. Sending the email…');
+  if(r){const email=f.email.trim();setLink({url:r.url,email,expires:r.expires_at});setF({...f,email:'',name:'',note:''});
+   try{const res=await fetch('/api/admin/staff-invite-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,url:r.url})});
+    const d=await res.json().catch(()=>({})) as {sent?:boolean;missing?:string[];error?:string};
+    setMailed(d.sent?'Invitation email sent to '+email+'. They click the button in the email, sign in or create their staff account with this email, and accept.'
+     :d.missing?.length?'Email sending is not set up on the server yet ('+d.missing.join(', ')+'), so no email went out. Copy the link below or use Open in email.'
+     :'The email could not be sent'+(d.error?': '+d.error:'')+'. Copy the link below or use Open in email.')}
+   catch{setMailed('The email could not be sent. Copy the link below or use Open in email.')}}};
  const copy=async()=>{if(!link)return;try{await navigator.clipboard.writeText(link.url);setCopied(true)}catch{setCopied(false)}};
  const Perms=({value,onChange}:{value:string[];onChange:(v:string[])=>void})=><div className="pf-perm-groups">{groups.map(g=><fieldset key={g}><legend>{label(g)}</legend>
   {catalogue.filter(c=>c.key.startsWith(g+'.')).map(c=><label key={c.key} className="pf-check" title={held.has(c.key)?'':'You cannot grant access you do not have'}><input type="checkbox" disabled={!held.has(c.key)} checked={value.includes(c.key)} onChange={()=>onChange(toggle(value,c.key))}/>{c.label}{c.sensitive&&<small> (sensitive)</small>}</label>)}</fieldset>)}</div>;
@@ -51,7 +57,7 @@ export default function StaffAccess({catalogue,invites,team,mine,canInvite}:{cat
     <button type="button" className="la-btn la-btn-orange" disabled={rpc.busy==='invite'||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())||!f.perms.length} onClick={send}>{rpc.busy==='invite'?'Creating…':'Create invitation'}</button>
    </div>
    <Feedback error={rpc.error} notice={rpc.notice}/>
-   {link&&<div className="la-confirm"><p><strong>Invitation link for {link.email}</strong> (valid until {date(link.expires)}, works once, only for that email):</p>
+   {link&&<div className="la-confirm">{mailed&&<p role="status"><strong>{mailed}</strong></p>}<p><strong>Invitation link for {link.email}</strong> (valid until {date(link.expires)}, works once, only for that email):</p>
     <div className="pf-row-form"><input readOnly value={link.url} onFocus={e=>e.currentTarget.select()} aria-label="Invitation link"/><button type="button" className="la-btn la-btn-green" onClick={copy}>{copied?'Copied':'Copy link'}</button>
      <a className="la-btn la-btn-ghost" href={'mailto:'+encodeURIComponent(link.email)+'?subject='+encodeURIComponent('Your Landshop team invitation')+'&body='+encodeURIComponent('Hello,\n\nYou have been invited to the Landshop team workspace. Open this link and sign in with this email address:\n\n'+link.url+'\n\nThe link works once and expires on '+date(link.expires)+'.')}>Open in email</a></div>
     <p className="la-note">This link is shown once. If it is lost, create a new invitation; the old one is cancelled automatically.</p></div>}
