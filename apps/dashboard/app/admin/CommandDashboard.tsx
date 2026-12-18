@@ -7,6 +7,9 @@ type Props={
  recentEnquiries:{id:string;full_name:string|null;topic:string|null;status:string;created_at:string}[];
  recentCustomers:{id:string;full_name:string|null;email:string|null;created_at:string;submitted:number}[];
  automation:{emailOn:boolean;rules:number;messages:Record<string,number>;available:boolean};
+ /** The platform overview above already shows customers, applications and newest registrations: do not repeat them. */
+ platformShown?:boolean;
+ platform?:React.ReactNode;
 };
 const num=(v:number|null|undefined)=>v===null||v===undefined?'—':new Intl.NumberFormat('en-NG').format(v);
 const label=(s:string)=>s.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
@@ -30,13 +33,13 @@ function TrendChart({weeks}:{weeks:Week[]}){
    <path d={area} fill="url(#la-area)"/>
    <path d={line('signups')} className="la-line-green"/>
    <path d={line('applications')} className="la-line-orange"/>
-   {weeks.map((w,i)=><g key={'p'+i}><circle cx={x(i)} cy={y(w.signups)} r="3.5" className="la-dot-green"><title>{w.label}: {w.signups} new customers</title></circle><circle cx={x(i)} cy={y(w.applications)} r="3.5" className="la-dot-orange"><title>{w.label}: {w.applications} applications</title></circle></g>)}
+   {weeks.map((w,i)=><g key={'p'+i}><circle cx={x(i)} cy={y(w.signups)} r="3.5" className="la-dot-green"><title>{`${w.label}: ${w.signups} new customers`}</title></circle><circle cx={x(i)} cy={y(w.applications)} r="3.5" className="la-dot-orange"><title>{`${w.label}: ${w.applications} applications`}</title></circle></g>)}
   </svg>
   <figcaption><span><i className="la-key-green"/>New customers ({total('signups')})</span><span><i className="la-key-orange"/>Submitted applications ({total('applications')})</span></figcaption>
  </figure>;
 }
 
-export default function CommandDashboard({metrics:m,weeks,byStatus,byKind,recentApplications,recentEnquiries,recentCustomers,automation}:Props){
+export default function CommandDashboard({metrics:m,weeks,byStatus,byKind,recentApplications,recentEnquiries,recentCustomers,automation,platformShown=false,platform=null}:Props){
  const kinds=Object.entries(byKind).sort((a,b)=>b[1]-a[1]);const kindMax=Math.max(1,...kinds.map(k=>k[1]));
  const pipeline=['submitted','review','approved','rejected'].map(s=>[s,byStatus[s]||0] as const);
  const sent=(automation.messages.accepted||0)+(automation.messages.delivered||0);
@@ -53,9 +56,10 @@ export default function CommandDashboard({metrics:m,weeks,byStatus,byKind,recent
    <div><small>Landshop admin</small><h1>Good to see you. Here is <em>today at a glance.</em></h1><p>Customers, applications, enquiries and automatic messages in one place.</p></div>
    <div className="la-hero-actions"><Link href="/admin/customers" className="la-btn la-btn-orange">View customers</Link><Link href="/admin/reports" className="la-btn la-btn-ghost">Export records</Link></div>
   </header>
-  <section className="la-kpis" aria-label="Key figures">{kpis.map(k=><Link key={k.label} href={k.href} className="la-kpi"><span className="la-kpi-icon" aria-hidden="true"><AdminIcon name={k.icon} size={20}/></span><small>{k.label}</small><strong>{num(k.value)}</strong><em>{k.note}</em></Link>)}</section>
+  {platform}
+  {!platformShown&&<section className="la-kpis" aria-label="Key figures">{kpis.map(k=><Link key={k.label} href={k.href} className="la-kpi"><span className="la-kpi-icon" aria-hidden="true"><AdminIcon name={k.icon} size={20}/></span><small>{k.label}</small><strong>{num(k.value)}</strong><em>{k.note}</em></Link>)}</section>}
   <div className="la-grid-2">
-   <section className="la-card la-span-2"><div className="la-card-head"><h2>Growth over the last 12 weeks</h2><Link href="/admin/reports">Reports →</Link></div><TrendChart weeks={weeks}/></section>
+   <section className="la-card la-span-2 la-phone-hide"><div className="la-card-head"><h2>Growth over the last 12 weeks</h2><Link href="/admin/reports">Reports →</Link></div><TrendChart weeks={weeks}/></section>
    <section className="la-card"><div className="la-card-head"><h2>Application pipeline</h2><Link href="/admin/applications">Open queue →</Link></div>
     <ol className="la-pipeline">{pipeline.map(([s,v])=><li key={s}><Link href={'/admin/applications?status='+s}><span>{s==='review'?'In review':label(s)}</span><strong>{num(v)}</strong></Link></li>)}</ol>
     <h3 className="la-sub">By product</h3>
@@ -66,9 +70,9 @@ export default function CommandDashboard({metrics:m,weeks,byStatus,byKind,recent
     <dl className="la-mini-stats"><div><dt>Journeys</dt><dd>{num(automation.rules)}</dd></div><div><dt>Sent</dt><dd>{num(sent)}</dd></div><div><dt>Waiting</dt><dd>{num(queued)}</dd></div><div><dt>Need a look</dt><dd className={failed?'la-warn':''}>{num(failed)}</dd></div></dl>
     <p className="la-note">Welcome, application, review, inspection, payment and referral emails use your Landshop templates.</p>
    </section>
-   <section className="la-card"><div className="la-card-head"><h2>Newest customers</h2><Link href="/admin/customers">All customers →</Link></div>
+   {!platformShown&&<section className="la-card"><div className="la-card-head"><h2>Newest customers</h2><Link href="/admin/customers">All customers →</Link></div>
     {recentCustomers.length?<ul className="la-list">{recentCustomers.map(c=><li key={c.id}><Link href={'/admin/users/'+c.id}><span className="la-initial" aria-hidden="true">{(c.full_name||c.email||'?').slice(0,1).toUpperCase()}</span><span><strong>{c.full_name||'Name not given'}</strong><small>{c.email||'No email'} · joined {date(c.created_at)}</small></span><em>{c.submitted?c.submitted+' app'+(c.submitted>1?'s':''):'No apps'}</em></Link></li>)}</ul>:<p className="la-empty">No customers yet.</p>}
-   </section>
+   </section>}
    <section className="la-card"><div className="la-card-head"><h2>Latest applications</h2><Link href="/admin/applications">View all →</Link></div>
     {recentApplications.length?<ul className="la-list">{recentApplications.map(a=><li key={a.id}><Link href={'/admin/applications/'+a.id}><span className="la-initial" aria-hidden="true"><AdminIcon name="document" size={17}/></span><span><strong>{PLAN[a.kind]||label(a.kind)}</strong><small>LS-{a.id.slice(0,8).toUpperCase()} · {date(a.created_at)}</small></span><em className={'la-pill la-pill-'+a.status}>{a.status==='review'?'In review':label(a.status)}</em></Link></li>)}</ul>:<p className="la-empty">No submitted applications yet.</p>}
    </section>

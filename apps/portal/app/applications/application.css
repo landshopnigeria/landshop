@@ -59,7 +59,7 @@
 .application-actions a.action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
 @media(max-width:650px){.app-row{gap:8px}.app-row .app-field label{font-size:11px;line-height:1.25}.app-row .app-field input,.app-row .app-field select{font-size:13px;padding-left:9px;padding-right:9px}.application-actions .action{padding-left:14px;padding-right:14px;font-size:13px}}
 @media(max-width:380px){.app-row{gap:6px}.app-row .app-field label{font-size:10px}.app-row .app-field input{font-size:12px;padding-left:7px;padding-right:7px}}
-.application-actions .action{flex:0 1 220px;min-height:48px;padding:12px 18px;border-radius:11px;border:1px solid #f26b10;font:700 15px/1.2 inherit;font-family:inherit;cursor:pointer}
+.application-actions .action{flex:0 1 220px;min-height:48px;padding:12px 18px;border-radius:11px;border:1px solid #f26b10;font-weight:700;font-family:inherit;font-size:15px;line-height:1.2;font-family:inherit;cursor:pointer}
 .application-actions a.action{color:#fff}
 .app-row .app-field select{font-size:13px}
 @media(max-width:650px){.application-actions .action{flex:1 1 0;min-height:46px}}

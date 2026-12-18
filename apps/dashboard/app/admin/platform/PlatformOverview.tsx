@@ -18,7 +18,7 @@ export default function PlatformOverview({o}:{o:O}){
   <div className="la-grid-2">
    <article className="la-card"><div className="la-card-head"><h2>Work waiting</h2></div><ul className="la-plain pf-list">{queues.map(([t,v,h])=><li key={t}><Link href={h}>{t}</Link> <strong className="pf-tag">{v}</strong></li>)}</ul></article>
    <article className="la-card"><div className="la-card-head"><h2>Newest registrations</h2><Link href="/admin/customers">All customers →</Link></div>
-    {o.recent_registrations.length?<ul className="la-plain pf-list">{o.recent_registrations.map(r=><li key={r.user_id}><Link href={'/admin/customers/'+r.user_id}>{r.code} · {r.name}</Link><small>{date(r.joined_at)} · KYC {label(r.kyc||'not started')}</small></li>)}</ul>:<p className="la-note">No registrations yet.</p>}</article>
+    {o.recent_registrations?.length?<ul className="la-plain pf-list">{o.recent_registrations.map(r=><li key={r.user_id}><Link href={'/admin/customers/'+r.user_id}>{r.code} · {r.name}</Link><small>{date(r.joined_at)} · KYC {label(r.kyc||'not started')}</small></li>)}</ul>:<p className="la-note">No registrations yet.</p>}</article>
   </div>
  </section>;
 }
