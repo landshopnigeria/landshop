@@ -68,6 +68,12 @@ export default function Inspector({node,bp,state,setBp,setState,tokens,origin,on
    <div className="vs-seg vs-seg--full" role="group" aria-label="Screen size this applies to">{breakpoints.map(b=><button key={b} type="button" aria-pressed={bp===b} onClick={()=>setBp(b)} title={b==='desktop'?'All screens (base)':'Only '+breakpointLabels[b].toLowerCase()+' and smaller'}>{breakpointLabels[b]}</button>)}</div>
    {tab==='style'&&<Select label="State" value={state} onChange={v=>setState((v||'default') as StyleState)} options={states.map(s=>[s,stateLabels[s]])} placeholder="Default"/>}
    <p className="vs-hint">{bp==='desktop'?'Changes apply to every screen size unless a smaller screen overrides them.':'Changes apply to '+breakpointLabels[bp].toLowerCase()+' and smaller only. Desktop stays as it is.'}{state!=='default'?' State: '+stateLabels[state]+'.':''}</p>
+   {tab==='style'&&(()=>{const own=Object.keys(node.style?.[bp]?.[state]||{}).length;const smaller=breakpoints.slice(breakpoints.indexOf(bp)+1).filter(b=>Object.keys(node.style?.[b]?.[state]||{}).length);
+    if(!own&&!smaller.length)return null;
+    return <div className="vs-row-gap vs-small">
+     {own>0&&bp!=='desktop'&&<button type="button" className="vs-btn-ghost vs-small" onClick={()=>{const st:StyleMap=JSON.parse(JSON.stringify(node.style||{}));if(st[bp])delete st[bp]![state];if(st[bp]&&!Object.keys(st[bp]!).length)delete st[bp];onChange({...node,style:st})}} title={'Remove the '+own+' change(s) made only for '+breakpointLabels[bp].toLowerCase()}>Reset {breakpointLabels[bp].toLowerCase()} ({own})</button>}
+     {smaller.length>0&&<button type="button" className="vs-btn-ghost vs-small" onClick={()=>{const st:StyleMap=JSON.parse(JSON.stringify(node.style||{}));for(const b of smaller){delete st[b]![state];if(!Object.keys(st[b]!).length)delete st[b]}onChange({...node,style:st})}} title="Smaller screens then follow this screen exactly">Make smaller screens match</button>}
+    </div>})()}
   </div>}
   {tab==='content'&&fieldsView}
   {tab==='style'&&<>
