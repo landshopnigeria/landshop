@@ -20,7 +20,9 @@
  .la-tabbar a[aria-current=page]{color:var(--la-orange)}
  .la-tabbar a[aria-current=page] svg{stroke-width:2.4}
  .la-admin.cc-mobile-open .la-tabbar{z-index:40}
- /* Menu drawer: room for the bottom bar, calmer spacing */
+ /* Menu drawer: fully hidden when closed (its shadow used to show as a grey strip on the left edge) */
+ .la-admin .cc-sidebar{visibility:hidden;box-shadow:none;transition:transform .25s ease,visibility 0s linear .25s}
+ .la-admin.cc-mobile-open .cc-sidebar{visibility:visible;box-shadow:12px 0 40px rgba(0,0,0,.25);transition:transform .25s ease,visibility 0s}
  .la-admin .cc-sidebar nav a{padding:11px 12px;font-size:14.5px}
  .la-admin .cc-sidebar .cc-nav-group-toggle{padding:12px 12px}
  /* Page headers and cards: less padding, shorter intros */
